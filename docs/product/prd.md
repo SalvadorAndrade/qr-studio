@@ -1,6 +1,6 @@
 # PRD — QR Studio
 
-**Estado:** propuesta documental para revisión del propietario.  
+**Estado:** alcance MVP aprobado el 2026-11-28; detalles técnicos pendientes de validación.  
 **Producto:** QR Studio, Maginova Lab.  
 **Primera versión:** generador de QR estáticos, cliente-first.
 
@@ -21,7 +21,7 @@ Permitir que una persona cree un QR estático, configure su apariencia, revise l
 
 ## 3. Tipos de contenido
 
-### Alcance inicial propuesto
+### Alcance inicial aprobado
 
 - URL web.
 - Texto libre.

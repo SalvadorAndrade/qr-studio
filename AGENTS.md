@@ -4,7 +4,7 @@ Estas reglas aplican a Codex y a cualquier agente que modifique este repositorio
 
 ## 1. Autoridad y flujo de trabajo
 
-- El propietario del producto es Salvador Andrade.
+- El propietario del producto es Salvador Martínez Andrade.
 - ChatGPT administra la definición funcional, arquitectura, documentación, decisiones y revisión técnica.
 - Codex implementa únicamente el alcance de un sprint expresamente aprobado.
 - No iniciar sprints, ampliar alcance, fusionar PR ni desplegar por iniciativa propia.
@@ -49,7 +49,7 @@ Estas reglas aplican a Codex y a cualquier agente que modifique este repositorio
 - Mostrar errores junto al campo correspondiente y explicar cómo corregirlos.
 - Advertir cuando colores, gradientes, logos, transparencia o formas reduzcan la legibilidad.
 - No usar recursos visuales decorativos que oculten controles o reduzcan contraste.
-- React Bits, Aceternity UI y Motion son recursos opcionales a evaluar, no dependencias obligatorias.
+- Amicro, React Bits, Aceternity UI y Motion son recursos opcionales a evaluar, no dependencias obligatorias.
 
 ## 6. Pruebas obligatorias
 

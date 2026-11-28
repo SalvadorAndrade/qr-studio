@@ -2,7 +2,9 @@
 
 Este documento separa lo comprometido como dirección inicial de las capacidades que deben permanecer fuera del primer release.
 
-## Incluido en el MVP propuesto
+**Estado:** alcance aprobado por el propietario el 2026-11-28.
+
+## Incluido en el MVP
 
 | Área | Capacidad |
 |---|---|
