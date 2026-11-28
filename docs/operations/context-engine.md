@@ -1,6 +1,6 @@
 # Integración operativa con SpecForge
 
-Estado: adopción documental; integración CLI y primer checkpoint/handoff pendientes. SpecForge es privado y está en desarrollo. No copiar su código ni instalarlo como dependencia npm, publicar paquete, activar MCP, crear servicios o incurrir en gasto.
+Estado: bloqueado antes de la integración CLI; la evaluación local no encontró la CLI SpecForge. No se generaron checkpoint/handoff/puntero ni se ejecutaron restore/audit. Ver [evidencia del bloqueo](caccp-cli-blocker.md). SpecForge es privado y está en desarrollo. No copiar su código ni instalarlo como dependencia npm, publicar paquete, activar MCP, crear servicios o incurrir en gasto.
 
 ## Tarea local autorizada — PR #1
 Verificar checkout y remoto, sincronizar sin descartar trabajo local. Inspeccionar CLI local de SpecForge si existe, su versión/commit, requisitos de manifest y esquema, comandos y capacidad para operar sobre un repositorio externo. Usar entorno aislado existente; no instalar dependencias, modificar SpecForge ni configuración global sin aprobación adicional. Si no existe CLI compatible, reportar bloqueo con evidencia y propuesta; no fabricar JSON ni implementar un segundo motor.
