@@ -1,6 +1,6 @@
 # Sprint 001 — Application foundations & design system
 
-**Estado:** APROBADO — implementación y remediación acotada autorizadas por el propietario. Pendiente de revisión final. Merge, CI remoto y despliegue no autorizados.
+**Estado:** CERRADO — aceptado por el propietario y fusionado mediante squash en PR #1 el 2026-11-28.
 **Fecha:** 2026-11-28.
 **Propietario:** Salvador Martínez Andrade.
 **Base:** alcance MVP aprobado (seis tipos, SVG/PNG, generación local). Stack y motor sujetos a validación técnica.
@@ -59,11 +59,11 @@ Todos los CA aplicables deben pasar antes de solicitar cierre. Un fallo de inter
 
 ## Aclaración del propietario — 2026-11-28
 
-DC-002 y CA-02 se precisan por instrucción del propietario: los cuatro catálogos son fuentes de componentes de uso efectivo, no meras referencias. No cambia el alcance funcional ni se autoriza CI remoto, merge o deploy. Si no puede cumplirse CA-02, reportar pendiente y solicitar excepción explícita.
+DC-002 y CA-02 se precisan por instrucción del propietario: los cuatro catálogos eran inicialmente fuentes de componentes de uso efectivo, no meras referencias. No cambia el alcance funcional ni se autoriza CI remoto, merge o deploy. La excepción de Aceternity fue ratificada posteriormente; permanecen tres catálogos requeridos.
 
 ## Remediación autorizada por el propietario
 
-El PO ratifica la excepción de Aceternity UI y autoriza exclusivamente la remediación registrada en el [checkpoint](../../operations/checkpoint.md): URL HTTP(S) explícita y regresiones, memoización estable y evaluación de entradas grandes, reconciliación de bundle y diff --check, documentación ECI/lectores físicos, repetición de pruebas locales y actualización de evidencias. Publicar en el PR #1 existente. La aceptación de ADR-0004 y el cierre quedan pendientes. No merge, CI remoto, deploy ni Sprint 002.
+El PO ratifica la excepción de Aceternity UI y autoriza exclusivamente la remediación registrada en el [checkpoint](../../operations/checkpoint.md): URL HTTP(S) explícita y regresiones, memoización estable y evaluación de entradas grandes, reconciliación de bundle y diff --check, documentación ECI/lectores físicos, repetición de pruebas locales y actualización de evidencias. Publicar en el PR #1 existente. La aceptación de ADR-0004 y el cierre se concedieron posteriormente. No merge, CI remoto, deploy ni Sprint 002.
 
 ## Fuera del sprint
 
@@ -80,3 +80,7 @@ Builders completos de email/teléfono/Wi-Fi/vCard; editor avanzado de colores/gr
 ## Protocolo para Codex
 
 Leer AGENTS.md, PRD, alcance, arquitectura, motor QR, design-system, seguridad y estrategia de pruebas. Verificar remoto y main, trabajar en rama de sprint, no modificar historial ni main. La autorización de implementación ya fue concedida; se permite crear la rama e instalar dependencias necesarias y justificadas para este sprint. Ejecutar T1–T5 en orden, registrar desviaciones y detenerse si requieren cambiar alcance. Abrir PR sin merge ni deploy. Entregar SHA base/head, archivos, decisiones, CA por estado, comandos/resultados, tamaños de build, riesgos, capturas y siguiente acción. No iniciar Sprint 002.
+
+## Cierre y aceptación — 2026-11-28
+
+PO acepta ADR-0004, las limitaciones documentadas y cierre. PR #1 fusionado mediante squash, HEAD revisado 7c04b36148694b5c2375d4c9a1adb9eb01771e3e, commit main edb0afb7caff1c2948263b72450ccace08300548. Evidencias locales reportadas: 27 unit, 6 E2E, lint/typecheck/build/audit/diff check satisfactorios; revisión arquitectónica estática, no reproducción independiente ni inspección visual de capturas. CA-02 aceptado con excepción de Aceternity, CA-06 con limitación ECI; restantes criterios aceptados sobre evidencia publicada. CI remoto no ejecutado. Pendientes antes del release: lectores físicos iOS/Android, decisión ECI, rendimiento en móviles modestos y límites preventivos de payload. No despliegue ni implementación Sprint 002 autorizados.

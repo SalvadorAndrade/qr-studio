@@ -121,7 +121,7 @@ La primera entrega puede limitar el catálogo de formas y presets para priorizar
 
 - Versión de vCard a soportar inicialmente.
 - Política exacta de teléfono y códigos de país.
-- Biblioteca QR definitiva y soporte ECI/UTF-8.
+- Motor QR aceptado en ADR-0004; interoperabilidad ECI/UTF-8 pendiente de gate previo al release.
 - Catálogo inicial de estilos y presets.
 - Dimensiones máximas y presets de exportación PNG.
-- Política de persistencia local, si se desea conservar configuraciones entre sesiones.
+- Persistencia de contenido excluida del MVP; cualquier cambio requiere decisión del PO.
