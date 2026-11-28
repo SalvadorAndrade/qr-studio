@@ -24,9 +24,9 @@
 
 La elección no está cerrada. Se debe comparar capacidad QR, Unicode/ECI, corrección, export, mantenimiento, licencia, tamaño y decodificación.
 
-## Librerías visuales opcionales
+## Catálogos de componentes requeridos
 
-Motion, Amicro, React Bits y Aceternity UI pueden aportar componentes o animaciones, pero no son dependencias obligatorias. No deben incorporarse por tendencia o por volumen de componentes.
+Uso efectivo obligatorio de componentes de shadcn/ui (https://ui.shadcn.com/), Amicro (https://amicro.dev/), React Bits (https://reactbits.dev/) y Aceternity UI (https://ui.aceternity.com/components). Incorporar al menos un componente real, integrado y visible de cada catálogo, adaptado a los tokens de QR Studio; no basta citar o imitar. Seleccionar código compatible con React/Vite y licencia que permita publicación; conservar avisos y atribución. No instalar catálogos completos ni duplicar motores de animación. Si una fuente no es accesible o su licencia/compatibilidad impide usarla, documentar evidencia y solicitar excepción al propietario; no inventar procedencia ni sustituirla silenciosamente. Motion selectivo, reduced-motion, teclado, contraste y rendimiento siguen siendo obligatorios.
 
 ## Criterio de cierre
 

@@ -14,7 +14,7 @@ Entregar una base React reproducible, un editor Light Premium SaaS con identidad
 | ID | Decisión | Justificación |
 |---|---|---|
 | DC-001 | React + TypeScript estricto + Vite + npm, Node 24.x | SPA estática, reproducibilidad y menor complejidad operativa |
-| DC-002 | Tailwind CSS 4, componentes locales basados en shadcn/ui, Lucide; Motion selectivo | UI accesible, personalización y control del bundle |
+| DC-002 | Tailwind CSS 4, uso efectivo de componentes shadcn/ui, Amicro, React Bits y Aceternity UI; Lucide y Motion selectivo | UI accesible, personalización y control del bundle |
 | DC-003 | Comparar qrcode y qr-code-styling; decoder independiente (ZXing o jsQR); elegir una sola ruta de codificación | Evitar duplicación y comprobar fidelidad, licencias y lectura |
 | DC-004 | Estado React local; sin router ni store global hasta necesidad demostrada | Un editor, menor acoplamiento |
 | DC-005 | SVG canónico; quiet zone mínima 4 módulos, corrección Q inicial | Diseño consistente y lectura; no prometer escaneabilidad universal |
@@ -29,7 +29,7 @@ El propietario aprobó expresamente el diseño y DC-001 a DC-007 el 2026-11-28. 
 Crear Vite React TS desde una rama sprint/001-foundations. Node 24.x fijado mediante .nvmrc (patch estable verificado), engines, lockfile npm, .gitignore, scripts dev/build/preview/lint/typecheck/test/test:e2e. ESLint, Vitest, React Testing Library, Playwright. No framework SSR. No placeholders de secretos ni .env innecesario. Registrar versiones y licencias.
 
 ### T2 — Design system
-Tokens CSS centralizados: superficies, texto, acento, estados, focus, spacing, radio, sombras y movimiento. Paleta propuesta (ajustable con contraste comprobado): fondo #F7F8FC, superficie #FFFFFF, texto #172033, muted #526079, primary #4338CA, accent #0E7490. QR foreground/background independientes. Wordmark tipográfico QR Studio y firma discreta by Maginova Lab; sin afirmar que sea logo oficial. Tipografía local o system stack. Componentes Button, Input, Label, Tabs/segmented control, Card, Tooltip y feedback únicamente según necesidad. No incorporar imágenes legacy. Registrar origen y licencia de componentes copiados, incluyendo Amicro, React Bits y Aceternity cuando se utilicen.
+Tokens CSS centralizados: superficies, texto, acento, estados, focus, spacing, radio, sombras y movimiento. Paleta propuesta (ajustable con contraste comprobado): fondo #F7F8FC, superficie #FFFFFF, texto #172033, muted #526079, primary #4338CA, accent #0E7490. QR foreground/background independientes. Wordmark tipográfico QR Studio y firma discreta by Maginova Lab; sin afirmar que sea logo oficial. Tipografía local o system stack. Componentes Button, Input, Label, Tabs/segmented control, Card, Tooltip y feedback únicamente según necesidad. No incorporar imágenes legacy. Uso efectivo obligatorio de componentes de shadcn/ui (https://ui.shadcn.com/), Amicro (https://amicro.dev/), React Bits (https://reactbits.dev/) y Aceternity UI (https://ui.aceternity.com/components). Incorporar al menos un componente real, integrado y visible de cada catálogo, adaptado a los tokens de QR Studio; no basta citar o imitar. Seleccionar código compatible con React/Vite y licencia que permita publicación; conservar avisos y atribución. No instalar catálogos completos ni duplicar motores de animación. Si una fuente no es accesible o su licencia/compatibilidad impide usarla, documentar evidencia y solicitar excepción al propietario; no inventar procedencia ni sustituirla silenciosamente. Motion selectivo, reduced-motion, teclado, contraste y rendimiento siguen siendo obligatorios.
 
 ### T3 — Editor shell
 Desktop: encabezado compacto, panel de contenido a la izquierda, preview central, panel de diseño/exportación a la derecha. Móvil: flujo vertical con preview visible y controles agrupados. Mostrar URL y Text como opciones operativas; Email, Phone, Wi-Fi y vCard pueden aparecer identificadas como próximas, sin formularios falsos. Estados vacío, inválido, válido y error de generación. No botones de exportación o personalización que parezcan activos sin estar implementados. Incluir al menos dos microinteracciones útiles (transición de selección, feedback de actualización) con reduced-motion. Sin efectos pesados en la matriz QR. Sin landing separada ni navegación ficticia.
@@ -45,7 +45,7 @@ CI manual workflow_dispatch, checkout sin persistir credenciales, permissions co
 | ID | Criterio verificable | Evidencia |
 |---|---|---|
 | CA-01 | npm ci reproducible en Node 24, lint/typecheck/test/build exitosos | logs y versiones |
-| CA-02 | UI Light original con tokens y firma Maginova Lab; sin assets antiguos | capturas reales y revisión de código |
+| CA-02 | UI Light original con tokens y firma Maginova Lab; sin assets antiguos; al menos un componente real visible de cada uno de los cuatro catálogos | capturas, rutas de código, inventario de procedencia/licencia y revisión |
 | CA-03 | Editor usable a 360, 768 y 1440 px, sin overflow horizontal ni controles falsamente activos | Playwright y capturas |
 | CA-04 | Navegación por teclado, labels, focus visible, contraste WCAG AA de UI, reduced-motion | pruebas y checklist; reportar límites de auditoría automática |
 | CA-05 | URL HTTP(S) y texto generan QR real; vacío/esquema inválido no dejan preview antigua como resultado vigente | pruebas unitarias y E2E |
@@ -56,6 +56,10 @@ CI manual workflow_dispatch, checkout sin persistir credenciales, permissions co
 | CA-10 | CI exclusivamente manual; PR con resultados, limitaciones, capturas y documentación | workflow y PR; no afirmar CI verde si no se ejecutó |
 
 Todos los CA aplicables deben pasar antes de solicitar cierre. Un fallo de interoperabilidad, privacidad o capacidad bloquea la selección del motor. Una comprobación no ejecutada debe aparecer como pendiente, no como aprobada.
+
+## Aclaración del propietario — 2026-11-28
+
+DC-002 y CA-02 se precisan por instrucción del propietario: los cuatro catálogos son fuentes de componentes de uso efectivo, no meras referencias. No cambia el alcance funcional ni se autoriza CI remoto, merge o deploy. Si no puede cumplirse CA-02, reportar pendiente y solicitar excepción explícita.
 
 ## Fuera del sprint
 

@@ -49,7 +49,7 @@ Estas reglas aplican a Codex y a cualquier agente que modifique este repositorio
 - Mostrar errores junto al campo correspondiente y explicar cómo corregirlos.
 - Advertir cuando colores, gradientes, logos, transparencia o formas reduzcan la legibilidad.
 - No usar recursos visuales decorativos que oculten controles o reduzcan contraste.
-- Amicro, React Bits, Aceternity UI y Motion son recursos opcionales a evaluar, no dependencias obligatorias.
+- Uso efectivo obligatorio de componentes de shadcn/ui (https://ui.shadcn.com/), Amicro (https://amicro.dev/), React Bits (https://reactbits.dev/) y Aceternity UI (https://ui.aceternity.com/components). Incorporar al menos un componente real, integrado y visible de cada catálogo, adaptado a los tokens de QR Studio; no basta citar o imitar. Seleccionar código compatible con React/Vite y licencia que permita publicación; conservar avisos y atribución. No instalar catálogos completos ni duplicar motores de animación. Si una fuente no es accesible o su licencia/compatibilidad impide usarla, documentar evidencia y solicitar excepción al propietario; no inventar procedencia ni sustituirla silenciosamente. Motion selectivo, reduced-motion, teclado, contraste y rendimiento siguen siendo obligatorios.
 
 ## 6. Pruebas obligatorias
 
