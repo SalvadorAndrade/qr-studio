@@ -1,21 +1,21 @@
 # Sprint 002 — QR Content Engine
 
-**Estado:** PROPUESTO — planificación autorizada, implementación NO autorizada.
+**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Merge, CI remoto, deploy y Sprint 003 no autorizados.
 **Base funcional:** Sprint 001 cerrado mediante PR #1, squash edb0afb7caff1c2948263b72450ccace08300548.
-**Rama propuesta:** sprint/002-content-engine. No crear hasta aprobación PO.
+**Rama autorizada:** sprint/002-content-engine. Codex puede crearla desde main tras verificar el commit de autorización.
 
 ## GoalSpec
 Completar los seis tipos de QR estáticos del MVP con formularios tipados, validación por campo, serialización determinista y preview real. Mantener URL y texto existentes sin regresiones. El contenido nunca sale del navegador ni se persiste. No modificar motor aceptado salvo autorización.
 
-## Decisiones propuestas
+## Decisiones aprobadas
 - DC-008: registro tipado de seis tipos, validadores/builders puros y unión discriminada; separar formularios de serialización y motor. Estado temporal por tipo en memoria, conservar entradas al alternar; no storage.
 - DC-009: Email mailto conforme RFC 6068, un destinatario, asunto/cuerpo opcionales, percent-encoding UTF-8 de valores, evitar CR/LF en destinatario/asunto, permitir saltos de cuerpo normalizados CRLF, no cc/bcc ni adjuntos.
-- DC-010: teléfono internacional explícito con + y hasta 15 dígitos según E.164; aceptar solo presentación con espacios/guiones/paréntesis bien formados si normalización se muestra claramente, o entrada canónica estricta preferida. Propuesta concreta: exigir + seguido de 2–15 dígitos con primer dígito no cero; no inferir país ni prometer número asignado. tel: conforme RFC 3966.
+- DC-010: teléfono internacional explícito con + y hasta 15 dígitos según E.164; exigir formato canónico estricto: + seguido de 2–15 dígitos con primer dígito no cero; no inferir país ni prometer número asignado. tel: conforme RFC 3966.
 - DC-011: Wi-Fi formato convencional WIFI:T:WPA;S:...;P:...;H:true;;, WPA/WPA2 Personal y red abierta (nopass); red oculta opcional; no WEP/WPA3 exclusivo/Enterprise. Escapar backslash, punto y coma, coma, dos puntos y comillas según convención de lectores; password requerido para WPA, prohibido/omitido para nopass. SSID no vacío, máximo 32 bytes UTF-8; documentar límites de interoperabilidad, no asumir estándar universal. Campo password oculto por defecto con toggle accesible; inspección de payload sensible requiere acción explícita.
-- DC-012: vCard 3.0 (RFC 2426) propuesta por compatibilidad de lectores; nombre completo obligatorio, nombre/apellido estructurados, organización, teléfono, email y URL opcionales; FN y N, CRLF, escape de texto según propiedad, plegado de líneas respetando UTF-8 sin cortar secuencias; no foto ni direcciones en este sprint. Investigar especificaciones antes de implementar; verificar con fixtures y documentar diferencias respecto fixture 4.0 histórico.
+- DC-012: vCard 3.0 (RFC 2426), elegida por compatibilidad de lectores; nombre completo obligatorio, nombre/apellido estructurados, organización, teléfono, email y URL opcionales; FN y N, CRLF, escape de texto según propiedad, plegado de líneas respetando UTF-8 sin cortar secuencias; no foto ni direcciones en este sprint. Investigar especificaciones antes de implementar; verificar con fixtures y documentar diferencias respecto fixture 4.0 histórico.
 - DC-013: feedback de capacidad recuperable sin preview antigua; mantener Q y quiet zone 4; no cambiar ECI ni añadir decoder en runtime. Evaluar guardas de entrada si necesarias; límite general definitivo y pruebas físicas en S005.
 
-Estas son propuestas, no decisiones aprobadas. Validar referencias normativas y casos de interoperabilidad durante implementación; cualquier cambio material requiere PO.
+El PO aprobó expresamente DC-008 a DC-013 y el diseño del sprint el 2026-11-28. El formato telefónico concreto aprobado es el canónico estricto; no normalizar entradas con separadores. Validar referencias normativas y casos de interoperabilidad durante implementación; cualquier cambio material requiere PO.
 
 ## Tareas
 T1. Contratos de payload y registro de tipos. Refactorizar URL/texto manteniendo validación y bytes exactos. Tests existentes siguen verdes.
@@ -25,7 +25,7 @@ T4. Selector de seis tipos, formularios accesibles, errores por campo, conservac
 T5. Pruebas y evidencia: unit de cada builder con expected strings independientes; E2E flujo real de cada formulario, decodificar preview rasterizado y SVG/PNG técnico con jsQR, comparar exactitud de payload; privacidad, teclado, responsive y errores. Tests contra fixtures sintéticos únicamente. Registrar limitaciones de interpretación por lectores físicos, no confundir round-trip con interoperabilidad semántica.
 T6. Ejecutar npm ci, lint, typecheck, test, build, test:e2e, audit y diff check local; registrar versiones, resultados, bundle, capturas desktop/móvil, checkpoint, PR sin merge. CI remoto no autorizado.
 
-## Criterios de aceptación propuestos
+## Criterios de aceptación aprobados
 | ID | Criterio |
 |---|---|
 | CA-002-01 | Los seis tipos operativos; URL/texto sin regresiones; contratos tipados, builders puros y sin acoplamiento a React. |
@@ -46,4 +46,4 @@ Diseño avanzado, gradientes, logos, presets, descargas UI, nuevos tipos fuera d
 El round-trip de bytes no prueba que una cámara interprete mailto/tel/WIFI/vCard. Mantener pruebas físicas, ECI, rendimiento móvil y límites preventivos como gates de Sprint 005 antes de release; registrar casos pendientes. Evitar prometer compatibilidad universal. Validar licencias y especificaciones pertinentes antes de incorporar código. Mantener un encoder y decoder solo de test.
 
 ## Entrega
-Codex, solo tras aprobación: recuperar main y checkpoint; crear rama propuesta, implementar T1–T6, publicar PR, evidencias en docs/evidence/sprint-002-results.md y checkpoint. Respuesta breve estado/PR/HEAD/bloqueos. No merge ni Sprint 003 sin autorización.
+Codex: recuperar main y checkpoint; verificar autorización y crear rama autorizada, implementar T1–T6, publicar PR, evidencias en docs/evidence/sprint-002-results.md y checkpoint. Respuesta breve estado/PR/HEAD/bloqueos. No merge ni Sprint 003 sin autorización.
