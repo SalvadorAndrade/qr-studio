@@ -1,3 +1,3 @@
-# Handoff neutral al proveedor
+# Handoff documental
 
-Aplicar [CACCP](continuity.md). Cada handoff identifica un checkpoint inmutable y su digest, repositorio, rama, commit de contexto, PR, roles emisor/receptor, tarea, alcance, trabajo realizado y pendiente, evidencia, restricciones, bloqueos y siguiente acción. Utilizar schema 1.1 del Context Engine si es compatible, con digest canónico y operaciones permitidas vacías salvo autorización explícita verificable. No editar registros históricos ni incluir secretos/transcripciones. El receptor valida puntero, digests, referencias, vigencia y autorización por separado. Un handoff no inicia otro agente ni concede merge, CI o deploy.
+El checkpoint vigente (docs/operations/checkpoint.md) contiene el handoff: rol emisor, destinatario, alcance, referencias a evidencias, pendientes y siguiente acción. No requiere archivo adicional salvo necesidad concreta. El receptor verifica GitHub, rama, PR y autorización antes de actuar. No confundir entrega con aceptación ni con permiso de merge, CI o despliegue.

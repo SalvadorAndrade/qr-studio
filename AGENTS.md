@@ -1,6 +1,6 @@
 # Instrucciones para agentes de ingeniería
 
-Antes de iniciar cualquier sesión, leer [CACCP](context/protocols/continuity.md) y [estado operativo](docs/operations/continuity-status.md). Recuperar rama/PR autorizados y verificar referencias antes de actuar. El chat no es fuente canónica. No asumir que main contiene el sprint activo. Checkpoints y handoffs no conceden permisos.
+Antes de iniciar cualquier sesión, leer [protocolo de continuidad](context/protocols/continuity.md) y [checkpoint](docs/operations/checkpoint.md). GitHub es la fuente de verdad. Verificar rama/PR y autorización vigente. QR Studio es independiente: no requiere CLI, framework externo ni artefactos JSON de continuidad. Los checkpoints no conceden permisos.
 
 Estas reglas aplican a Codex y a cualquier agente que modifique este repositorio.
 
