@@ -1,11 +1,11 @@
 # Sprint 002 — QR Content Engine: implementation evidence
 
-**Status:** Branch and PR published; final remote HEAD/artifact verification in progress. No merge, remote CI, or deployment performed.
+**Status:** READY FOR REVIEW. Branch, PR and evidence artifacts verified on GitHub. No merge, remote CI, or deployment performed.
 **Repository:** `SalvadorAndrade/qr-studio`
 **Branch:** `sprint/002-content-engine`
 **Base:** `df26b0f13ef75e31932213b0340c004dbfd4e6f9`
 **Pull request:** [#2 — Sprint 002 — QR Content Engine](https://github.com/SalvadorAndrade/qr-studio/pull/2), open toward `main`.
-**Head at PR creation:** `673d352bb2d550d71075703616a283393ef18114`.
+**Verified remote HEAD before this final evidence update:** `2f2386536e4daa3dbf40c3388179ce938bbb0306` (matched local HEAD and PR #2 head at verification).
 **Fixtures:** Synthetic values using reserved `.test` domains; no real contact data or network credentials.
 
 ## Executive result
@@ -128,7 +128,7 @@ Screenshots were captured by the passing Playwright test from the running local 
 | CA-002-07 | Pass with scope limit | Independent jsQR exact round-trip from each UI preview and technical SVG/PNG. This is not physical-reader semantic interoperability; see ECI note. |
 | CA-002-08 | Pass | 360/768/1440 layout, keyboard, Axe, reduced-motion checks pass; desktop/mobile screenshots captured. |
 | CA-002-09 | Pass | No external host requests observed across six forms; browser storage empty; sensitive payload display gated. |
-| CA-002-10 | In progress | npm ci, lint, typecheck, unit, build, E2E, audit and diff check pass; branch and PR are published. Final remote HEAD/artifact availability verification remains. |
+| CA-002-10 | Pass | npm ci, lint, typecheck, unit, build, E2E, audit and diff check pass; PR #2 is open and remote HEAD, evidence report, checkpoint and screenshots were verified on the published branch. |
 
 ## Risks and pending gates
 
@@ -145,4 +145,4 @@ Screenshots were captured by the passing Playwright test from the running local 
 - Executed: implementation, local package installation, unit/E2E/a11y/responsive/privacy/decoder checks, build, npm audit, and screenshots.
 - Verified locally: all listed test and build results, exact output payloads, empty browser storage, and local-only request behavior.
 - Reported as package output: build sizes and npm audit count.
-- Pending: final remote HEAD and GitHub artifact availability verification.
+- Verified on GitHub: branch ref and PR #2 point to the same head at verification; the report, checkpoint, desktop screenshot and mobile screenshot are present on the remote branch. The subsequent commit updates only this final verification record.
