@@ -3,7 +3,8 @@
 **Evaluación local:** 2026-11-28.
 **Rama:** `sprint/001-foundations`.
 **Base autorizada:** `43fa0177bc7be1892d441f29a06a6d12d7fb0fd5`.
-**Estado:** implementación local; no se ejecutó GitHub Actions remoto, no hay despliegue ni merge.
+**Pull Request:** [#1 Sprint 001 — Application Foundations & Design System](https://github.com/SalvadorAndrade/qr-studio/pull/1).
+**Estado:** PR abierto para revisión; no se ejecutó GitHub Actions remoto, no hay despliegue ni merge.
 
 ## Resumen
 
@@ -148,4 +149,4 @@ Las capturas se realizaron en Chromium con `prefers-reduced-motion: reduce`, usa
 | CA-07 | PASS | SVG y PNG del mismo diseño decodificables; quiet zone 4 módulos. |
 | CA-08 | PASS | No requests externos al generar/editar; local/session storage vacíos; inspección de código. |
 | CA-09 | PASS | Un encoder de producción, comparación medida y ADR propuesto. |
-| CA-10 | PENDIENTE DE PR | Workflow solo `workflow_dispatch` con `contents: read` y `persist-credentials: false`; los resultados locales están registrados. PR todavía por crear; CI remoto no ejecutado. |
+| CA-10 | PASS | PR #1 abierto con resultados, limitaciones, capturas e instrucciones; workflow solo `workflow_dispatch` con `contents: read` y `persist-credentials: false`. CI remoto no ejecutado. |
