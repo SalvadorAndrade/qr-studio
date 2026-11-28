@@ -1,6 +1,6 @@
 # Sprint 001 — Application foundations & design system
 
-**Estado:** preparado para aprobación; implementación no autorizada.
+**Estado:** APROBADO — implementación autorizada por el propietario el 2026-11-28. Merge, CI remoto y despliegue no autorizados.
 **Fecha:** 2026-11-28.
 **Propietario:** Salvador Martínez Andrade.
 **Base:** alcance MVP aprobado (seis tipos, SVG/PNG, generación local). Stack y motor sujetos a validación técnica.
@@ -9,7 +9,7 @@
 
 Entregar una base React reproducible, un editor Light Premium SaaS con identidad QR Studio by Maginova Lab y una prueba funcional de generación y decodificación local de QR de URL y texto. El resultado debe ser demostrable en local, sin simular capacidades futuras.
 
-## Decisiones propuestas para aprobación
+## Decisiones aprobadas (DC-001 a DC-007)
 
 | ID | Decisión | Justificación |
 |---|---|---|
@@ -21,7 +21,7 @@ Entregar una base React reproducible, un editor Light Premium SaaS con identidad
 | DC-006 | CI manual inicialmente, permisos mínimos, sin deploy | Control de costes y ejecuciones; validación local obligatoria |
 | DC-007 | Diseño original, sin recursos QRcdr ni imágenes generadas; inglés inicial, textos centralizados para español posterior | Identidad propia y facilidad de mantenimiento |
 
-Estas decisiones son propuestas; no se consideran aprobadas solo por estar en main. La aprobación del sprint autoriza la evaluación del motor, no su adopción definitiva si las pruebas fallan o requieren cambiar la arquitectura.
+El propietario aprobó expresamente el diseño y DC-001 a DC-007 el 2026-11-28. DC-003 autoriza la evaluación y la integración provisional de una ruta viable para este sprint; la selección definitiva del motor queda sujeta a revisión de la evidencia. Si las pruebas fallan o requieren cambiar arquitectura, detenerse y reportar.
 
 ## Entregables
 
@@ -71,4 +71,4 @@ Builders completos de email/teléfono/Wi-Fi/vCard; editor avanzado de colores/gr
 
 ## Protocolo para Codex
 
-Leer AGENTS.md, PRD, alcance, arquitectura, motor QR, design-system, seguridad y estrategia de pruebas. Verificar remoto y main, trabajar en rama de sprint, no modificar historial ni main. No instalar dependencias ni crear rama hasta recibir autorización de implementación. Una vez autorizado, ejecutar T1–T5 en orden, registrar desviaciones y detenerse si requieren cambiar alcance. Abrir PR sin merge ni deploy. Entregar SHA base/head, archivos, decisiones, CA por estado, comandos/resultados, tamaños de build, riesgos, capturas y siguiente acción. No iniciar Sprint 002.
+Leer AGENTS.md, PRD, alcance, arquitectura, motor QR, design-system, seguridad y estrategia de pruebas. Verificar remoto y main, trabajar en rama de sprint, no modificar historial ni main. La autorización de implementación ya fue concedida; se permite crear la rama e instalar dependencias necesarias y justificadas para este sprint. Ejecutar T1–T5 en orden, registrar desviaciones y detenerse si requieren cambiar alcance. Abrir PR sin merge ni deploy. Entregar SHA base/head, archivos, decisiones, CA por estado, comandos/resultados, tamaños de build, riesgos, capturas y siguiente acción. No iniciar Sprint 002.

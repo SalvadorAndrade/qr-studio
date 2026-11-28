@@ -8,10 +8,13 @@ El roadmap ordena entregables, no autoriza automáticamente su implementación.
 - [x] Registrar visión, límites y alcance inicial.
 - [x] Definir arquitectura por responsabilidades.
 - [x] Definir reglas para agentes y calidad.
-- [ ] Revisar y aprobar PRD y ADR por el propietario.
+- [x] Aprobar alcance MVP y decisiones DC-001 a DC-007 del Sprint 001.
+- [ ] Cerrar ADR técnicos dependientes de evidencia.
 - [ ] Cerrar decisión del motor QR mediante prueba técnica.
 
 ## Fase 1 — Fundaciones de aplicación
+
+Sprint 001 aprobado y autorizado el 2026-11-28. Ver [plan y criterios](sprints/sprint-001-foundations.md).
 
 - App shell React/TypeScript/Vite.
 - Tokens Light y componentes base accesibles.

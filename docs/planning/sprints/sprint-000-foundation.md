@@ -1,7 +1,7 @@
 # Sprint 000 — Fundamentos documentales
 
-**Estado:** inicialización documental completada; alcance MVP aprobado por el propietario el 2026-11-28; decisiones técnicas pendientes.  
-**Implementación de aplicación:** no autorizada ni iniciada.
+**Estado:** inicialización documental completada; alcance MVP aprobado por el propietario el 2026-11-28; diseño y decisiones DC-001 a DC-007 del Sprint 001 aprobados; selección definitiva del motor pendiente de evidencia.  
+**Implementación de aplicación:** Sprint 001 autorizado el 2026-11-28; ejecución aún no verificada.
 
 ## Objetivo
 
@@ -32,7 +32,7 @@ Establecer una fuente de verdad para producto, alcance, arquitectura, seguridad,
 ## Pendientes de revisión
 
 - [x] Alcance de seis tipos de payload y exportación SVG/PNG aprobado.
-- Aprobar stack base.
+- [x] Stack base aprobado mediante DC-001 y DC-002.
 - Elegir motor QR después de una prueba comparativa.
 - Definir criterios concretos para logo, ECI/UTF-8 y decodificación.
-- Aprobar el diseño del Sprint 001 y autorizar su ejecución; la prueba técnica del motor se realizará dentro de ese sprint.
+- [x] Diseño y ejecución del Sprint 001 autorizados; la prueba técnica del motor se realizará dentro de ese sprint.

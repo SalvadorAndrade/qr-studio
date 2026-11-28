@@ -1,9 +1,9 @@
-# ADR-0003 — Stack frontend propuesto
+# ADR-0003 — Stack frontend
 
-- **Estado:** propuesta, pendiente de aprobación y prueba técnica.
+- **Estado:** stack base aprobado mediante DC-001 y DC-002 el 2026-11-28; motor QR pendiente de validación y revisión según DC-003.
 - **Fecha:** 2026-11-28.
 
-## Stack base propuesto
+## Stack base aprobado
 
 | Área | Tecnología |
 |---|---|
@@ -26,8 +26,8 @@ La elección no está cerrada. Se debe comparar capacidad QR, Unicode/ECI, corre
 
 ## Librerías visuales opcionales
 
-Motion, React Bits y Aceternity UI pueden aportar componentes o animaciones, pero no son dependencias obligatorias. No deben incorporarse por tendencia o por volumen de componentes.
+Motion, Amicro, React Bits y Aceternity UI pueden aportar componentes o animaciones, pero no son dependencias obligatorias. No deben incorporarse por tendencia o por volumen de componentes.
 
 ## Criterio de cierre
 
-La decisión se aprueba cuando una prueba técnica genera y decodifica los tipos de payload iniciales, exporta SVG/PNG y demuestra que la arquitectura propuesta es viable.
+La selección definitiva del motor se somete a revisión cuando una prueba técnica genera y decodifica los tipos de payload iniciales, exporta SVG/PNG y demuestra que la arquitectura propuesta es viable.
