@@ -1,5 +1,7 @@
 # Instrucciones para agentes de ingeniería
 
+Antes de iniciar cualquier sesión, leer [CACCP](context/protocols/continuity.md) y [estado operativo](docs/operations/continuity-status.md). Recuperar rama/PR autorizados y verificar referencias antes de actuar. El chat no es fuente canónica. No asumir que main contiene el sprint activo. Checkpoints y handoffs no conceden permisos.
+
 Estas reglas aplican a Codex y a cualquier agente que modifique este repositorio.
 
 ## 1. Autoridad y flujo de trabajo
