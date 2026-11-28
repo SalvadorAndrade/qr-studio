@@ -2,7 +2,7 @@
 
 **QR Studio** es un estudio visual para crear, personalizar, previsualizar y exportar códigos QR estáticos desde el navegador. Es un producto de **Maginova Lab**.
 
-> Estado: inicialización documental y definición del producto. Todavía no existe implementación de la aplicación.
+> Estado: fundamentos de Sprint 001 implementados en `sprint/001-foundations`; Pull Request pendiente de revisión.
 
 ## Dirección del producto
 
@@ -28,9 +28,11 @@
 
 La línea base propuesta es React, TypeScript y Vite, con Tailwind CSS 4 y componentes accesibles basados en shadcn/ui. La selección final de bibliotecas QR debe cerrarse mediante una prueba técnica y una decisión registrada; no se implementará un encoder QR propio.
 
-## Estado y gobernanza
+## Estado y desarrollo local
 
-La primera etapa es documental. Codex no debe comenzar la implementación hasta recibir un sprint aprobado por el propietario del producto. Las instrucciones obligatorias para agentes están en [AGENTS.md](AGENTS.md).
+Sprint 001 incluye un editor local de URL y texto, previsualización SVG de un QR real y una ruta técnica de renderizado SVG/PNG. Email, teléfono, Wi-Fi y vCard solo se usaron como fixtures sintéticos del motor; no tienen builders ni formularios. La personalización, las descargas, persistencia y backend siguen fuera del alcance.
+
+Requiere Node.js 24.22.3 y npm 11.x. Ejecuta `npm ci` y `npm run dev`. Los comandos de calidad son `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e`. Consulta el [informe de evidencia de Sprint 001](docs/evidence/sprint-001-results.md) para resultados verificados y limitaciones. Las instrucciones para agentes están en [AGENTS.md](AGENTS.md).
 
 ## Marca
 

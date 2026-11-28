@@ -2,7 +2,7 @@
 
 A client-first QR code design studio by Maginova Lab. Create, customize, preview, and export static QR codes in the browser without accounts or a QR-generation backend.
 
-> Project status: documentation and product definition. No application code has been implemented yet.
+> Project status: Sprint 001 foundations are implemented on `sprint/001-foundations`; the pull request is pending review.
 
 See [README.es.md](README.es.md) for the Spanish project overview and [AGENTS.md](AGENTS.md) for the engineering rules that apply to coding agents.
 
@@ -26,7 +26,18 @@ See [README.es.md](README.es.md) for the Spanish project overview and [AGENTS.md
 
 ## Development status
 
-The repository is being initialized. The first implementation sprint must be explicitly approved after the product owner reviews the MVP scope, architecture decisions, and acceptance criteria.
+Sprint 001 includes a browser-only URL/text editor, local SVG QR preview, and a technical SVG/PNG rendering path. Email, phone, Wi-Fi, and vCard were only used as synthetic engine fixtures; their builders and forms are not implemented. Styling, downloads, persistence, and backend capabilities are also out of scope.
+
+## Local development
+
+Use Node.js 24.22.3 and npm 11.x:
+
+~~~sh
+npm ci
+npm run dev
+~~~
+
+Quality commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`. See the [Sprint 001 evidence report](docs/evidence/sprint-001-results.md) for verified results and limitations.
 
 ## Brand
 
