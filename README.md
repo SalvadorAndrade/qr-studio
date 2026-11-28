@@ -2,7 +2,7 @@
 
 A client-first QR code design studio by Maginova Lab. Create, customize, preview, and export static QR codes in the browser without accounts or a QR-generation backend.
 
-> Project status: Sprint 001 foundations are implemented on `sprint/001-foundations`; the pull request is pending review.
+> Project status: Sprint 001 is merged. Sprint 002 adds the six MVP content builders on `sprint/002-content-engine`; review evidence is tracked in [the Sprint 002 report](docs/evidence/sprint-002-results.md).
 
 See [README.es.md](README.es.md) for the Spanish project overview and [AGENTS.md](AGENTS.md) for the engineering rules that apply to coding agents.
 
@@ -26,7 +26,7 @@ See [README.es.md](README.es.md) for the Spanish project overview and [AGENTS.md
 
 ## Development status
 
-Sprint 001 includes a browser-only URL/text editor, local SVG QR preview, and a technical SVG/PNG rendering path. Email, phone, Wi-Fi, and vCard were only used as synthetic engine fixtures; their builders and forms are not implemented. Styling, downloads, persistence, and backend capabilities are also out of scope.
+The browser-only editor supports URL, plain text, email, phone, Wi-Fi, and vCard payloads. Payload builders are separated from form state and the approved QR engine. SVG preview and technical PNG rasterization are checked locally; there are no download controls, advanced design controls, persistence, or backend in this sprint.
 
 ## Local development
 
@@ -37,7 +37,7 @@ npm ci
 npm run dev
 ~~~
 
-Quality commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`. See the [Sprint 001 evidence report](docs/evidence/sprint-001-results.md) for verified results and limitations.
+Quality commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`. See the [Sprint 002 evidence report](docs/evidence/sprint-002-results.md) for payload rules, verification results, and interoperability limitations.
 
 ## Brand
 

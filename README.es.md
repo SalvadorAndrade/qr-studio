@@ -2,7 +2,7 @@
 
 **QR Studio** es un estudio visual para crear, personalizar, previsualizar y exportar códigos QR estáticos desde el navegador. Es un producto de **Maginova Lab**.
 
-> Estado: fundamentos de Sprint 001 implementados en `sprint/001-foundations`; Pull Request pendiente de revisión.
+> Estado: Sprint 001 está integrado. Sprint 002 incorpora los seis constructores MVP en `sprint/002-content-engine`; la evidencia de revisión se registra en el [informe de Sprint 002](docs/evidence/sprint-002-results.md).
 
 ## Dirección del producto
 
@@ -30,9 +30,9 @@ La línea base propuesta es React, TypeScript y Vite, con Tailwind CSS 4 y compo
 
 ## Estado y desarrollo local
 
-Sprint 001 incluye un editor local de URL y texto, previsualización SVG de un QR real y una ruta técnica de renderizado SVG/PNG. Email, teléfono, Wi-Fi y vCard solo se usaron como fixtures sintéticos del motor; no tienen builders ni formularios. La personalización, las descargas, persistencia y backend siguen fuera del alcance.
+El editor procesa localmente URL, texto, email, teléfono, Wi-Fi y vCard. Los constructores de payload están separados del estado de formularios y del motor QR aprobado. La vista previa SVG y el rasterizado PNG técnico se verifican localmente; este sprint no incorpora descargas, personalización avanzada, persistencia ni backend.
 
-Requiere Node.js 24.22.3 y npm 11.x. Ejecuta `npm ci` y `npm run dev`. Los comandos de calidad son `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e`. Consulta el [informe de evidencia de Sprint 001](docs/evidence/sprint-001-results.md) para resultados verificados y limitaciones. Las instrucciones para agentes están en [AGENTS.md](AGENTS.md).
+Requiere Node.js 24.22.3 y npm 11.x. Ejecuta `npm ci` y `npm run dev`. Los comandos de calidad son `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` y `npm run test:e2e`. Consulta el [informe de evidencia de Sprint 002](docs/evidence/sprint-002-results.md) para reglas, resultados verificados y límites de interoperabilidad. Las instrucciones para agentes están en [AGENTS.md](AGENTS.md).
 
 ## Marca
 
