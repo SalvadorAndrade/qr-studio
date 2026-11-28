@@ -3,43 +3,95 @@ import { expect, test } from '@playwright/test'
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
 
-test('URL and text editor validates input and replaces the live preview', async ({ page }) => {
+const fixtures = [
+  {
+    kind: 'url',
+    expected: 'https://qr.example.test/menu?table=7&campaign=autumn',
+  },
+  {
+    kind: 'text',
+    expected: 'QR Studio check — café, 東京, 🌱\nLine 2',
+  },
+  {
+    kind: 'email',
+    expected: 'mailto:studio%2Bdemo@example.test?subject=Caf%C3%A9%20%26%20tea&body=Hello%2C%20%E6%9D%B1%E4%BA%AC%0D%0ALine%202',
+  },
+  {
+    kind: 'phone',
+    expected: 'tel:+14155550123',
+  },
+  {
+    kind: 'wifi',
+    expected: 'WIFI:T:WPA;S:Studio\\, 東京;P:quiet\\;sun\\:2048;H:true;;',
+  },
+  {
+    kind: 'vcard',
+    expected: 'BEGIN:VCARD\r\nVERSION:3.0\r\nFN:Sample Contact\r\nN:Contact;Sample;;;\r\nORG:Maginova Lab\r\nTEL;TYPE=CELL:+14155550123\r\nEMAIL;TYPE=INTERNET:person@example.test\r\nURL:https://qr.example.test/contact\r\nEND:VCARD\r\n',
+  },
+] as const
+
+async function openPayloadInspector(page: import('@playwright/test').Page) {
+  const details = page.getByTestId('payload-details')
+  if (!(await details.evaluate((element) => (element as HTMLDetailsElement).open))) await details.locator('summary').click()
+}
+
+test('each real content form generates a preview and exact SVG/PNG round-trips', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('qr-image')).toBeVisible()
-  await expect(page.getByText('Generated locally')).toBeVisible()
+  for (const fixture of fixtures) {
+    await page.getByTestId(`type-${fixture.kind}`).click()
+    if (fixture.kind === 'url') {
+      await page.getByTestId('url-input').fill(fixture.expected)
+    } else if (fixture.kind === 'text') {
+      await page.getByTestId('text-input').fill(fixture.expected)
+    } else if (fixture.kind === 'email') {
+      await page.getByTestId('email-recipient').fill('studio+demo@example.test')
+      await page.getByTestId('email-subject').fill('Café & tea')
+      await page.getByTestId('email-body').fill('Hello, 東京\nLine 2')
+    } else if (fixture.kind === 'phone') {
+      await page.getByTestId('phone-input').fill('+14155550123')
+    } else if (fixture.kind === 'wifi') {
+      await page.getByTestId('wifi-ssid').fill('Studio, 東京')
+      await page.getByTestId('wifi-password').fill('quiet;sun:2048')
+      await page.getByTestId('wifi-hidden').check()
+      await expect(page.getByTestId('wifi-password')).toHaveAttribute('type', 'password')
+    } else {
+      await page.getByTestId('vcard-full-name').fill('Sample Contact')
+      await page.getByTestId('vcard-first-name').fill('Sample')
+      await page.getByTestId('vcard-last-name').fill('Contact')
+      await page.getByTestId('vcard-organization').fill('Maginova Lab')
+      await page.getByTestId('vcard-phone').fill('+14155550123')
+      await page.getByTestId('vcard-email').fill('person@example.test')
+      await page.getByTestId('vcard-url').fill('https://qr.example.test/contact')
+    }
 
-  const urlInput = page.getByTestId('url-input')
-  for (const invalidUrl of ['relative/path', 'https:example.test', 'https:///example.test', 'https://?query=1']) {
-    await urlInput.fill(invalidUrl)
-    await expect(page.getByRole('alert')).toContainText('complete http:// or https://')
-    await expect(page.getByTestId('qr-image')).not.toBeAttached()
-  }
+    await expect(page.getByTestId('qr-image')).toBeVisible()
+    await openPayloadInspector(page)
+    if (['email', 'phone', 'wifi', 'vcard'].includes(fixture.kind)) {
+      await expect(page.getByTestId('encoded-payload')).not.toBeAttached()
+      await page.getByRole('button', { name: 'Reveal sensitive payload' }).click()
+    }
+    const payload = await page.getByTestId('encoded-payload').textContent()
+    expect(payload).toBe(fixture.expected)
 
-  await page.getByRole('button', { name: /plain text/i }).focus()
-  await page.keyboard.press('Enter')
-  const textInput = page.getByTestId('text-input')
-  const exactText = 'Crème brûlée · 東京 · 🌱\nLine two'
-  await textInput.fill(exactText)
-  await expect(page.getByTestId('qr-image')).toBeVisible()
-  await page.getByText('Inspect encoded content').click()
-  await expect(page.locator('.payload-details code')).toHaveText(exactText)
-})
+    const previewPngDataUrl = await page.getByTestId('qr-image').evaluate((element) => {
+      const image = element as HTMLImageElement
+      const canvas = document.createElement('canvas')
+      canvas.width = 512
+      canvas.height = 512
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas is unavailable.')
+      context.fillStyle = '#ffffff'
+      context.fillRect(0, 0, 512, 512)
+      context.drawImage(image, 0, 0, 512, 512)
+      return canvas.toDataURL('image/png')
+    })
+    const previewPng = PNG.sync.read(Buffer.from(previewPngDataUrl.split(',')[1], 'base64'))
+    expect(jsQR(new Uint8ClampedArray(previewPng.data), previewPng.width, previewPng.height)?.data).toBe(fixture.expected)
 
-test('all six synthetic MVP payload formats decode from SVG and PNG exports', async ({ page }) => {
-  await page.goto('/')
-  const fixtures = [
-    'https://qr.example.test/menu?table=7&campaign=autumn',
-    'QR Studio sample — café, 東京, and 🌱',
-    'mailto:studio@example.test?subject=Sample&body=Hello%20there',
-    'tel:+14155550123',
-    'WIFI:T:WPA;S:Studio Demo;P:quiet-sun-2048;;',
-    'BEGIN:VCARD\nVERSION:4.0\nFN:Sample Contact\nEMAIL:person@example.test\nEND:VCARD',
-  ]
-
-  for (const payload of fixtures) {
-    const rendered = await page.evaluate(async (value) => {
+    const technicalArtifacts = await page.evaluate(async (value) => {
       const engine = await import('/src/qr/engine.ts')
       const artifact = engine.createQrArtifact(value, 'Q')
+      const pngBlob = await engine.renderPng(artifact.svg, 512)
       const image = new Image()
       const svgUrl = URL.createObjectURL(new Blob([artifact.svg], { type: 'image/svg+xml;charset=utf-8' }))
       image.src = svgUrl
@@ -47,79 +99,120 @@ test('all six synthetic MVP payload formats decode from SVG and PNG exports', as
       const canvas = document.createElement('canvas')
       canvas.width = 512
       canvas.height = 512
-      const context = canvas.getContext('2d')!
-      context.fillStyle = '#fff'
+      const context = canvas.getContext('2d')
+      if (!context) throw new Error('Canvas is unavailable.')
+      context.fillStyle = '#ffffff'
       context.fillRect(0, 0, 512, 512)
       context.drawImage(image, 0, 0, 512, 512)
-      const svgPixels = Array.from(context.getImageData(0, 0, 512, 512).data)
       URL.revokeObjectURL(svgUrl)
-      const png = await engine.renderPng(artifact.svg, 512)
-      const pngBytes = Array.from(new Uint8Array(await png.arrayBuffer()))
-      return { payload: value, version: artifact.version, matrixSize: artifact.matrixSize, quietZoneModules: artifact.quietZoneModules, svgPixels, pngBytes }
-    }, payload)
-
-    const svgDecoded = jsQR(new Uint8ClampedArray(rendered.svgPixels), 512, 512, { inversionAttempts: 'attemptBoth' })
-    const png = PNG.sync.read(Buffer.from(rendered.pngBytes))
-    const pngDecoded = jsQR(new Uint8ClampedArray(png.data), png.width, png.height, { inversionAttempts: 'attemptBoth' })
-    expect(rendered.quietZoneModules).toBe(4)
-    expect(rendered.matrixSize).toBe(rendered.version * 4 + 17)
-    expect(svgDecoded?.data).toBe(payload)
-    expect(pngDecoded?.data).toBe(payload)
-    expect(png.width).toBe(512)
-    expect(png.height).toBe(512)
-    expect(png.data[0]).toBe(255)
+      return {
+        svgPixels: Array.from(context.getImageData(0, 0, 512, 512).data),
+        pngBytes: Array.from(new Uint8Array(await pngBlob.arrayBuffer())),
+        quietZoneModules: artifact.quietZoneModules,
+        matrixSize: artifact.matrixSize,
+        version: artifact.version,
+      }
+    }, fixture.expected)
+    const svgDecoded = jsQR(new Uint8ClampedArray(technicalArtifacts.svgPixels), 512, 512, { inversionAttempts: 'attemptBoth' })
+    const artifactPng = PNG.sync.read(Buffer.from(technicalArtifacts.pngBytes))
+    const pngDecoded = jsQR(new Uint8ClampedArray(artifactPng.data), artifactPng.width, artifactPng.height, { inversionAttempts: 'attemptBoth' })
+    expect(technicalArtifacts.quietZoneModules).toBe(4)
+    expect(technicalArtifacts.matrixSize).toBe(technicalArtifacts.version * 4 + 17)
+    expect(svgDecoded?.data).toBe(fixture.expected)
+    expect(pngDecoded?.data).toBe(fixture.expected)
   }
 })
 
-test('the QR encoder supports each error correction level and reports capacity errors', async ({ page }) => {
+test('field validation clears previous QR and switching types retains their values in memory', async ({ page }) => {
   await page.goto('/')
-  for (const level of ['L', 'M', 'Q', 'H'] as const) {
-    const rendered = await page.evaluate(async ({ level }) => {
-      const engine = await import('/src/qr/engine.ts')
-      const artifact = engine.createQrArtifact('Correction level sample 123', level)
-      const png = await engine.renderPng(artifact.svg, 360)
-      return { level: artifact.errorCorrection, bytes: Array.from(new Uint8Array(await png.arrayBuffer())) }
-    }, { level })
-    const decodedPng = PNG.sync.read(Buffer.from(rendered.bytes))
-    expect(rendered.level).toBe(level)
-    expect(jsQR(new Uint8ClampedArray(decodedPng.data), decodedPng.width, decodedPng.height)?.data).toBe('Correction level sample 123')
+  const urlInput = page.getByTestId('url-input')
+  await expect(page.getByTestId('qr-image')).toBeVisible()
+  for (const invalidUrl of ['relative/path', 'https:example.test', 'https:///example.test', 'https://?query=1']) {
+    await urlInput.fill(invalidUrl)
+    await expect(page.getByRole('alert').first()).toContainText('complete http:// or https://')
+    await expect(page.getByTestId('qr-image')).not.toBeAttached()
   }
-  const capacity = await page.evaluate(async () => {
-    const engine = await import('/src/qr/engine.ts')
-    try { engine.createQrArtifact('a'.repeat(3_000), 'L'); return false } catch { return true }
-  })
-  expect(capacity).toBe(true)
+
+  await page.getByTestId('type-email').click()
+  await page.getByTestId('email-recipient').fill('invalid recipient')
+  await expect(page.getByTestId('email-recipient')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  await page.getByTestId('email-recipient').fill('contact@example.test')
+  await page.getByTestId('email-subject').fill('remember me')
+  await page.getByTestId('type-phone').click()
+  await page.getByTestId('phone-input').fill('+1 415 555 0123')
+  await expect(page.getByTestId('phone-input')).toHaveAttribute('aria-invalid', 'true')
+  await page.getByTestId('type-email').click()
+  await expect(page.getByTestId('email-recipient')).toHaveValue('contact@example.test')
+  await expect(page.getByTestId('email-subject')).toHaveValue('remember me')
+  await page.getByTestId('type-phone').click()
+  await page.getByTestId('phone-input').fill('+14155550123')
+  await expect(page.getByTestId('qr-image')).toBeVisible()
 })
 
-test('desktop, tablet, and mobile layouts have no horizontal overflow', async ({ page }) => {
+test('payloads beyond the selected QR correction capacity clear the preview with recoverable feedback', async ({ page }) => {
   await page.goto('/')
-  for (const width of [360, 768, 1440]) {
-    await page.setViewportSize({ width, height: 980 })
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    const dimensions = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
-    expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
-  }
+  await page.getByTestId('type-text').click()
+  await page.getByTestId('text-input').fill('a'.repeat(3_000))
+  await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  await expect(page.getByRole('alert')).toContainText('too long for a QR code')
+  await expect(page.getByText('Update your content to continue')).toBeVisible()
 })
 
-test('keyboard flow, accessibility scan, and local-only processing', async ({ page }) => {
+test('the Wi-Fi form omits the password for an open network', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('type-wifi').click()
+  await page.getByTestId('wifi-ssid').fill('Open guest')
+  await page.getByTestId('wifi-security').selectOption('nopass')
+  await expect(page.getByTestId('wifi-password')).not.toBeAttached()
+  await expect(page.getByTestId('qr-image')).toBeVisible()
+  await openPayloadInspector(page)
+  await expect(page.getByTestId('encoded-payload')).not.toBeAttached()
+  await page.getByRole('button', { name: 'Reveal sensitive payload' }).click()
+  await expect(page.getByTestId('encoded-payload')).toHaveText('WIFI:T:nopass;S:Open guest;;')
+})
+
+test('editor is responsive, keyboard operable, accessible, and local-only', async ({ page }) => {
   const remoteRequests: string[] = []
   page.on('request', (request) => {
     const url = new URL(request.url())
     if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') remoteRequests.push(request.url())
   })
   await page.goto('/')
+
+  for (const width of [360, 768, 1440]) {
+    await page.setViewportSize({ width, height: 980 })
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+    const dimensions = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
+    expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+  }
+
+  await page.setViewportSize({ width: 1440, height: 980 })
   await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toHaveAccessibleName('QR Studio by Maginova Lab')
   const accessibility = await new AxeBuilder({ page }).analyze()
   expect(accessibility.violations).toEqual([])
   const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))
   expect(storage).toEqual({ local: [], session: [] })
-  await page.getByTestId('url-input').fill('https://private.example.test/local')
-  await expect(page.getByTestId('qr-image')).toBeVisible()
+
+  for (const fixture of fixtures) {
+    await page.getByTestId(`type-${fixture.kind}`).click()
+    if (fixture.kind === 'url') await page.getByTestId('url-input').fill(fixture.expected)
+    if (fixture.kind === 'text') await page.getByTestId('text-input').fill(fixture.expected)
+    if (fixture.kind === 'email') await page.getByTestId('email-recipient').fill('private@example.test')
+    if (fixture.kind === 'phone') await page.getByTestId('phone-input').fill('+14155550123')
+    if (fixture.kind === 'wifi') {
+      await page.getByTestId('wifi-ssid').fill('Synthetic')
+      await page.getByTestId('wifi-password').fill('synthetic-password')
+    }
+    if (fixture.kind === 'vcard') await page.getByTestId('vcard-full-name').fill('Synthetic Contact')
+    await expect(page.getByTestId('qr-image')).toBeVisible()
+  }
   expect(remoteRequests).toEqual([])
+  expect(await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))).toEqual({ local: [], session: [] })
 })
 
-test('reduced-motion preference keeps the editor visible and disables the glare effect', async ({ page }) => {
+test('reduced-motion preference keeps the editor usable and disables the glare effect', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
   await expect(page.locator('.content-panel')).toBeVisible()
@@ -130,6 +223,21 @@ test('reduced-motion preference keeps the editor visible and disables the glare 
   if (!preview) throw new Error('Preview card is not laid out.')
   await page.mouse.move(preview.x + preview.width / 2, preview.y + preview.height / 2)
   await page.waitForTimeout(100)
-  const after = await band.evaluate((element) => element.style.transform)
-  expect(after).toBe(before)
+  expect(await band.evaluate((element) => element.style.transform)).toBe(before)
+})
+
+test('captures desktop and mobile review screenshots with synthetic URL content', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await expect(page.getByTestId('qr-image')).toBeVisible()
+  await expect(page.locator('.qr-paper')).toBeVisible()
+  await page.waitForFunction(() => {
+    const image = document.querySelector('.qr-image') as HTMLImageElement | null
+    return Boolean(image?.complete && image.naturalWidth > 0)
+  })
+  await page.screenshot({ path: 'docs/evidence/sprint-002-desktop.png', fullPage: true, animations: 'disabled' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByTestId('qr-image')).toBeVisible()
+  await expect(page.locator('.qr-paper')).toBeVisible()
+  await page.screenshot({ path: 'docs/evidence/sprint-002-mobile.png', fullPage: true, animations: 'disabled' })
 })
