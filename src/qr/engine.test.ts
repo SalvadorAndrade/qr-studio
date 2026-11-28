@@ -26,6 +26,12 @@ describe('QR engine adapter', () => {
     expect(() => createQrArtifact('a'.repeat(3_000), 'L')).toThrow()
   })
 
+  it('encodes a large level-Q payload near capacity and rejects the next over-capacity case', () => {
+    const nearCapacity = createQrArtifact('a'.repeat(1_600), 'Q')
+    expect(nearCapacity.version).toBe(40)
+    expect(() => createQrArtifact('a'.repeat(1_700), 'Q')).toThrow()
+  })
+
   it('requires a non-empty payload', () => {
     expect(() => createQrArtifact('')).toThrow('A QR payload cannot be empty.')
   })

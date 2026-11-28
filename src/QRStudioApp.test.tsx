@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { QRStudioApp } from './QRStudioApp'
+import * as qrEngine from './qr/engine'
 
 describe('QR Studio editor shell', () => {
   it('starts with a generated QR for the example URL and exposes local-only status', () => {
@@ -22,5 +23,15 @@ describe('QR Studio editor shell', () => {
     fireEvent.change(screen.getByTestId('text-input'), { target: { value: '  ' } })
     expect(screen.queryByTestId('qr-image')).not.toBeInTheDocument()
     expect(screen.getByRole('alert')).toHaveTextContent('Enter some text')
+  })
+
+  it('does not re-encode an unchanged payload when the editor rerenders', () => {
+    const encode = vi.spyOn(qrEngine, 'createQrArtifact')
+    const { rerender } = render(<QRStudioApp />)
+    expect(encode).toHaveBeenCalledTimes(1)
+
+    rerender(<QRStudioApp />)
+    expect(encode).toHaveBeenCalledTimes(1)
+    encode.mockRestore()
   })
 })

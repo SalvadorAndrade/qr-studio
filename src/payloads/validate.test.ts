@@ -9,8 +9,25 @@ describe('URL payload validation', () => {
     expect(validateUrlPayload(value)).toEqual({ valid: true, payload: value })
   })
 
-  it.each(['', 'example.test', 'ftp://example.test', 'https://user:pass@example.test', 'https://example.test/path with space', 'https://example.test\n'])('rejects invalid URL: %j', (value) => {
+  it.each([
+    '',
+    'example.test',
+    'ftp://example.test',
+    'https:example.test',
+    'http:example.test/path',
+    'https:///example.test',
+    'https://?query=1',
+    'https://user:pass@example.test',
+    'https://example.test/path with space',
+    'https://example.test\\path',
+    'https://example.test\n',
+  ])('rejects invalid URL: %j', (value) => {
     expect(validateUrlPayload(value).valid).toBe(false)
+  })
+
+  it('accepts an explicit authority while preserving scheme case and input bytes', () => {
+    const value = 'HTTPS://example.test/path?x=1'
+    expect(validateUrlPayload(value)).toEqual({ valid: true, payload: value })
   })
 })
 

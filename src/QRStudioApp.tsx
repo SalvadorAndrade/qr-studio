@@ -17,16 +17,17 @@ export function QRStudioApp() {
   const [text, setText] = useState('')
 
   const value = kind === 'url' ? url : text
-  const validation = kind === 'url' ? validateUrlPayload(value) : validateTextPayload(value)
-  const result = useMemo(() => {
-    if (!validation.valid) return { artifact: null, error: null }
+  const preview = useMemo(() => {
+    const validation = kind === 'url' ? validateUrlPayload(value) : validateTextPayload(value)
+    if (!validation.valid) return { validation, artifact: null, error: null }
     try {
-      return { artifact: createQrArtifact(validation.payload), error: null }
+      return { validation, artifact: createQrArtifact(validation.payload), error: null }
     } catch {
-      return { artifact: null, error: 'This content is too long for a QR code. Shorten it and try again.' }
+      return { validation, artifact: null, error: 'This content is too long for a QR code. Shorten it and try again.' }
     }
-  }, [validation])
-  const fieldError = validation.valid ? result.error : validation.message
+  }, [kind, value])
+  const { validation, artifact, error } = preview
+  const fieldError = validation.valid ? error : validation.message
 
   return (
     <MotionConfig reducedMotion="user">
@@ -123,15 +124,15 @@ export function QRStudioApp() {
                 <div className="preview-card-inner">
                   <div className="preview-topline">
                     <div><div className="panel-kicker"><span>02</span> YOUR PREVIEW</div><h2>Made for the moment.</h2></div>
-                    <span className={`preview-status ${result.artifact ? 'is-ready' : 'is-empty'}`} aria-live="polite">
-                      <span className="status-dot" />{result.artifact ? 'Generated locally' : 'Waiting for content'}
+                    <span className={`preview-status ${artifact ? 'is-ready' : 'is-empty'}`} aria-live="polite">
+                      <span className="status-dot" />{artifact ? 'Generated locally' : 'Waiting for content'}
                     </span>
                   </div>
 
-                  <div className={`qr-stage ${result.artifact ? 'has-qr' : ''}`} data-testid="qr-preview">
-                    {result.artifact ? (
+                  <div className={`qr-stage ${artifact ? 'has-qr' : ''}`} data-testid="qr-preview">
+                    {artifact ? (
                       <div className="qr-paper">
-                        <img className="qr-image" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(result.artifact.svg)}`} alt="Generated QR code preview" data-testid="qr-image" />
+                        <img className="qr-image" src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(artifact.svg)}`} alt="Generated QR code preview" data-testid="qr-image" />
                       </div>
                     ) : (
                       <div className="empty-preview">
@@ -143,10 +144,10 @@ export function QRStudioApp() {
                   </div>
 
                   <div className="preview-caption">
-                    <span><QrCode size={15} aria-hidden="true" /> {result.artifact ? `Version ${result.artifact.version} · ${result.artifact.errorCorrection} correction` : 'A crisp, high-contrast starting point'}</span>
+                    <span><QrCode size={15} aria-hidden="true" /> {artifact ? `Version ${artifact.version} · ${artifact.errorCorrection} correction` : 'A crisp, high-contrast starting point'}</span>
                     <span className="quiet-zone-label">4-module quiet zone</span>
                   </div>
-                  {result.error && <p className="preview-error" role="alert">{result.error}</p>}
+                  {error && <p className="preview-error" role="alert">{error}</p>}
                   <details className="payload-details">
                     <summary>Inspect encoded content <ChevronDown size={14} aria-hidden="true" /></summary>
                     <code>{validation.valid ? validation.payload : 'No valid content yet'}</code>

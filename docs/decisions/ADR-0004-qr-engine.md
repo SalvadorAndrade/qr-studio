@@ -29,7 +29,7 @@ Usar `jsqr@1.4.0` solo como dependencia de desarrollo para validar decodificaci�
 ## Consecuencias y límites
 
 - `qrcode` es MIT; la dependencia directa de producción se limita a una sola librería QR.
-- El bundle minificado aislado de `qrcode` midió 24,854 bytes; el build completo del cliente midió 402.94 kB JS (131.13 kB gzip) y 19.17 kB CSS (5.36 kB gzip).
+- El bundle minificado aislado de `qrcode` midió 24,854 bytes; el build completo final tras la remediación, ejecutado con Vite 8.4.0, midió 402.86 kB JS (131.09 kB gzip), 19.13 kB CSS (5.34 kB gzip) y 0.57 kB HTML (0.35 kB gzip). Esta medición coincide con `docs/evidence/sprint-001-results.md`; sustituye cifras divergentes de builds anteriores.
 - El encoder escribe bytes UTF-8 usando `TextEncoder`, pero no emite un indicador ECI explícito. El decoder independiente de prueba lee la muestra Unicode exacta; lectores reales pueden diferir al inferir UTF-8. Debe probarse una matriz de lectores antes de prometer interoperabilidad Unicode amplia.
 - La capacidad QR impone el límite final; no existe todavía un límite de caracteres de producto separado.
 - El nivel Q y la zona de cuatro módulos no garantizan por sí solos escaneabilidad en todos los tamaños, materiales o lectores.

@@ -9,9 +9,11 @@ test('URL and text editor validates input and replaces the live preview', async 
   await expect(page.getByText('Generated locally')).toBeVisible()
 
   const urlInput = page.getByTestId('url-input')
-  await urlInput.fill('relative/path')
-  await expect(page.getByRole('alert')).toContainText('complete http:// or https://')
-  await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  for (const invalidUrl of ['relative/path', 'https:example.test', 'https:///example.test', 'https://?query=1']) {
+    await urlInput.fill(invalidUrl)
+    await expect(page.getByRole('alert')).toContainText('complete http:// or https://')
+    await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  }
 
   await page.getByRole('button', { name: /plain text/i }).focus()
   await page.keyboard.press('Enter')
@@ -122,5 +124,12 @@ test('reduced-motion preference keeps the editor visible and disables the glare 
   await page.goto('/')
   await expect(page.locator('.content-panel')).toBeVisible()
   await expect(page.locator('.content-panel')).toHaveCSS('opacity', '1')
-  await expect(page.locator('.glare-hover__glare')).toHaveCSS('opacity', '0')
+  const band = page.locator('.glare-hover__band').first()
+  const before = await band.evaluate((element) => element.style.transform)
+  const preview = await page.locator('.preview-card').boundingBox()
+  if (!preview) throw new Error('Preview card is not laid out.')
+  await page.mouse.move(preview.x + preview.width / 2, preview.y + preview.height / 2)
+  await page.waitForTimeout(100)
+  const after = await band.evaluate((element) => element.style.transform)
+  expect(after).toBe(before)
 })
