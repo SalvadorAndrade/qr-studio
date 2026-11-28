@@ -1,6 +1,6 @@
 # Sprint 002 — QR Content Engine: implementation evidence
 
-**Status:** Implementation locally verified; PR not yet published. No merge, remote CI, or deployment performed.
+**Status:** Implementation locally verified; branch publication and PR creation in progress. No merge, remote CI, or deployment performed.
 **Repository:** `SalvadorAndrade/qr-studio`
 **Branch:** `sprint/002-content-engine`
 **Base:** `df26b0f13ef75e31932213b0340c004dbfd4e6f9`
@@ -76,7 +76,7 @@ All commands below ran locally using Node `24.22.3`, npm `11.19.1`, Chromium `15
 | `npm run build` | Pass with Vite `8.4.0`. |
 | `npm run test:e2e` | Pass: 7 Playwright/Chromium tests. |
 | `npm audit --audit-level=high` | Pass: 0 vulnerabilities. |
-| `git diff --check` | Pending final pre-publication review. |
+| `git diff --check origin/main...HEAD` | Pass; clean diff against the authorized base. No credential-pattern matches found in the source diff. |
 
 The main round-trip E2E test enters each of the six real forms, inspects the generated payload (using the explicit reveal action for personal/sensitive types), rasterizes the visible SVG preview and independently decodes it with jsQR. It also generates technical SVG and 512×512 PNG artifacts from the decoded form payload and checks exact recovery. Unit tests assert expected serialization strings independently of the builders.
 
@@ -127,7 +127,7 @@ Screenshots were captured by the passing Playwright test from the running local 
 | CA-002-07 | Pass with scope limit | Independent jsQR exact round-trip from each UI preview and technical SVG/PNG. This is not physical-reader semantic interoperability; see ECI note. |
 | CA-002-08 | Pass | 360/768/1440 layout, keyboard, Axe, reduced-motion checks pass; desktop/mobile screenshots captured. |
 | CA-002-09 | Pass | No external host requests observed across six forms; browser storage empty; sensitive payload display gated. |
-| CA-002-10 | In progress | npm ci, lint, typecheck, unit, build, E2E and audit pass. Final diff check, push and PR verification remain before completion. |
+| CA-002-10 | In progress | npm ci, lint, typecheck, unit, build, E2E, audit and diff check pass. Branch push, PR creation and remote HEAD/artifact verification remain before completion. |
 
 ## Risks and pending gates
 
@@ -144,4 +144,4 @@ Screenshots were captured by the passing Playwright test from the running local 
 - Executed: implementation, local package installation, unit/E2E/a11y/responsive/privacy/decoder checks, build, npm audit, and screenshots.
 - Verified locally: all listed test and build results, exact output payloads, empty browser storage, and local-only request behavior.
 - Reported as package output: build sizes and npm audit count.
-- Pending: final `git diff --check`, review of the staged diff/secrets, branch publication, PR URL/HEAD, and GitHub artifact availability.
+- Pending: branch publication, PR URL/HEAD, and GitHub artifact availability.
