@@ -75,6 +75,7 @@ services:
       - /workspace/dist:rw,nosuid,size=256m
       - /workspace/node_modules/.tmp:rw,nosuid,size=64m
       - /workspace/node_modules/.vite:rw,nosuid,size=128m
+      - /workspace/node_modules/.vite-temp:rw,nosuid,size=64m
     restart: "no"
 
 networks:
