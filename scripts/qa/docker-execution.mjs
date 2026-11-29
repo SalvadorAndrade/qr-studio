@@ -26,6 +26,7 @@ if (artifactHostRoot !== artifactRoot) {
 function commit() {
   try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim() } catch { return 'unknown' }
 }
+const auditedCommit = commit()
 
 function sanitizedSummary(value) {
   return String(value ?? '')
@@ -40,7 +41,7 @@ function execute(id, args, timeoutMs) {
     const chunks = []
     const child = spawn('docker', args, {
       cwd: repoRoot,
-      env: { ...process.env, GIT_COMMIT: process.env.GIT_COMMIT ?? commit(), QA_UID: String(process.getuid?.() ?? 1000), QA_GID: String(process.getgid?.() ?? 1000), QA_ARTIFACTS_DIR: artifactRoot, QA_ARTIFACTS_HOST_DIR: artifactHostRoot },
+      env: { ...process.env, GIT_COMMIT: auditedCommit, QA_UID: String(process.getuid?.() ?? 1000), QA_GID: String(process.getgid?.() ?? 1000), QA_ARTIFACTS_DIR: artifactRoot, QA_ARTIFACTS_HOST_DIR: artifactHostRoot },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let expired = false
@@ -101,7 +102,7 @@ const blocker = qaRun.status === 'passed' ? null : qaRun.status !== 'blocked' ? 
 const dockerResult = {
   schemaVersion: 1,
   recordedAt: new Date().toISOString(),
-  commit: commit(),
+  commit: auditedCommit,
   dockerServer: preflight,
   dockerResources,
   composeVersion,

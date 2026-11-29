@@ -32,7 +32,14 @@ node scripts/qa/dependency-audit.mjs
 
 The audit records registry results and declared license metadata in ignored `.qa-artifacts/audit/latest.json`. It does not modify the lockfile or apply updates. The license inventory is metadata triage, not legal advice.
 
-Set `QA_ARTIFACTS_HOST_DIR` to a Docker-shared absolute directory if the repository path is not shareable, then run:
+Set `QA_ARTIFACTS_HOST_DIR` to a Docker-shared absolute directory if the repository path is not shareable. For manual Compose commands, copy the actual audit result into that mount so the isolated runner can read it:
+
+```sh
+mkdir -p "$QA_ARTIFACTS_HOST_DIR/audit"
+cp .qa-artifacts/audit/latest.json "$QA_ARTIFACTS_HOST_DIR/audit/latest.json"
+```
+
+Then run:
 
 ```sh
 docker compose up -d --build app

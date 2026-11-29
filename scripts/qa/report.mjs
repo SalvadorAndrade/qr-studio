@@ -14,6 +14,15 @@ async function readJson(path) {
 function collectTests(suites = [], parentProject = 'unknown', rows = []) {
   for (const suite of suites) {
     const project = suite.projectName ?? suite.project?.name ?? parentProject
+    for (const spec of suite.specs ?? []) {
+      for (const test of spec.tests ?? []) {
+        const testProject = test.projectName ?? test.projectId ?? spec.projectName ?? project
+        const results = test.results ?? []
+        const latest = results.at(-1)
+        const status = latest?.status ?? test.outcome ?? test.status ?? 'unknown'
+        rows.push({ project: testProject, title: spec.title ?? test.title, status, durationMs: safeNumber(latest?.duration), retry: Math.max(results.length - 1, 0) })
+      }
+    }
     for (const test of suite.tests ?? []) {
       const results = test.results ?? []
       const latest = results.at(-1)
