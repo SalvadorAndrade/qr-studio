@@ -24,7 +24,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 2 — Payloads y flujo de creación
 
-[Sprint 002](sprints/sprint-002-content-engine.md): diseño y DC-008 a DC-013 aprobados; implementación autorizada el 2026-11-28, ejecución pendiente.
+[Sprint 002](sprints/sprint-002-content-engine.md): diseño y DC-008 a DC-013 aprobados; implementación publicada en PR #2; revisión estática realizada y remediación QR-002-01 a QR-002-04 revisada estáticamente y resuelta, aceptación final pendiente.
 
 - URL, texto, email, teléfono, Wi-Fi y vCard.
 - Validadores y serializadores por tipo.
@@ -54,6 +54,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 ## Fase 6 — Public Release
 
 - Render Static Site y demo pública únicamente tras aprobación del PO y gate de calidad.
+- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación autorizada; implementación y despliegue no autorizados.
 
 ## Fases posteriores
 
