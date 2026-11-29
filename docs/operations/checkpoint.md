@@ -1,3 +1,19 @@
+# Checkpoint — Sprint 004 listo para revisión
+
+- Repositorio verificado: `SalvadorAndrade/qr-studio`; remoto `origin` apunta al repositorio autorizado.
+- Base autorizada: `main` / `fe5b4b50d947fbd443f5e6a644c4395d027ecc12`.
+- Rama autorizada activa: `sprint/004-export-studio`.
+- Alcance: exportación local de SVG/PNG y gate runtime diferido de jsQR conforme a DC-022–DC-028. Sin backend, persistencia, telemetría ni dependencias adicionales distintas de promover `jsqr@1.4.0`.
+- PR: pendiente de crear/publicar con esta entrega; no se ha fusionado, desplegado ni ejecutado CI remoto.
+- Resultado local: `npm ci`, lint, typecheck, 104 unit tests, build, 27 E2E y auditoría offline sin vulnerabilidades; detalles y métricas en [Sprint 004 results](../evidence/sprint-004-results.md).
+- Presupuestos: JS inicial 150.07 kB gzip <=154.85 kB; Worker+jsQR 48.58 kB gzip <=75 kB.
+- Limitación abierta: el buffer RGBA medido en PNG 4096 es 64 MiB. No se midió el pico total del navegador/Worker/canvas/GPU; revisar ADR-0006 propuesto y validar en móvil físico. No se hizo downsampling del artefacto.
+- Verificado por Playwright: formatos/tamaños reales, decodificación de los seis payloads, gradiente, logo, transparencia, carrera de snapshot, error recuperable, teclado/foco, Axe y responsive a 360/768/1440 px. Capturas reales en `docs/evidence/sprint-004-*.png`.
+- Evidencia ejecutada localmente: resultados E2E, archivos descargados, decodificación jsQR, bundle, tiempos y buffer RGBA.
+- Evidencia verificada localmente: no hubo requests externos en los flujos instrumentados ni claves en localStorage/sessionStorage; decoder no se solicita durante edición inicial.
+- Pendiente de revisión humana: aceptar ADR-0006 y decidir si las mediciones del buffer son suficientes o si se requiere medición del pico total antes de aceptación. No se promueve ADR-0006 a aceptado.
+- Siguiente paso autorizado: revisar diff, ejecutar `git diff --check origin/main...HEAD`, confirmar ausencia de secretos, publicar la rama y abrir/actualizar PR hacia `main`; verificar HEAD remoto. Detenerse después del PR.
+
 # Checkpoint — Sprint 003 cerrado / Sprint 004 autorizado
 
 - Repositorio: SalvadorAndrade/qr-studio.
