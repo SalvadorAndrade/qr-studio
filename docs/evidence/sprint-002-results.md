@@ -4,6 +4,8 @@
 
 **Current status:** Four authorized remediations and the full local test suite passed. The remediation working-tree diff is clean; the full PR diff has the pre-existing whitespace limitation recorded below. The initial Sprint 002 implementation record below is historical; this section is authoritative for the remediated state. The remediation started from the authorized branch HEAD `0a641bdfce66cfe24b83970374ca1ec55a48b838`. No dependency, lockfile, QR engine, or approved DC-008 to DC-013 decision changed.
 
+**Publication:** The remediation has been pushed to the existing PR #2 branch. The final remote branch ref and PR head are checked after the evidence update; the PR remains open. No remote CI, merge, or deployment was performed.
+
 ### Findings and regressions
 
 | Finding | Remediation | Executed regression |
