@@ -1,6 +1,6 @@
 # Sprint 003 — Creative Editor results
 
-**Delivery status:** READY FOR REVIEW. The Product Owner's real visual review remains required before Sprint 003 acceptance.
+**Delivery status:** READY FOR REVIEW. QR-003-01 through QR-003-06 have been remediated and verified locally. The Product Owner's real visual review remains required before Sprint 003 acceptance.
 **Branch:** `sprint/003-creative-editor`.
 **Authorized base:** `3572570782b0b84a6b8666ee78ea4f7219422783`.
 **Scope:** T1–T7 and CA-003-01–CA-003-12 only. No new packages, backend, persistence, downloads, deployment, merge, remote CI, or Sprint 004 work.
@@ -17,6 +17,19 @@ The editor includes six original presets, solid and linear foregrounds, four gra
 - **Verified:** Vitest and Playwright assertions passed; `jsQR` independently recovered exact payload bytes from rendered preview and PNG samples; Axe reported no violations at the tested widths; the browser test observed no external requests and empty local/session storage.
 - **Measured:** Vite build output, gzip budget delta, and local Chromium encode/render/appearance timings are recorded below. They are measurements from this environment, not universal performance claims.
 - **Reported / still pending:** the Product Owner must review the UI visually before acceptance. No physical iOS/Android reader tests were performed.
+
+## Authorized remediation results
+
+| Finding | Change | Regression evidence |
+|---|---|---|
+| QR-003-01 — contrast and polarity | The quality gate now requires every sampled solid/gradient foreground value to be darker than the effective background (transparent means white), as well as meeting the 4.5:1 ratio. | Unit and browser regressions reject inverted white-on-dark and mixed-polarity gradients, keep transparent-on-white behavior, reject a below-threshold foreground, and recover to an independently decoded valid gradient. |
+| QR-003-02 — logo/function geometry | Renderer and guard use the same logo plate/image geometry quantized to the SVG's three decimal places. Positive-area intersection with any reserved function module is rejected; exact edge contact is allowed. | Unit cases cover partial intersection without center overlap, exact edge contact, and the immediately overlapping cell. Browser regression still rejects a real alignment-pattern collision and recovers after logo removal. |
+| QR-003-03 — ECC consistency | Design checks require matrix ECC to equal design ECC; `renderSvg` rejects an inconsistent pair and does not silently re-encode it, with or without a logo. | Unit cases assert mismatched Q/H pairs fail at both quality and renderer boundaries; a consistent H/H pair renders. The real editor's L/M/Q/H outputs remain independently decoded. |
+| QR-003-04 — editor density and preview reachability | Four native, keyboard-operable disclosure sections compact the creative panel. Invalid-design alerts remain outside collapsed sections. The preview is sticky on desktop and section navigation remains reachable on tablet/mobile. | Playwright keyboard toggles and preview jumps pass at 360, 768, and 1440 px. Six real content forms were Axe-scanned at all three widths with all four sections open (18 scans; zero violations); no horizontal overflow was found. |
+| QR-003-05 — preset readability and logo replacement | Preset descriptions wrap without truncation and use shorter legible copy. An applied logo can be replaced through a candidate/apply/cancel flow; the old logo remains until replacement is applied, and file selection is reset so the same file can be chosen again. | Updated real screenshots show the six presets and 360 px editor. Browser regressions cover replacement, cancellation, same-file reselection, successful application and exact decode, then invalid-file rejection without losing the applied logo. |
+| QR-003-06 — bundle reconciliation | Build figures and their deltas below have been reconciled from the same final local production build. | Vite 8.4.0 output measured 448.57 kB JS (144.85 kB gzip) and 44.57 kB CSS (9.71 kB gzip); JS delta from Sprint 002 baseline is +9.67 kB, within the +25 kB budget. This is a measured build result, not an estimate. |
+
+ADR-0005 remains **Proposed**; this remediation records implementation evidence without changing its decision status.
 
 ## Architecture and implementation
 
@@ -124,9 +137,9 @@ All commands ran with the lockfile's exact dependency versions under Node 24.22.
 | `npm ci` | Passed; 253 packages added from lockfile; no package or lockfile diff; audit reported 0 vulnerabilities. |
 | `npm run lint` | Passed. |
 | `npm run typecheck` | Passed (`tsc -b --pretty`). |
-| `npm test` | Passed: 6 files, 85 tests. |
-| `npm run build` | Passed: Vite 8.4.0 transformed 2,649 modules. |
-| `npm run test:e2e` | Passed: 16 Playwright tests, including local drag-and-drop logo intake. |
+| `npm test` | Passed: 6 files, 89 tests. |
+| `npm run build` | Passed: Vite 8.4.0 transformed 2,650 modules. |
+| `npm run test:e2e` | Passed: 19 Playwright tests, including the six-form viewport/accessibility run, polarity and ECC regressions, logo collision and replacement, and exact independent decoding. |
 | `npm audit --offline --audit-level=high` | Passed: 0 vulnerabilities. |
 | `git diff --check origin/main` | Passed before commit; also verified on the final branch diff before publication. |
 
@@ -134,20 +147,20 @@ Build sizes from the final `vite build` output:
 
 | Artifact | Minified size | Gzip |
 |---|---:|---:|
-| JS | 447.27 kB | 144.32 kB |
-| CSS | 37.68 kB | 8.62 kB |
-| HTML | 0.57 kB | 0.35 kB |
+| JS | 448.57 kB | 144.85 kB |
+| CSS | 44.57 kB | 9.71 kB |
+| HTML | 0.57 kB | 0.34 kB |
 
-Sprint 002 baseline is 135.18 kB gzip JavaScript. Sprint 003 measured a **+9.14 kB gzip delta**, below the approved +25 kB budget (maximum 160.18 kB). No dependency was added and the lockfile is unchanged.
+Sprint 002 baseline is 135.18 kB gzip JavaScript. The reconciled Sprint 003 build measures **+9.67 kB gzip JavaScript delta**, below the approved +25 kB budget (maximum 160.18 kB; 15.33 kB remaining). Compared with the prior Sprint 003 report's 144.32 kB gzip JS, the final build is +0.53 kB; CSS was also updated from the final build output. No dependency was added and the lockfile is unchanged.
 
 Local browser timings were recorded with a Playwright performance harness in Chromium 159.0.8154.6 on this workstation. Payloads are synthetic; 31 samples were used for the median values:
 
 | Operation | Fixture | Result |
 |---|---|---:|
-| `encodeMatrix` median | 69 UTF-8 bytes, 41×41 modules (version 6), ECC Q | 0.4 ms |
-| `renderSvg` median | Same matrix; repeated solid/rounded/dot/gradient appearance variants | 0.1 ms |
-| Dense `encodeMatrix` sample | 798 UTF-8 bytes, version 27, ECC Q | 5.3 ms |
-| Actual editor preset update | 5 UI preset selections, median to next animation frame | 93.7 ms |
+| `encodeMatrix` median | 69 UTF-8 bytes, 41×41 modules (version 6), ECC Q | 0.5 ms |
+| `renderSvg` median | Same matrix; repeated solid/rounded/dot/gradient appearance variants | 0.2 ms |
+| Dense `encodeMatrix` sample | 798 UTF-8 bytes, version 27, ECC Q | 4.7 ms |
+| Actual editor preset update | 5 UI preset selections, median to next animation frame | 86.7 ms |
 
 These are local browser measurements, not cross-device service-level objectives. No physical low-end phone test was performed.
 
@@ -165,7 +178,8 @@ These are local browser measurements, not cross-device service-level objectives.
 |---|---|
 | Full desktop editor (1440 px) | ![Desktop editor screenshot](sprint-003-editor-desktop.png) |
 | Tablet editor (768 px) | ![Tablet editor screenshot](sprint-003-editor-tablet.png) |
-| Mobile editor (390 px) | ![Mobile editor screenshot](sprint-003-editor-mobile.png) |
+| Mobile editor (360 px) | ![Mobile editor screenshot](sprint-003-editor-mobile.png) |
+| Mobile preview reached from section navigation (360 px) | ![Mobile preview reachability screenshot](sprint-003-preview-reachability.png) |
 | Gallery of six real preset miniatures | ![Preset gallery screenshot](sprint-003-presets-gallery.png) |
 | Applied Ocean gradient example | ![Gradient example screenshot](sprint-003-gradient.png) |
 | Locally normalized synthetic logo, ECC H | ![Allowed logo example screenshot](sprint-003-logo.png) |
@@ -185,7 +199,7 @@ These are local browser measurements, not cross-device service-level objectives.
 | CA-003-08 | Verified with stated limits | Exact `jsQR` decode for six actual forms, SVG/PNG 256/512/1024; six presets; ECC, module/finder styles, gradient directions, allowed logo and transparent PNG. Physical readers and ECI remain unverified. |
 | CA-003-09 | Verified | Preview uses canonical SVG; technical PNG derives from that SVG, including alpha; no download button or alternate UI artifact. |
 | CA-003-10 | Implemented; PO visual acceptance pending | Premium responsive editor; 360/768/1440, Axe, keyboard, reduced-motion, screenshots passed. Owner review is mandatory before acceptance. |
-| CA-003-11 | Verified | No requests/storage observed in browser test; local logo handling; +9.04 kB gzip delta below +25 kB; timings are workstation-specific. |
+| CA-003-11 | Verified | No requests/storage observed in browser test; local logo handling; reconciled +9.67 kB gzip JavaScript delta below +25 kB; timings are workstation-specific. |
 | CA-003-12 | Verified locally; publication recorded in PR | Lockfile install, lint, typecheck, unit, build, E2E, offline audit, evidence, ADR proposal, and diff checks. No remote CI run. |
 
 ## Limitations and remaining risks

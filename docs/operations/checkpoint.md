@@ -1,17 +1,32 @@
-# Checkpoint — Sprint 003, remediación técnica y visual autorizada
+# Checkpoint — Sprint 003 remediation
 
-- Repositorio: SalvadorAndrade/qr-studio.
-- Rama autorizada: sprint/003-creative-editor; PR #3 abierto hacia main.
-- Base main verificada: 3572570782b0b84a6b8666ee78ea4f7219422783.
-- Commit de contexto anterior a esta actualización: 025b1a3b63089c3b1d56d4203f1025af4998e299.
-- Estado: implementación publicada, revisión estática y visual parcial realizadas; remediación QR-003-01 a QR-003-06 autorizada por PO el 2026-11-28. Sprint 003 no cerrado.
-- No merge, CI remoto, despliegue ni Sprint 004 autorizados. ADR-0005 propuesto; aprobación visual del PO obligatoria.
+- Repository: `SalvadorAndrade/qr-studio`.
+- Authorized branch: `sprint/003-creative-editor`; update PR #3 to `main`.
+- Authorized reference before work: `5a2c37e74855816abee3191ad0762267872333f1`.
+- Verified `main` base: `3572570782b0b84a6b8666ee78ea4f7219422783`.
+- Implementation commit: `f585e99` (`fix: remediate QR editor contrast and logo geometry`).
+- Status: QR-003-01 through QR-003-06 implemented and verified locally; publication pending. Sprint 003 remains open. Product Owner visual review is still mandatory before acceptance.
+- Scope: authorized remediations only. No dependency or lockfile changes, merge, remote CI, deployment, or Sprint 004 work.
 
-## Evidencia
-- Verificada por arquitecto: PR y HEAD/base, código de renderer, guardas, logo, hook y componentes, pruebas unitarias relevantes, diff de archivos; tres capturas reales (desktop, móvil, presets) inspeccionadas visualmente. No interacción con app en ejecución.
-- Reportada por Codex: 85 unit, 16 E2E, 18 Axe, lint/typecheck/build, audit offline sin vulnerabilidades, diff check; JS 447.27 kB / 144.32 kB gzip, delta +9.14 kB vs S002. No reproducidos por arquitecto. Ver [resultados](../evidence/sprint-003-results.md).
-- Hallazgos y regresiones: [revisión arquitectónica](../evidence/sprint-003-review.md).
-- ADR-0004 vigente. ECI, lectores físicos, rendimiento móvil modesto y límites preventivos siguen como gates S005; gate de exportación S004; Portfolio Showcase S006 planificado únicamente.
+## Evidence
+
+- **Executed locally:** Node 24.22.3 / npm 11.10.1; `npm ci`, lint, typecheck, unit tests, production build, Playwright E2E, offline npm audit, and `git diff --check`.
+- **Verified locally:** 6 Vitest files / 89 tests; 19 Playwright E2E tests; 18 Axe runs (six forms × 360/768/1440 px), zero reported violations; independent `jsQR` decoding regressions for valid and rejected designs; no remote browser requests or local/session storage in the privacy scenario.
+- **Visually inspected:** regenerated running-app captures at 1440, 768, and 360 px, including mobile preview reachability, preset gallery, gradient, applied replacement logo, and warning state. Screenshots use synthetic content.
+- **Measured:** JS 448.57 kB (144.85 kB gzip), CSS 44.57 kB (9.71 kB gzip), HTML 0.57 kB (0.34 kB gzip); JS gzip is +9.67 kB against the Sprint 002 135.18 kB baseline and within the approved +25 kB budget. Local Chromium performance figures and methodology are in [Sprint 003 results](../evidence/sprint-003-results.md).
+- **Pending / not claimed:** PO visual acceptance, physical iOS/Android reader checks, and ECI interoperability. No remote CI was run.
+
+## Remediation status
+
+- QR-003-01: reject light-on-dark polarity and under-contrast foreground samples, including mixed gradients; transparent background evaluates against white.
+- QR-003-02: compare the complete rendered logo plate against each functional module using shared SVG-quantized geometry; only positive-area overlap is blocked.
+- QR-003-03: require matrix and design ECC levels to match; the renderer fails closed without implicitly re-encoding.
+- QR-003-04: use accessible native disclosures, keep warnings visible, and maintain preview reachability across desktop, tablet, and mobile layouts.
+- QR-003-05: keep preset text readable and make replacement logo selection transactional, cancelable, and recoverable on rejected input.
+- QR-003-06: reconcile final build outputs, baseline delta, and budget in the evidence report.
+
+See [architectural review](../evidence/sprint-003-review.md), [sprint results](../evidence/sprint-003-results.md), and [ADR-0005](../decisions/ADR-0005-controlled-svg-renderer.md). ADR-0005 remains **Proposed**; ADR-0004 remains the approved encoder decision.
 
 ## Handoff
-Arquitecto -> implementador: sincronizar rama sin descartar trabajo local, ejecutar exclusivamente QR-003-01 a QR-003-06, repetir batería local y matriz de decodificación, actualizar evidencias y capturas reales afectadas, checkpoint y PR #3. Preservar DC-014 a DC-021, presupuesto, contratos y privacidad. No dependencias nuevas, ni refactor ajeno a hallazgos. Publicar y verificar HEAD remoto. Próxima acción: revisión arquitectónica final y revisión visual del PO con app local, antes de aceptación. No merge ni Sprint 004.
+
+Implementer -> architect / Product Owner: publish the reviewed local changes on the authorized branch and update PR #3. Verify its remote head after publication. The next gates are independent architecture review and the Product Owner's visual review; do not mark Sprint 003 accepted before the latter. No merge, deployment, remote CI, or Sprint 004.
