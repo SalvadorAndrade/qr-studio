@@ -199,4 +199,4 @@ These are local browser measurements, not cross-device service-level objectives.
 
 ## Publication and controls
 
-After publication, this section and the [project checkpoint](../operations/checkpoint.md) identify the active PR and final remote HEAD. No merge, remote CI, Render deployment, or Sprint 004 work is part of this delivery.
+The implementation and evidence are published on [`sprint/003-creative-editor`](https://github.com/SalvadorAndrade/qr-studio/tree/sprint/003-creative-editor). Review through [PR #3 — Sprint 003 — Creative Editor](https://github.com/SalvadorAndrade/qr-studio/pull/3), targeting `main`. The PR description carries the verified remote head after the last publication update. The [project checkpoint](../operations/checkpoint.md) is the handoff pointer. No merge, remote CI, Render deployment, or Sprint 004 work is part of this delivery.

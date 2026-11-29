@@ -3,9 +3,16 @@
 - **Repository:** `SalvadorAndrade/qr-studio` (`origin` points to the authorized repository).
 - **Branch:** `sprint/003-creative-editor`.
 - **Authorized base:** `main` at `3572570782b0b84a6b8666ee78ea4f7219422783`.
-- **Current work:** T1–T7 implemented and locally validated; publication to the authorized branch and PR is the remaining implementation handoff step.
+- **Pull request:** [#3 — Sprint 003 — Creative Editor](https://github.com/SalvadorAndrade/qr-studio/pull/3), open toward `main`.
+- **Current work:** T1–T7 implemented, locally validated, and published on the authorized branch. Owner review and architecture review remain pending.
 - **Acceptance:** Product Owner visual review is mandatory and still pending. Do not treat automated tests or screenshots as final visual acceptance.
 - **Controls:** no merge, remote CI, Render deployment, or Sprint 004.
+
+## Publication
+
+- The authorized branch is published and tracked from `origin/sprint/003-creative-editor`; the open PR is the current review entry point.
+- The PR description contains the final remote branch HEAD and validation summary. Its head is verified after publishing this checkpoint update.
+- The Product Owner must review the running editor and evidence captures before acceptance.
 
 ## Verified state
 
