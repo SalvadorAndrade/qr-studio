@@ -1,13 +1,17 @@
 # Sprint 005 — Quality Engineering Results
 
-**Estado:** NEEDS REVIEW. Las verificaciones locales automatizadas están completadas; los gates físicos permanecen bloqueados y no hay aceptación de release.
+**Estado:** NEEDS REVIEW. Este documento conserva la corrida host macOS previa. La evidencia autoritativa de Containerized Quality Engineering y su estado final está en [resultados Docker](sprint-005-containerized-results.md). Los gates físicos/manuales permanecen separados y no hay aceptación de release.
 
-## Identidad y alcance
+## Regresión host posterior a la remediación visual
+
+En el commit `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`, la batería host `npm run test:e2e` se volvió a ejecutar sobre el build de producción en macOS arm64: **100 passed, 2 skipped intencionalmente, 0 failed; 102 casos enumerados**. Los skips son capturas de revisión redundantes en Firefox y WebKit. La regresión dirigida de contraste también pasó. Esta ejecución host complementa, pero no sustituye, la corrida containerizada documentada arriba ni las pruebas físicas pendientes.
+
+## Validación host macOS histórica (anterior al runner Docker)
 
 - Repositorio: `SalvadorAndrade/qr-studio`.
 - Rama: `sprint/005-quality-engineering`.
 - Base autorizada y verificada: `main` / `5a927ae3e96654a3cce8e3090681a1fcf400909f`.
-- Commit de implementación probado: `ec9fa9f265379c7ac255ecf60791be9618869824`.
+- Commit de implementación de esa corrida: `ec9fa9f265379c7ac255ecf60791be9618869824` (histórico; no representa la ampliación containerizada).
 - Fecha de las verificaciones locales: 2026-11-29.
 - Entorno host: macOS 15.7.9, arm64; Node.js 24.22.3; npm 11.19.1.
 - Presupuesto adicional: USD 0. No se agregaron dependencias ni cambió `package-lock.json`.
@@ -107,7 +111,7 @@ En una muestra UI de 51 bytes UTF-8, el update de payload p50/p95 fue Chromium 1
 ### Limitaciones y observaciones
 
 - `qrcode@1.5.4` escribe texto UTF-8 pero no emite ECI. jsQR decodificó exactamente las muestras automatizadas; eso no demuestra interpretación UTF-8 en lectores/cámaras físicos.
-- En una prueba automatizada de Chromium, la variante del logo WebP no decodificó desde el preview rasterizado por Canvas. La prueba del archivo PNG descargado, incluyendo logo, sí pasó el gate y recuperó el payload exacto en los tres motores. El contraste entre preview y artefacto se conserva como observación, no se oculta.
+- La primera corrida registró una no decodificación del preview WebP rasterizado. La posterior auditoría QR-005-01 esperó el estado de imagen decodificada y comparó la captura visible, rasterizaciones SVG controladas y PNG descargado; la observación inicial no se reprodujo. Véase el detalle por motor en [resultados containerizados](sprint-005-containerized-results.md#qr-005-01-a-qr-005-10). Esto es decodificación automatizada, no evidencia de cámaras físicas.
 - WebKit/macOS no incluye consistentemente todos los enlaces en el anillo de Tab si Full Keyboard Access está desactivado. Las pruebas verifican foco y activación de controles; Safari físico y preferencias de accesibilidad permanecen pendientes.
 - El test de “zoom 200%” automatizado usa un viewport de 720 CSS px como proxy para una ventana de 1440 px. No mide el zoom real del navegador ni la lectura con VoiceOver/NVDA/TalkBack.
 - El número de iteraciones físicas (10 exportaciones 4096, 5 cancelaciones/reintentos y 5 cambios en vuelo) no se ejecutó en dispositivos; no hay medición de memoria total ni estabilidad física.

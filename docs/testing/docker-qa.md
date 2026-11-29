@@ -87,4 +87,4 @@ Use synthetic fixtures only. Do not mount home directories, credential stores, `
 
 Always stop local resources with `docker compose down`. Verify no `qr-studio-s005-qa` containers or network remain. Do not delete evidence until it has been reviewed and retained through an approved local process.
 
-Any future remote runner requires separate authorization, a reviewed secretless workflow, controlled artifact retention and a documented cost/security assessment. This guide and Sprint 005 do not enable remote CI, deployment, public report hosting or production infrastructure.
+Any future remote runner requires separate authorization and a host already approved by the Product Owner. If a private host is authorized later, access must use SSH with a loopback-only tunnel/bind; do not publish the app or report on a public interface. No remote host was confirmed or accessed in this sprint. A reviewed secretless workflow, controlled artifact retention and a documented cost/security assessment are also required before that work. This guide and Sprint 005 do not enable remote CI, deployment, public report hosting or production infrastructure.

@@ -1,58 +1,60 @@
-# Checkpoint — Sprint 005 Quality Engineering / ampliación Docker autorizada
+# Checkpoint — Sprint 005 Containerized Quality Engineering
 
-## Estado actual
+## Estado
 
-- Repositorio: SalvadorAndrade/qr-studio.
-- Rama: sprint/005-quality-engineering, creada desde main.
-- Base autorizada y verificada: 5a927ae3e96654a3cce8e3090681a1fcf400909f.
-- Commit de implementación automatizado: ec9fa9f265379c7ac255ecf60791be9618869824.
-- Pull Request: [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), abierto hacia main. HEAD revisado antes de esta actualización: 2b2599b158932671a0e345a1d98f7f9b03d20c65.
-- Sprint 005 está en NEEDS REVIEW. Pruebas automatizadas locales completadas según Codex; ampliación QR-005-01–10 autorizada y pendiente; S005 no está aceptado, los gates físicos permanecen BLOCKED y no hay release aprobado.
-- Autorización PO: DC-029–DC-036, CA-005-01–CA-005-12, T1–T7; presupuesto adicional USD 0. Pruebas locales automatizadas y preparación de protocolo físico autorizadas. No merge, CI remoto, despliegue, release ni S006.
+- **Estado:** NEEDS REVIEW. La automatización containerizada se ejecutó en Linux arm64 y terminó correctamente en el commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`. Los gates físicos/manuales siguen `BLOCKED`; no hay waivers ni aceptación de release.
+- **Repositorio:** `SalvadorAndrade/qr-studio`.
+- **Rama:** `sprint/005-quality-engineering`.
+- **PR activo:** [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), hacia `main`.
+- **Base autorizada:** `5a927ae3e96654a3cce8e3090681a1fcf400909f`.
+- **Commit de contexto previo:** `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5` (código exacto probado en el run Docker final); esta actualización versiona la evidencia del run y la matriz vigente.
+- **Autorización:** QR-005-01 a QR-005-10; DC-029 a DC-036 y CA-005-01 a CA-005-12 se mantienen. Presupuesto adicional USD 0. Sin dependencias npm nuevas ni cambios al lockfile.
 
-## Evidencia ejecutada
+## Evidencia ejecutada y verificada
 
-- Entorno local: macOS 15.7.9 arm64, Node.js 24.22.3, npm 11.19.1, Vite 8.4.0.
-- lint, typecheck, 129 unit tests, build, npm ci y audit offline: PASS.
-- Playwright en build de producción/preview: Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2; 94 passed, 2 capturas redundantes skip, 0 failed.
-- Los tres proyectos ejercitaron Worker, OffscreenCanvas, ImageBitmap, descargas reales y exportaciones PNG 512/1024/2048/4096 más SVG. El gate falló cerrado en errores probados; las descargas se decodificaron localmente con jsQR.
-- JS inicial 150.75 kB gzip (máximo 154.85 kB); worker diferido 48,636 B gzip nivel 9 (objetivo 75 kB).
-- Audit offline: cero vulnerabilidades en la base local disponible. No se agregaron dependencias; package-lock sin cambios.
-- Capturas locales de escritorio y móvil están en docs/evidence/sprint-005-production-*.png.
-- El detalle de comandos, capacidades, exportaciones, rendimiento observado, seguridad, licencias y limitaciones está en [resultados](../evidence/sprint-005-results.md).
+- Run Docker final `20261129T191508766Z-uovtg6`, asociado al commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`; Compose `up`, QA y `down` terminaron con éxito. No se publicaron puertos; app y QA usaron una red interna.
+- En Docker: `npm ci`, audit online autorizado, lint, typecheck, 129 pruebas unitarias, build de producción, E2E Chromium/Firefox/WebKit, Axe, responsive, descargas reales, decodificación exacta, regresiones de concurrencia, estrés y recopilación de métricas. E2E final: 97 passed, 2 skips de capturas redundantes, 0 failed.
+- Estrés por motor: 10 exportaciones PNG de 4096 px, cinco cancelaciones/reintentos efectivos y cinco cambios en vuelo; además 512/1024/2048 px y fixture denso. La guarda de densidad bloqueó el caso sintético a 512 px según diseño. No se observaron OOM ni descargas obsoletas.
+- La auditoría npm online del 2026-11-29 reportó cero avisos en 295 paquetes y cero licencias sin declarar en la metadata revisada; no se actualizaron dependencias. Esto no sustituye una opinión legal.
+- Contraste: Axe halló un estado transitorio de 1.04:1 en el CTA Verify en WebKit. El commit `e90c86f` eliminó únicamente la transición de color de fondo; la regresión dirigida y la corrida Docker final pasaron.
+- Presupuestos: JS inicial 150.75 kB gzip reportado por Vite (máximo 154.85 kB); worker/decoder diferido 48,574 B gzip nivel 9 (objetivo 75 kB).
+- El reporte offline/JSON/Markdown fue generado desde artefactos reales; las salidas pesadas permanecen locales bajo `.qa-artifacts/` y no se publican en Internet ni se añaden al bundle.
+- La evidencia detallada está en [resultados containerizados](../evidence/sprint-005-containerized-results.md), [resultados históricos macOS](../evidence/sprint-005-results.md) y [matriz de gates](../evidence/sprint-005-release-gates.md).
 
-## Gates físicos y revisiones humanas pendientes
+## Ejecución del runner y límites
 
-- CA-005-02: inventario y verificación en Safari iOS y Chrome Android físicos.
-- CA-005-03: escaneo con lectores físicos de los seis payloads, exactitud observable y semántica.
-- CA-005-04: Unicode/ECI en lectores físicos y decisión explícita, dado que qrcode no agrega ECI.
-- CA-005-06: pico total de memoria física y recuperación. El buffer RGBA de 64 MiB a 4096 px no representa el pico total.
-- CA-005-07: por dispositivo, 10 exportaciones 4096 px, 5 cancelaciones/reintentos y 5 cambios en vuelo.
-- CA-005-10: zoom real y revisión manual de lector de pantalla en entornos objetivo. 720 CSS px automatizados es una aproximación de viewport, no zoom de navegador.
-- Ningún dispositivo físico fue asumido o probado; no se inició un servidor LAN ni se afirma escaneabilidad universal.
+- Docker Desktop 4.43.2, Engine 28.3.2, Compose 2.38.2; VM LinuxKit arm64, Debian 12, Node 24.22.3, npm 11.19.1, Playwright 1.65.1; Chromium 159.0.8154.6, Firefox 159.0, WebKit 27.2.
+- Muestreo cgroup v2 solicitado a 100 ms. `memory.peak` no pudo reiniciarse (`EROFS`); se separan los máximos muestreados de la sesión y el pico de vida del cgroup. La métrica incluye el proceso del contenedor QA, no equivale a memoria exclusiva de página ni total del navegador/dispositivo.
+- Reporte local de la corrida final: `.qa-artifacts/docker-run-20261129T191501089Z/reports/index.html`, `report.json` y `summary.md`. Estos artefactos pesados están ignorados por Git y no son enlaces públicos.
+- `docker compose ps --all` queda vacío tras `down`. No hay servidores, puertos, redes ni contenedores de QA persistentes.
 
-## Artefactos operativos
+## QR-005-01 a QR-005-10
 
-- [Matriz de gates de release](../evidence/sprint-005-release-gates.md)
-- [Resultados automatizados](../evidence/sprint-005-results.md)
-- [Protocolo reproducible físico](../testing/sprint-005-physical-protocol.md)
-- [Plantilla de resultados físicos](../testing/sprint-005-physical-results-template.md)
+Los diez hallazgos de la ampliación están aceptados como remediados mediante la evidencia ejecutada o documental que se detalla en [resultados containerizados](../evidence/sprint-005-containerized-results.md#qr-005-01-a-qr-005-10). La aceptación de QR-005-04 es documental: no afirma pruebas físicas de accesibilidad.
+
+## Gates físicos/manuales pendientes
+
+CA-005-02, CA-005-03, CA-005-04, CA-005-06, CA-005-07 y CA-005-10 permanecen `BLOCKED`, sin waiver. Docker, Playwright, Linux y jsQR no sustituyen pruebas físicas ni revisión manual. El Product Owner debe:
+
+1. Coordinar y registrar un iPhone y un Android físicos, SO, navegadores, lectores y versiones.
+2. Ejecutar la [matriz de payloads y escaneo](../testing/sprint-005-physical-protocol.md) y completar la [plantilla de resultados](../testing/sprint-005-physical-results-template.md), incluyendo Unicode/ECI y semántica observable.
+3. Medir el comportamiento de memoria/estabilidad según el protocolo y documentar el alcance de las herramientas disponibles.
+4. Completar zoom real al 200%, teclado/foco y revisión VoiceOver/TalkBack u otro lector disponible.
+5. Decidir explícitamente las limitaciones que no puedan medirse o verificarse antes de considerar el release.
+
+No se inició un servidor LAN y no se asumió disponibilidad de dispositivos. No se ejecutaron CI remoto, despliegue, merge, release ni Sprint 006.
+
+## Referencias operativas
+
+- [Especificación de ampliación](../planning/sprints/sprint-005-containerized-quality-engineering.md)
+- [Guía de Docker QA](../testing/docker-qa.md)
+- [Resultados containerizados](../evidence/sprint-005-containerized-results.md)
+- [Resultados originales de Sprint 005](../evidence/sprint-005-results.md)
+- [Matriz de gates](../evidence/sprint-005-release-gates.md)
 - [Checklist de release candidate](release-candidate-checklist-s005.md)
-- [Fixtures sintéticos](../../tests/fixtures/sprint-005-physical-fixtures.json)
-
-## Ampliación autorizada
-
-PO autoriza QR-005-01–10: [especificación](../planning/sprints/sprint-005-containerized-quality-engineering.md). Arquitecto verificó HEAD/base/PR, lista de cambios, fuentes de guardas, configuración de Vite/Playwright y protocolo/fixtures/matriz; no reprodujo pruebas ni inspeccionó capturas. Resultados macOS son reportados, no evidencia Docker. No servidor remoto disponible confirmado. Implementar y ejecutar localmente si Docker disponible; si no, marcar ejecución BLOCKED y publicar evidencias parciales. No acceso a VPS ni instalación privilegiada sin autorización. Gates físicos CA-005-02/03/04/06/07/10 permanecen BLOCKED.
+- [Protocolo de pruebas físicas](../testing/sprint-005-physical-protocol.md)
+- [Plantilla de pruebas físicas](../testing/sprint-005-physical-results-template.md)
 
 ## Handoff
 
-Arquitecto → implementador → Product Owner / arquitecto:
-
-1. Codex sincroniza rama existente, ejecuta ampliación QR-005-01–10 y publica en PR #5 con evidencia por criterio, reporte HTML y HEAD remoto; arquitecto revisa independientemente.
-2. Coordinar un iPhone y un Android físico modesto y una sesión en red privada controlada; completar modelos, SO, navegadores, lectores y versiones.
-3. Ejecutar el protocolo físico con solo fixtures sintéticos; devolver detección, contenido observable, semántica, Unicode/ECI, tiempos, fallos y evidencia.
-4. Aportar mediciones de memoria con límites claros. Si no se puede medir el pico combinado, el PO debe tomar una decisión explícita antes del release.
-5. Revisar la evaluación manual de accesibilidad. No reemplazar esta evidencia por Playwright o jsQR.
-6. Decidir la aceptación del PR. No aprobar un release automáticamente al aceptar S005.
-
-La guía de contexto previo de Sprint 004 permanece en el historial Git; este checkpoint es el estado operativo vigente. No iniciar Sprint 006, hacer merge, ejecutar CI remoto, desplegar ni emitir release.
+Implementador → arquitecto → Product Owner. El arquitecto revisa de forma independiente el PR #5 y las evidencias. El Product Owner coordina las seis actividades físicas/manuales bloqueadas y decide la aceptación. No aceptar el Sprint ni crear un release automáticamente por la finalización de la automatización.

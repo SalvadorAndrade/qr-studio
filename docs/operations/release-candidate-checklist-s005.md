@@ -9,6 +9,11 @@
 - [x] Six payload builders, límites por UTF-8, capacidades ECC/modo y recuperación sin truncamiento verificados.
 - [x] Artefactos SVG/PNG reales, gate fail closed, concurrencia, cancelación/reintento y privacidad probados localmente.
 - [x] CSP y headers locales compatibles verificados en el preview; ningún header de producción configurado.
+- [x] Docker Compose app/qa construido y ejecutado con red interna, sin puertos publicados, en imágenes no privilegiadas y con límites registrados.
+- [x] `npm audit --json` online y revisión de metadata de licencias ejecutados; sin actualizaciones automáticas ni cambios al lockfile.
+- [x] E2E de producción en Chromium, Firefox y WebKit, incluida Axe, descarga/decodificación exacta y regresiones responsive.
+- [x] Estrés Linux por motor: 10 PNG 4096, 5 cancelaciones/reintentos efectivos, 5 cambios en vuelo y 512/1024/2048; límite cgroup descrito.
+- [x] Dashboard HTML offline, JSON machine-readable y resumen Markdown generados desde archivos reales de ejecución.
 - [x] Fixtures físicos, protocolo reproducible y plantilla publicados.
 - [ ] Product Owner registra un iPhone físico y un Android físico modesto, incluyendo sistema, navegador y lector.
 - [ ] Product Owner ejecuta y versiona matriz de detección, texto exacto observable y semántica de los seis tipos.
