@@ -1,6 +1,6 @@
 # Sprint 004 — Export Studio
 
-**Estado:** APROBADO — diseño, DC-022 a DC-028 e implementación autorizados por PO el 2026-11-28, incluida promoción de jsqr@1.4.0 a runtime diferido. Remediación QR-004-01 a QR-004-05 autorizada; revisión final pendiente. Merge, CI remoto, despliegue y S005 no autorizados.
+**Estado:** CERRADO — aceptado por PO y fusionado mediante squash PR #4 el 2026-11-29.
 **Base funcional:** Sprint 003 cerrado, squash PR #3 64d85908d30fbe8ce4485e1bf659f3127e127a12.
 **Rama autorizada:** sprint/004-export-studio; Codex puede crearla desde main tras verificar autorización.
 
@@ -57,3 +57,7 @@ Codex recupera main/checkpoint, verifica autorización y crea rama autorizada, e
 ## Autorización PO — 2026-11-28
 
 El propietario aprueba el diseño, DC-022 a DC-028 y CA-004-01 a CA-004-12, autoriza T1–T7, incluida promoción de jsqr@1.4.0 de devDependency a dependencia runtime diferida para exportación exclusivamente. Mantener versiones, privacidad, gate fail closed, presupuestos inicial y lazy, y scope. No otra dependencia, bypass, cambio de escala silencioso, CI remoto, merge, deploy ni Sprint 005. ADR-0006 queda propuesto hasta revisión y aceptación. Reportar bloqueos si los artefactos no superan el gate o no se cumplen los presupuestos.
+
+## Cierre — 2026-11-29
+
+PO acepta Sprint 004, ADR-0006 y limitaciones, autoriza corrección documental, squash merge y planificación S005, no implementación. HEAD técnico revisado 04bdb1b23ebd9852990f76791e3e385da09e404e; corrección documental f2ad695c073f04564fcaa9139a54ea0dc0f0ce8f; squash 7fd8444abae65e95c13717d34e2d3e9a5d98aaba. QR-004-01 a 04 favorables por inspección estática; QR-004-05 margen corregido a 4.42 kB. Codex reportó 115 unit, 27 E2E, audit offline sin vulnerabilidades, JS inicial 150.43 kB gzip Vite y worker 48,574 bytes gzip zlib nivel 9. No reproducción independiente de pruebas, interacción ni inspección visual final del arquitecto. CA-004-11 aceptado con excepción previamente autorizada: pico total y estabilidad física son gates obligatorios S005, no medidos. No CI remoto ni despliegue. No iniciar S005 sin autorización.

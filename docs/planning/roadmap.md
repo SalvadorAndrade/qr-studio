@@ -43,7 +43,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 4 — Exportación y release
 
-[Sprint 004 — Export Studio](sprints/sprint-004-export-studio.md): diseño y DC-022 a DC-028 aprobados; implementación autorizada el 2026-11-28, incluida promoción de jsQR a runtime diferido; implementación publicada en PR #4, revisión inicial y remediación QR-004-01 a QR-004-05 autorizadas, aceptación pendiente. Gate local de validación del artefacto final y descargas SVG/PNG.
+[Sprint 004 — Export Studio](sprints/sprint-004-export-studio.md): cerrado y fusionado por PR #4, ADR-0006 aceptado, cinco remediaciones y excepción de memoria documentadas.
 
 - SVG canónico.
 - PNG con dimensiones seleccionables.
@@ -52,6 +52,8 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 - Preparar artefactos de release; despliegue reservado a Fase 6.
 
 ## Fase 5 — Quality Engineering
+
+[Sprint 005 — Quality Engineering](sprints/sprint-005-quality-engineering.md): planificación autorizada; implementación NO autorizada.
 
 - Gate previo al lanzamiento: Unicode y formatos con lectores físicos iOS/Android, decidir ECI, rendimiento en dispositivos modestos, límites preventivos de payload; validar regresiones y seguridad.
 - Gate obligatorio adicional ratificado por PO el 2026-11-28: medir pico total de memoria de exportación en hardware físico con metodología y límites de observabilidad explícitos, validar estabilidad de exportaciones repetidas y cancelación/reintento, especialmente 4096 px y QR densos. Si no es medible un componente, documentar y solicitar decisión PO antes de release; no sustituir pico total por buffer RGBA. No iniciar S005 por este registro.

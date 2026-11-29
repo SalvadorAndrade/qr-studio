@@ -1,13 +1,13 @@
 # ADR-0006 — Gate local de validación para exportaciones
 
-**Status:** Propuesto para revisión del arquitecto y Product Owner. No aceptado.
+**Status:** Aceptado por el Product Owner el 2026-11-29, con limitaciones y gates S005 documentados.
 **Fecha:** 2026-11-28.
 
 ## Contexto
 
 Sprint 004 agrega archivos SVG y PNG descargables. Cada archivo debe representar el snapshot actual del contenido y diseño y superar una decodificación local independiente antes de habilitar la descarga. La validación debe fallar de forma cerrada, usar el `jsqr@1.4.0` aprobado por DC-024, permanecer diferida y evitar enviar payloads o imágenes a servicios externos.
 
-## Decisión propuesta
+## Decisión aceptada
 
 - Mantener `qrcode@1.5.4` como único encoder. El servicio de exportación reutiliza el SVG canónico del preview y no recodifica la matriz.
 - Promover únicamente `jsqr@1.4.0` a dependencia runtime fija. Importarlo desde el módulo del Web Worker de Vite, que se crea solo después de una solicitud explícita de validación/exportación.
@@ -45,7 +45,7 @@ En Chromium 159 probado en este sprint, `createImageBitmap(new Blob(svg, {type: 
 
 ## Revisión requerida
 
-El arquitecto y Product Owner deben revisar la limitación de render SVG específica del navegador y el riesgo del pico total de memoria antes de aceptar este ADR. El ADR permanece propuesto hasta esa revisión; no modifica las decisiones DC-022 a DC-028 aprobadas.
+El arquitecto y Product Owner deben revisar la limitación de render SVG específica del navegador y el riesgo del pico total de memoria antes de aceptar este ADR. Revisión estática favorable y aceptación PO registradas el 2026-11-29; no modifica las decisiones DC-022 a DC-028 aprobadas.
 
 ## Remediación QR-004 — evidencia y excepción aprobada
 
@@ -61,4 +61,8 @@ Por autorización expresa del Product Owner, la medición del pico total de memo
 
 Los resultados de esta remediación se registran en [`sprint-004-results.md`](../evidence/sprint-004-results.md); las pruebas locales reportadas son 115 unit tests y 27 E2E. El presupuesto final Vite inicial es 150.43 kB gzip (límite 154.85 kB); Worker+jsQR medido con zlib gzip nivel 9 es 48,574 bytes (objetivo 75 kB). La comparación de métricas y sus métodos está documentada por separado.
 
-Esta evidencia no convierte ADR-0006 en aceptado. El decoder sigue demostrando round-trip de software, no interoperabilidad física; `qrcode@1.5.4` no emite ECI explícito. El ADR permanece **propuesto**, pendiente de revisión arquitectónica y del Product Owner.
+La aceptación posterior del PO se registró el 2026-11-29. El decoder sigue demostrando round-trip de software, no interoperabilidad física; `qrcode@1.5.4` no emite ECI explícito. El ADR queda **aceptado** con los gates obligatorios pendientes de S005.
+
+## Aceptación final
+
+PO acepta el ADR y sus limitaciones el 2026-11-29. El arquitecto recomienda conservar la arquitectura; una preparación gráfica no abortable que nunca termine puede impedir reintentos en la misma instancia. Evaluar recuperación en S005 sin acumular recursos ni relajar gate. No se acepta por anticipado el release.
