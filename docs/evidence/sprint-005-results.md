@@ -46,7 +46,7 @@ Las tres ejecuciones completaron en el build de producción los seis payloads de
 | `npm run build` | PASS; Vite 8.4.0. |
 | `npm run test:e2e` | PASS; reconstruye el build y corre los tres motores en `vite preview`, 94/96 passed, 2 skipped deliberadamente. |
 | `npm audit --offline` | PASS; 0 vulnerabilidades en los datos locales disponibles. No es una consulta actualizada al registro. |
-| `git diff --check origin/main...HEAD` | Se ejecuta tras versionar la evidencia y se registra en el commit final de documentación. |
+| git diff --check origin/main...HEAD | PASS; salida limpia tras versionar la evidencia en a440ea8d39446b9e972a6a2f8d731c608bffe329. Se repetirá después de versionar esta actualización y antes de publicar el HEAD final. |
 
 ### Presupuesto del bundle
 
