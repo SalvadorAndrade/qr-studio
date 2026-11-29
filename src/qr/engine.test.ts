@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest'
+import QRCode from 'qrcode'
 import { createQrArtifact, encodeMatrix, renderSvg } from './engine'
 import { DEFAULT_QR_DESIGN } from './design'
 
 describe('QR engine adapter', () => {
+  it.each([
+    ['L', 'numeric', '1', 7_089], ['L', 'alphanumeric', 'A', 4_296], ['L', 'byte', 'a', 2_953],
+    ['M', 'numeric', '1', 5_596], ['M', 'alphanumeric', 'A', 3_391], ['M', 'byte', 'a', 2_331],
+    ['Q', 'numeric', '1', 3_993], ['Q', 'alphanumeric', 'A', 2_420], ['Q', 'byte', 'a', 1_663],
+    ['H', 'numeric', '1', 3_057], ['H', 'alphanumeric', 'A', 1_852], ['H', 'byte', 'a', 1_273],
+  ] as const)('measures the version 40 %s %s capacity using qrcode@1.5.4', (level, _mode, character, capacity) => {
+    expect(QRCode.create(character.repeat(capacity), { errorCorrectionLevel: level }).version).toBe(40)
+    expect(() => QRCode.create(character.repeat(capacity + 1), { errorCorrectionLevel: level })).toThrow()
+  })
+
   it('creates a real versioned SVG with four quiet-zone modules', () => {
     const artifact = createQrArtifact('https://example.test/menu')
     expect(artifact.version).toBeGreaterThanOrEqual(1)
