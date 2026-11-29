@@ -4,7 +4,8 @@
 - Base autorizada: `main` / `fe5b4b50d947fbd443f5e6a644c4395d027ecc12`.
 - Rama autorizada activa: `sprint/004-export-studio`.
 - Alcance: exportación local de SVG/PNG y gate runtime diferido de jsQR conforme a DC-022–DC-028. Sin backend, persistencia, telemetría ni dependencias adicionales distintas de promover `jsqr@1.4.0`.
-- PR: pendiente de crear/publicar con esta entrega; no se ha fusionado, desplegado ni ejecutado CI remoto.
+- PR #4 abierto hacia `main`: https://github.com/SalvadorAndrade/qr-studio/pull/4; no se ha fusionado, desplegado ni ejecutado CI remoto.
+- HEAD remoto verificado antes de esta actualización: `4f16dbcbf234b55c2e69fde3279f313aa4cad080`, coincidente con el PR y la rama publicada. Este checkpoint se actualiza en el commit siguiente de la misma rama.
 - Resultado local: `npm ci`, lint, typecheck, 104 unit tests, build, 27 E2E y auditoría offline sin vulnerabilidades; detalles y métricas en [Sprint 004 results](../evidence/sprint-004-results.md).
 - Presupuestos: JS inicial 150.07 kB gzip <=154.85 kB; Worker+jsQR 48.58 kB gzip <=75 kB.
 - Limitación abierta: el buffer RGBA medido en PNG 4096 es 64 MiB. No se midió el pico total del navegador/Worker/canvas/GPU; revisar ADR-0006 propuesto y validar en móvil físico. No se hizo downsampling del artefacto.
@@ -12,7 +13,7 @@
 - Evidencia ejecutada localmente: resultados E2E, archivos descargados, decodificación jsQR, bundle, tiempos y buffer RGBA.
 - Evidencia verificada localmente: no hubo requests externos en los flujos instrumentados ni claves en localStorage/sessionStorage; decoder no se solicita durante edición inicial.
 - Pendiente de revisión humana: aceptar ADR-0006 y decidir si las mediciones del buffer son suficientes o si se requiere medición del pico total antes de aceptación. No se promueve ADR-0006 a aceptado.
-- Siguiente paso autorizado: revisar diff, ejecutar `git diff --check origin/main...HEAD`, confirmar ausencia de secretos, publicar la rama y abrir/actualizar PR hacia `main`; verificar HEAD remoto. Detenerse después del PR.
+- Siguiente responsable: el arquitecto revisa [el PR #4](https://github.com/SalvadorAndrade/qr-studio/pull/4), las [evidencias](../evidence/sprint-004-results.md) y ADR-0006 propuesto. Mantenerlo sin merge, sin despliegue y sin iniciar Sprint 005.
 
 # Checkpoint — Sprint 003 cerrado / Sprint 004 autorizado
 

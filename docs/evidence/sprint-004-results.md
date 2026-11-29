@@ -132,7 +132,7 @@ Capturas reales, generadas con Playwright desde la app local y datos sintéticos
 | CA-004-09 | Cumplido | Responsive 360/768/1440, Axe del panel, teclado/foco, feedback y capturas; reduced-motion regresivo S003. |
 | CA-004-10 | Cumplido | Requests externos cero y storage vacío en E2E; Worker local, contenido solo en memoria y sin logs sensibles. |
 | CA-004-11 | Parcial con limitación documentada | Presupuestos de bundle, tiempos y bytes exactos de `ImageData` medidos; pico total Worker/canvas/GPU no observable de forma portátil y queda pendiente en dispositivos físicos. |
-| CA-004-12 | En progreso hasta publicación | Batería local pasa; `git diff --check`, commits, publicación, PR y HEAD remoto se verificarán antes de entregar. |
+| CA-004-12 | Cumplido | `npm ci`, lint, typecheck, 104 unit tests, build, 27 E2E, audit offline y `git diff --check origin/main...HEAD` pasan; PR #4 está abierto y el HEAD remoto coincide con la rama publicada. |
 
 ## Riesgos y pendientes de revisión
 
