@@ -1,5 +1,6 @@
 import jsQR from 'jsqr'
 import { assessPngResolution, svgVerificationResolution } from './resolution'
+import { payloadMatchesExactly } from './payloadVerification'
 import type { ExportWorkerRequest, ExportWorkerResponse } from './types'
 
 const MAX_SVG_BYTES = 8 * 1024 * 1024
@@ -85,11 +86,7 @@ async function prepareExport(request: ExportWorkerRequest): Promise<void> {
       return fail(request, 'decode-failed', 'The final file did not decode locally. Adjust the design or choose a larger PNG size.')
     }
 
-    const expectedBytes = new TextEncoder().encode(request.payload)
-    const exactBytes = decoded.binaryData.length === expectedBytes.length
-      && decoded.binaryData.every((value, index) => value === expectedBytes[index])
-    const exactText = typeof decoded.data !== 'string' || decoded.data === request.payload
-    if (!exactBytes || !exactText) {
+    if (!payloadMatchesExactly(decoded, request.payload)) {
       return fail(request, 'payload-mismatch', 'The final file decodes to different content. No file was prepared; rebuild the preview and retry.')
     }
 
@@ -129,6 +126,9 @@ async function rasterAndDecode(
     bitmap = svgBitmap ?? await createImageBitmap(artifact)
     if (expectedPngSize !== null && (bitmap.width !== expectedPngSize || bitmap.height !== expectedPngSize)) {
       throw new ExportRasterError('dimensions', 'The PNG dimensions do not match the selected resolution. No file was prepared.')
+    }
+    if (expectedPngSize === null && (bitmap.width !== verificationResolution || bitmap.height !== verificationResolution)) {
+      throw new ExportRasterError('svg-scale', 'The SVG was not rasterized at its approved verification scale. No file was prepared.')
     }
 
     canvas = new OffscreenCanvas(verificationResolution, verificationResolution)

@@ -20,12 +20,12 @@ export interface ExportOperation {
 }
 
 type ProgressListener = (phase: ExportProgress) => void
-type SourceBitmapFactory = (svg: string, artifact: Blob, format: ExportSnapshot['format'], resolution: number | null) => Promise<ImageBitmap>
+type SourceBitmapFactory = (artifact: Blob, rasterizationResolution: number) => Promise<ImageBitmap>
 
 interface ActiveOperation {
   readonly id: number
   readonly snapshot: ExportSnapshot
-  readonly worker: WorkerLike
+  worker: WorkerLike | null
   readonly operation: ExportOperation
   readonly fail: (error: Error) => void
   timer: ReturnType<typeof setTimeout>
@@ -51,10 +51,9 @@ function resizeSvgIntrinsicDimensions(svg: string, resolution: number): string {
   return `${resizedRoot}${svg.slice(rootEnd + 1)}`
 }
 
-async function createSourceBitmap(svg: string, artifact: Blob, format: ExportSnapshot['format'], resolution: number | null): Promise<ImageBitmap> {
-  const source = format === 'png' && resolution !== null
-    ? new Blob([resizeSvgIntrinsicDimensions(svg, resolution)], { type: 'image/svg+xml' })
-    : artifact
+async function createSourceBitmap(artifact: Blob, rasterizationResolution: number): Promise<ImageBitmap> {
+  const canonicalMarkup = await artifact.text()
+  const source = new Blob([resizeSvgIntrinsicDimensions(canonicalMarkup, rasterizationResolution)], { type: 'image/svg+xml' })
   // Chromium rejects createImageBitmap(SVG Blob); decode the local Blob as an image, then transfer its bitmap to the Worker.
   const objectUrl = URL.createObjectURL(source)
   const image = new Image()
@@ -105,6 +104,7 @@ function rejectedOperation(error: Error): ExportOperation {
 export class ExportService {
   private active: ActiveOperation | null = null
   private requestSequence = 0
+  private graphicPreparation: Promise<ImageBitmap> | null = null
 
   constructor(
     private readonly workerFactory: () => WorkerLike = createBrowserWorker,
@@ -120,13 +120,6 @@ export class ExportService {
       validateSnapshot(snapshot)
     } catch (error) {
       return rejectedOperation(error instanceof Error ? error : new ExportServiceError('invalid-snapshot', 'This export could not be prepared.'))
-    }
-
-    let worker: WorkerLike
-    try {
-      worker = this.workerFactory()
-    } catch {
-      return rejectedOperation(new ExportServiceError('worker-unavailable', 'The local verification worker could not start. Reload the page and try again.'))
     }
 
     const requestId = ++this.requestSequence
@@ -145,7 +138,7 @@ export class ExportService {
       const active = this.active
       if (!active || active.id !== requestId) return
       clearTimeout(active.timer)
-      active.worker.terminate()
+      active.worker?.terminate()
       this.active = null
       resolvePromise(value)
     }
@@ -153,7 +146,7 @@ export class ExportService {
       const active = this.active
       if (!active || active.id !== requestId) return
       clearTimeout(active.timer)
-      active.worker.terminate()
+      active.worker?.terminate()
       this.active = null
       rejectPromise(error)
     }
@@ -161,14 +154,18 @@ export class ExportService {
     const timer = setTimeout(() => {
       fail(new ExportServiceError('timeout', 'Local file verification took too long. No download was prepared; try a smaller PNG size.'))
     }, this.timeoutMs)
-    this.active = { id: requestId, snapshot, worker, operation, fail, timer }
+    this.active = { id: requestId, snapshot, worker: null, operation, fail, timer }
     let sourcePreparationMs = 0
 
-    worker.onmessage = (event) => {
+    const handleMessage = (event: MessageEvent<ExportWorkerResponse>) => {
       const message = event.data
       if (!message || message.requestId !== requestId || this.active?.id !== requestId) return
       if (message.type === 'progress') {
-        onProgress?.(message.phase)
+        try {
+          onProgress?.(message.phase)
+        } catch {
+          fail(new ExportServiceError('progress-callback', 'Export progress could not be updated. No file was prepared.'))
+        }
         return
       }
       if (message.type === 'failure') {
@@ -211,8 +208,6 @@ export class ExportService {
         },
       })
     }
-    worker.onerror = () => fail(new ExportServiceError('worker-failed', 'The local verification worker stopped unexpectedly. No download was prepared.'))
-    worker.onmessageerror = () => fail(new ExportServiceError('worker-message', 'The local verification result could not be read. No download was prepared.'))
 
     const request = {
       type: 'prepare' as const,
@@ -225,30 +220,84 @@ export class ExportService {
     }
     try {
       onProgress?.('loading')
-      const sourceStartedAt = performance.now()
-      void this.sourceBitmapFactory(snapshot.svg, request.svgBlob, snapshot.format, snapshot.resolution).then((sourceBitmap) => {
-        sourcePreparationMs = performance.now() - sourceStartedAt
-        if (this.active?.id !== requestId) {
-          sourceBitmap.close()
-          return
-        }
-        try {
-          worker.postMessage({ ...request, sourceBitmap }, [sourceBitmap])
-        } catch {
-          sourceBitmap.close()
-          fail(new ExportServiceError('worker-message', 'The export could not be sent to the local validator. No file was prepared.'))
-        }
-      }).catch((error: unknown) => {
-        if (this.active?.id !== requestId) return
-        fail(error instanceof ExportServiceError
-          ? error
-          : new ExportServiceError('svg-render', 'The canonical QR artwork could not be rendered locally. No file was prepared.'))
-      })
     } catch {
-      fail(new ExportServiceError('worker-message', 'The export could not be sent to the local validator. No download was prepared.'))
+      fail(new ExportServiceError('progress-callback', 'Export progress could not be updated. No file was prepared.'))
+      return operation
+    }
+    const rasterizationResolution = snapshot.format === 'svg'
+      ? svgVerificationResolution(snapshot.matrixSize)
+      : snapshot.resolution
+    if (rasterizationResolution === null) {
+      fail(new ExportServiceError('resolution', 'Choose a valid PNG resolution before validating the export.'))
+      return operation
     }
 
+    const sourceStartedAt = performance.now()
+    void this.prepareSourceBitmap(requestId, request.svgBlob, rasterizationResolution).then((sourceBitmap) => {
+      sourcePreparationMs = performance.now() - sourceStartedAt
+      if (this.active?.id !== requestId) {
+        sourceBitmap.close()
+        return
+      }
+
+      let worker: WorkerLike
+      try {
+        worker = this.workerFactory()
+      } catch {
+        sourceBitmap.close()
+        fail(new ExportServiceError('worker-unavailable', 'The local verification worker could not start. Reload the page and try again.'))
+        return
+      }
+
+      const active = this.active
+      if (!active || active.id !== requestId) {
+        sourceBitmap.close()
+        worker.terminate()
+        return
+      }
+      active.worker = worker
+      worker.onmessage = handleMessage
+      worker.onerror = () => fail(new ExportServiceError('worker-failed', 'The local verification worker stopped unexpectedly. No file was prepared.'))
+      worker.onmessageerror = () => fail(new ExportServiceError('worker-message', 'The local verification result could not be read. No file was prepared.'))
+      try {
+        worker.postMessage({ ...request, sourceBitmap }, [sourceBitmap])
+      } catch {
+        sourceBitmap.close()
+        fail(new ExportServiceError('worker-message', 'The export could not be sent to the local validator. No file was prepared.'))
+      }
+    }).catch((error: unknown) => {
+      if (this.active?.id !== requestId) return
+      fail(error instanceof ExportServiceError
+        ? error
+        : new ExportServiceError('svg-render', 'The canonical QR artwork could not be rendered locally. No file was prepared.'))
+    })
+
     return operation
+  }
+
+  private async prepareSourceBitmap(requestId: number, artifact: Blob, rasterizationResolution: number): Promise<ImageBitmap> {
+    const previousPreparation = this.graphicPreparation
+    if (previousPreparation) {
+      try {
+        await previousPreparation
+      } catch {
+        // A failed or canceled preparation releases the single-flight slot before the latest request proceeds.
+      }
+    }
+    if (this.active?.id !== requestId) throw new ExportCancelledError()
+
+    const preparation = Promise.resolve().then(() => this.sourceBitmapFactory(artifact, rasterizationResolution))
+    this.graphicPreparation = preparation
+    try {
+      const sourceBitmap = await preparation
+      if (this.active?.id !== requestId) {
+        sourceBitmap.close()
+        throw new ExportCancelledError()
+      }
+      return sourceBitmap
+    } finally {
+      if (this.graphicPreparation === preparation) this.graphicPreparation = null
+    }
   }
 
   cancel(requestId?: number): void {

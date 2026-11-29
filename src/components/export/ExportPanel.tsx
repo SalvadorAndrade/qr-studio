@@ -73,7 +73,7 @@ export function ExportPanel(props: ExportPanelProps) {
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Custom PNG resolution in pixels"
-                aria-describedby="export-resolution-help"
+                aria-describedby={studio.resolution === MAX_EXPORT_RESOLUTION ? 'export-resolution-help export-memory-warning' : 'export-resolution-help'}
                 value={studio.resolutionInput}
                 onChange={(event) => studio.editResolution(event.currentTarget.value)}
                 data-testid="export-resolution-custom"
@@ -84,6 +84,7 @@ export function ExportPanel(props: ExportPanelProps) {
           <p id="export-resolution-help" data-testid="export-resolution-help" className={`export-resolution-help ${studio.resolutionAssessment?.valid ? 'is-valid' : studio.resolutionInput ? 'is-invalid' : ''}`} role={studio.resolutionAssessment && !studio.resolutionAssessment.valid ? 'status' : undefined}>
             {studio.resolutionAssessment?.message ?? `Enter a whole number from ${MIN_CUSTOM_EXPORT_RESOLUTION} to ${MAX_EXPORT_RESOLUTION} pixels.`}
           </p>
+          {studio.resolution === MAX_EXPORT_RESOLUTION && <p id="export-memory-warning" className="export-memory-warning" role="note" data-testid="export-memory-warning"><TriangleAlert size={14} aria-hidden="true" />4096 px uses high memory: local verification reads at least one 64 MiB pixel buffer, with additional browser graphics memory.</p>}
         </fieldset>
       ) : (
         <div className="export-vector-note"><FileCode2 size={15} aria-hidden="true" /><span>Vector artwork keeps the current quiet zone and scales without changing the QR matrix.</span></div>

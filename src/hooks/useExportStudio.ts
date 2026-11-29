@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ErrorCorrection, QRDesign } from '../qr/design'
 import type { QRDesignQuality } from '../qr/quality'
 import type { QRMatrix } from '../qr/engine'
-import { ExportService } from '../qr/export/exportService'
+import { ExportService, type ExportOperation } from '../qr/export/exportService'
 import { startVerifiedDownload } from '../qr/export/download'
 import { assessPngResolution } from '../qr/export/resolution'
 import { ExportCancelledError, ExportServiceError, type ExportFormat, type ExportPhase, type ExportProgress, type ExportSnapshot, type VerifiedExport } from '../qr/export/types'
@@ -67,7 +67,8 @@ export function useExportStudio(input: ExportStudioInput) {
   const [state, setState] = useState<ExportStudioState>(IDLE_STATE)
   const [prepared, setPrepared] = useState<PreparedFile | null>(null)
   const serviceRef = useRef<ExportService | null>(null)
-  const operationRef = useRef<{ cancel(): void } | null>(null)
+  const operationRef = useRef<{ id: number; operation: ExportOperation } | null>(null)
+  const operationSequenceRef = useRef(0)
   const currentSnapshotRef = useRef<ExportSnapshot | null>(null)
   const preparedRef = useRef<PreparedFile | null>(null)
   const resolution = parseResolution(resolutionInput)
@@ -93,15 +94,27 @@ export function useExportStudio(input: ExportStudioInput) {
   const canPrepare = Boolean(snapshot && (format === 'svg' || resolutionAssessment?.valid))
   const effectivePrepared = prepared?.snapshot === snapshot ? prepared : null
 
+  function isCurrentOperation(id: number, operationSnapshot: ExportSnapshot): boolean {
+    return operationSequenceRef.current === id && currentSnapshotRef.current === operationSnapshot
+  }
+
+  function invalidateOperation() {
+    operationSequenceRef.current += 1
+    const current = operationRef.current
+    operationRef.current = null
+    current?.operation.cancel()
+  }
+
   useLayoutEffect(() => {
     serviceRef.current?.invalidate()
-    operationRef.current = null
+    invalidateOperation()
     preparedRef.current = null
     setPrepared(null)
     setState(IDLE_STATE)
   }, [snapshot])
 
   useEffect(() => () => {
+    invalidateOperation()
     serviceRef.current?.invalidate()
   }, [])
 
@@ -118,8 +131,7 @@ export function useExportStudio(input: ExportStudioInput) {
 
   function selectFormat(next: ExportFormat) {
     if (next === format) return
-    operationRef.current?.cancel()
-    operationRef.current = null
+    invalidateOperation()
     preparedRef.current = null
     setPrepared(null)
     setState(IDLE_STATE)
@@ -127,8 +139,7 @@ export function useExportStudio(input: ExportStudioInput) {
   }
 
   function editResolution(next: string) {
-    operationRef.current?.cancel()
-    operationRef.current = null
+    invalidateOperation()
     preparedRef.current = null
     setPrepared(null)
     setState(IDLE_STATE)
@@ -139,21 +150,24 @@ export function useExportStudio(input: ExportStudioInput) {
     const currentSnapshot = snapshot
     const service = serviceRef.current
     if (!currentSnapshot || !service || !canPrepare) return
+    if (operationRef.current) return
+
+    const operationId = ++operationSequenceRef.current
 
     preparedRef.current = null
     setPrepared(null)
     setState({ phase: 'checking', progress: 'loading', message: progressLabel('loading') })
     const operation = service.prepare(currentSnapshot, (progress) => {
-      if (currentSnapshotRef.current === currentSnapshot) {
+      if (isCurrentOperation(operationId, currentSnapshot)) {
         setState({ phase: 'checking', progress, message: progressLabel(progress) })
       }
     })
-    operationRef.current = operation
+    operationRef.current = { id: operationId, operation }
 
     try {
       const file = await operation.promise
-      if (currentSnapshotRef.current !== currentSnapshot) return
-      operationRef.current = null
+      if (!isCurrentOperation(operationId, currentSnapshot)) return
+      if (operationRef.current?.id === operationId) operationRef.current = null
       const ready: PreparedFile = { snapshot: currentSnapshot, file }
       preparedRef.current = ready
       setPrepared(ready)
@@ -163,8 +177,8 @@ export function useExportStudio(input: ExportStudioInput) {
         message: `The ${file.format.toUpperCase()} file was checked locally and is ready to download.`,
       })
     } catch (error) {
-      if (currentSnapshotRef.current !== currentSnapshot) return
-      operationRef.current = null
+      if (!isCurrentOperation(operationId, currentSnapshot)) return
+      if (operationRef.current?.id === operationId) operationRef.current = null
       if (error instanceof ExportCancelledError) {
         setState({ phase: 'idle', progress: null, message: 'Validation canceled. You can start again when ready.' })
         return
@@ -175,8 +189,7 @@ export function useExportStudio(input: ExportStudioInput) {
   }
 
   function cancelValidation() {
-    operationRef.current?.cancel()
-    operationRef.current = null
+    invalidateOperation()
     preparedRef.current = null
     setPrepared(null)
     setState({ phase: 'idle', progress: null, message: 'Validation canceled. You can start again when ready.' })

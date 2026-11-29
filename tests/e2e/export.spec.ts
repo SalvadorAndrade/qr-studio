@@ -247,6 +247,12 @@ test('downloads exact PNGs at all supported sizes and verifies transparent pixel
 
   for (const size of [512, 1024, 2048, 4096] as const) {
     await page.getByTestId(`export-resolution-${size}`).click()
+    if (size === 4096) {
+      await expect(page.getByTestId('export-memory-warning')).toBeVisible()
+      await expect(page.getByTestId('export-resolution-custom')).toHaveAttribute('aria-describedby', 'export-resolution-help export-memory-warning')
+      const warningAccessibility = await new AxeBuilder({ page }).include('[data-testid="export-panel"]').analyze()
+      expect(warningAccessibility.violations).toEqual([])
+    }
     const startedAt = performance.now()
     await page.getByTestId('export-verify').click()
     await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 60_000 })
@@ -265,6 +271,9 @@ test('downloads exact PNGs at all supported sizes and verifies transparent pixel
     expect(result.alphaAtQuietZone).toBe(0)
     await download.delete()
   }
+
+  await page.getByTestId('export-resolution-custom').fill('4096')
+  await expect(page.getByTestId('export-memory-warning')).toBeVisible()
 })
 
 test('a locally normalized logo is included in the real PNG download and still decodes exactly', async ({ page }) => {
@@ -288,30 +297,54 @@ test('a locally normalized logo is included in the real PNG download and still d
   await download.delete()
 })
 
-test('a changed payload cancels an in-flight export and prevents a stale download', async ({ page }) => {
+test('duplicate clicks and payload, format, resolution, and design edits never release an obsolete export', async ({ page }) => {
   await page.addInitScript(() => {
-    const scope = window as typeof window & { __qrStudioHoldWorker?: boolean }
+    const scope = window as typeof window & { __qrStudioHoldWorker?: boolean; __qrStudioWorkerPosts?: number }
     scope.__qrStudioHoldWorker = true
+    scope.__qrStudioWorkerPosts = 0
     const original = Worker.prototype.postMessage
     Worker.prototype.postMessage = function (...args: Parameters<Worker['postMessage']>) {
+      scope.__qrStudioWorkerPosts = (scope.__qrStudioWorkerPosts ?? 0) + 1
       if (scope.__qrStudioHoldWorker) return
       return original.apply(this, args)
     }
   })
   await page.goto('/')
-  await page.getByTestId('export-verify').click()
+  await page.getByTestId('export-verify').evaluate((button) => {
+    const click = () => button.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    click()
+    click()
+  })
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Checking the final file')
+  await expect.poll(() => page.evaluate(() => (window as typeof window & { __qrStudioWorkerPosts?: number }).__qrStudioWorkerPosts)).toBe(1)
+  expect(await page.getByTestId('export-download').count()).toBe(0)
+
+  const beginHeldCheck = async () => {
+    await page.getByTestId('export-verify').click()
+    await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Checking the final file')
+  }
+
   await page.getByTestId('url-input').fill('https://current.example.test/revision-2')
   await expect(page.getByTestId('export-verify')).toBeEnabled()
   await expect(page.getByTestId('export-download')).not.toBeAttached()
   expect(await page.getByTestId('export-status').getAttribute('data-export-worker-ms')).toBeNull()
 
-  await page.evaluate(() => { (window as typeof window & { __qrStudioHoldWorker?: boolean }).__qrStudioHoldWorker = false })
+  await beginHeldCheck()
   await page.getByTestId('export-format-svg').click()
+  await beginHeldCheck()
+  await page.getByTestId('export-format-png').click()
+  await page.getByTestId('export-resolution-2048').click()
+  await beginHeldCheck()
+  await page.getByTestId('export-resolution-custom').fill('1536')
+  await beginHeldCheck()
+  await page.getByTestId('preset-ocean').click()
+  await expect(page.getByTestId('export-download')).not.toBeAttached()
+
+  await page.evaluate(() => { (window as typeof window & { __qrStudioHoldWorker?: boolean }).__qrStudioHoldWorker = false })
   await page.getByTestId('export-verify').click()
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
-  const { download, bytes } = await captureDownload(page, 'svg')
-  await assertSvgPayload(page, bytes, 'https://current.example.test/revision-2', await previewSvg(page))
+  const { download, bytes } = await captureDownload(page, 'png')
+  assertPngPayload(bytes, 'https://current.example.test/revision-2', 1536)
   await download.delete()
 })
 

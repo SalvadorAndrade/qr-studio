@@ -454,6 +454,8 @@ select.studio-input { appearance: none; padding-right: 38px; background-image: l
 .export-resolution-help { min-height: 16px; margin: 7px 0 0; color: var(--muted); font-size: 10px; line-height: 1.45; }
 .export-resolution-help.is-valid { color: var(--success); }
 .export-resolution-help.is-invalid { color: var(--danger); }
+.export-memory-warning { display: flex; align-items: flex-start; gap: 7px; margin: 9px 0 0; padding: 9px 10px; color: #805814; background: #fff8e8; border: 1px solid #f0d9a2; border-radius: 10px; font-size: 11px; line-height: 1.5; }
+.export-memory-warning svg { flex: 0 0 auto; margin-top: 1px; }
 .export-vector-note { display: flex; align-items: flex-start; gap: 8px; padding: 11px 12px; color: var(--muted); background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; font-size: 10px; line-height: 1.5; }
 .export-vector-note svg { flex: 0 0 auto; color: var(--primary); }
 .export-file-note { min-width: 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 5px 10px; padding: 11px 12px; background: oklch(98.5% 0.006 276); border: 1px solid var(--line); border-radius: 12px; }

@@ -33,8 +33,8 @@ function testBitmap(width = 360, height = 360) {
   return { bitmap, close }
 }
 
-function testBitmapFactory(): Promise<ImageBitmap> {
-  return Promise.resolve(testBitmap().bitmap)
+function testBitmapFactory(_artifact?: Blob, resolution = 1024): Promise<ImageBitmap> {
+  return Promise.resolve(testBitmap(resolution, resolution).bitmap)
 }
 
 function makeSnapshot(overrides: Partial<ExportSnapshot> = {}): ExportSnapshot {
@@ -86,7 +86,7 @@ describe('local export service', () => {
     expect(second).toBe(first)
     await vi.waitFor(() => expect(worker.request).not.toBeNull())
     expect(worker.request?.payload).toBe(snapshot.payload)
-    expect(worker.request?.sourceBitmap.width).toBe(360)
+    expect(worker.request?.sourceBitmap.width).toBe(1024)
     expect(worker.transferList).toEqual([worker.request?.sourceBitmap])
     worker.emit(successResponse(worker))
 
@@ -102,6 +102,7 @@ describe('local export service', () => {
     const worker = new ControlledWorker()
     const operation = new ExportService(() => worker, 60_000, testBitmapFactory).prepare(makeSnapshot())
     const rejected = expect(operation.promise).rejects.toThrow('was canceled')
+    await vi.waitFor(() => expect(worker.request).not.toBeNull())
 
     operation.cancel()
 
@@ -115,6 +116,7 @@ describe('local export service', () => {
     const worker = new ControlledWorker()
     const operation = new ExportService(() => worker, 60_000, factory).prepare(makeSnapshot())
     const rejected = expect(operation.promise).rejects.toThrow('was canceled')
+    await vi.waitFor(() => expect(resolveBitmap).toBeTypeOf('function'))
     operation.cancel()
     const { bitmap, close } = testBitmap()
     resolveBitmap(bitmap)
@@ -122,7 +124,88 @@ describe('local export service', () => {
     await rejected
     await vi.waitFor(() => expect(close).toHaveBeenCalledOnce())
     expect(worker.request).toBeNull()
-    expect(worker.terminated).toBe(true)
+    expect(worker.terminated).toBe(false)
+  })
+
+  it('keeps graphic preparation single-flight across a canceled 4096 px retry', async () => {
+    let resolveFirst!: (bitmap: ImageBitmap) => void
+    let inFlight = 0
+    let maxInFlight = 0
+    let factoryCalls = 0
+    const firstBitmap = testBitmap(4096, 4096)
+    const secondBitmap = testBitmap(4096, 4096)
+    const sourceFactory = vi.fn((_artifact: Blob, resolution: number) => {
+      expect(resolution).toBe(4096)
+      factoryCalls += 1
+      inFlight += 1
+      maxInFlight = Math.max(maxInFlight, inFlight)
+      if (factoryCalls === 1) {
+        return new Promise<ImageBitmap>((resolve) => {
+          resolveFirst = (bitmap) => {
+            inFlight -= 1
+            resolve(bitmap)
+          }
+        })
+      }
+      inFlight -= 1
+      return Promise.resolve(secondBitmap.bitmap)
+    })
+    const workers: ControlledWorker[] = []
+    const service = new ExportService(() => {
+      const worker = new ControlledWorker()
+      workers.push(worker)
+      return worker
+    }, 60_000, sourceFactory)
+    const first = service.prepare(makeSnapshot({ format: 'png', resolution: 4096 }))
+    const firstRejected = expect(first.promise).rejects.toThrow('was canceled')
+    await vi.waitFor(() => expect(sourceFactory).toHaveBeenCalledOnce())
+    first.cancel()
+
+    const retry = service.prepare(makeSnapshot({ payload: 'https://qr.example.test/retry', format: 'png', resolution: 4096 }))
+    await firstRejected
+    expect(sourceFactory).toHaveBeenCalledOnce()
+    expect(workers).toHaveLength(0)
+    resolveFirst(firstBitmap.bitmap)
+
+    await vi.waitFor(() => expect(sourceFactory).toHaveBeenCalledTimes(2))
+    expect(firstBitmap.close).toHaveBeenCalledOnce()
+    expect(maxInFlight).toBe(1)
+    await vi.waitFor(() => expect(workers[0]?.request).not.toBeNull())
+    expect(workers[0]?.request?.sourceBitmap.width).toBe(4096)
+    workers[0]?.emit(successResponse(workers[0], { verificationResolution: 4096 }))
+    await expect(retry.promise).resolves.toMatchObject({ resolution: 4096 })
+  })
+
+  it('does not start a second graphic preparation after timeout until the first settles', async () => {
+    vi.useFakeTimers()
+    let rejectFirst!: (error: Error) => void
+    let factoryCalls = 0
+    const sourceFactory = vi.fn(() => {
+      factoryCalls += 1
+      if (factoryCalls === 1) return new Promise<ImageBitmap>((_resolve, reject) => { rejectFirst = reject })
+      return Promise.resolve(testBitmap().bitmap)
+    })
+    const workers: ControlledWorker[] = []
+    const service = new ExportService(() => {
+      const worker = new ControlledWorker()
+      workers.push(worker)
+      return worker
+    }, 1000, sourceFactory)
+    const first = service.prepare(makeSnapshot())
+    const firstRejected = expect(first.promise).rejects.toThrow('took too long')
+    await vi.waitFor(() => expect(sourceFactory).toHaveBeenCalledOnce())
+    await vi.advanceTimersByTimeAsync(1000)
+    await firstRejected
+
+    const retry = service.prepare(makeSnapshot({ payload: 'https://qr.example.test/after-timeout' }))
+    expect(sourceFactory).toHaveBeenCalledOnce()
+    expect(workers).toHaveLength(0)
+    rejectFirst(new Error('the timed-out image decode completed with an error'))
+
+    await vi.waitFor(() => expect(sourceFactory).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(workers[0]?.request).not.toBeNull())
+    workers[0]?.emit(successResponse(workers[0]))
+    await expect(retry.promise).resolves.toMatchObject({ format: 'svg' })
   })
 
   it('invalidates a previous snapshot before preparing a newer one', async () => {
@@ -138,10 +221,10 @@ describe('local export service', () => {
     const currentOperation = service.prepare(currentSnapshot)
 
     await oldRejected
-    expect(workers).toHaveLength(2)
-    expect(workers[0]?.terminated).toBe(true)
-    await vi.waitFor(() => expect(workers[1]?.request).not.toBeNull())
-    workers[1]?.emit(successResponse(workers[1]))
+    await vi.waitFor(() => expect(workers).toHaveLength(1))
+    expect(workers).toHaveLength(1)
+    await vi.waitFor(() => expect(workers[0]?.request).not.toBeNull())
+    workers[0]?.emit(successResponse(workers[0]))
     await expect(currentOperation.promise).resolves.toMatchObject({ filename: 'qr-studio.svg' })
   })
 
