@@ -3,6 +3,8 @@ dist/
 playwright-report/
 test-results/
 coverage/
+.qa-artifacts/
+qa-artifacts/
 .DS_Store
 *.log
 .env

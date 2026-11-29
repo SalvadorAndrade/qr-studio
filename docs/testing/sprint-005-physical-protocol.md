@@ -1,6 +1,6 @@
 # Sprint 005 — Protocolo de pruebas físicas
 
-**Estado:** pendiente de coordinación y ejecución por el Product Owner. No se ha iniciado un servidor accesible por LAN ni se han probado dispositivos físicos.
+**Estado:** pendiente de coordinación y ejecución por el Product Owner. No se ha iniciado un servidor accesible por LAN ni se han probado dispositivos físicos. Este documento describe el procedimiento; no es evidencia de ejecución.
 
 ## 1. Preparación del build local
 
@@ -33,6 +33,8 @@ Se requiere un iPhone y un Android físico modesto. No sustituyen estos equipos 
 ## 3. Fixtures y reglas de lectura
 
 Use solo [`tests/fixtures/sprint-005-physical-fixtures.json`](../../tests/fixtures/sprint-005-physical-fixtures.json). Todas las credenciales, personas, teléfonos, URLs, contraseñas y redes son datos sintéticos. La contraseña Wi-Fi de prueba no debe coincidir con una red existente.
+
+Asigne a cada sesión y dispositivo un identificador único antes de comenzar, por ejemplo `s005-20261129-ios01-session01` y `s005-20261129-android01-session01`. Use también un número incremental por operación (`attempt-001`, `attempt-002`, …); no reutilice identificadores entre dispositivos. Adjunte cada evidencia solo a una fila/ID. Registre el commit exacto, fecha local y UTC, modelo y sistema operativo completos, navegador/lector y versión.
 
 Para cada caso:
 
@@ -74,9 +76,28 @@ Pruebe cada variante con datos de la matriz. Mantenga el QR en blanco sólido pa
 | Alta densidad | Use las dos recetas de capacidad; verifique versión, ECC y bytes UTF-8 antes de evaluar. |
 | Preset / formas | Repita con al menos `classic`, `ocean` y un estilo redondeado permitido. No use combinaciones invalidadas por las guardas. |
 
-Para `exportPixelSizes`, seleccione y exporte PNG de **512, 1024, 2048 y 4096 px**. Registre el tamaño real del archivo, nombre neutral, dimensión leída localmente y resultado de escaneo desde pantalla. No reduzca imágenes ni cambie el nivel ECC para conseguir un resultado.
+Para `exportPixelSizes`, seleccione y exporte PNG de **512, 1024, 2048 y 4096 px**. Registre el tamaño real del archivo, nombre neutral, dimensión leída localmente y resultado de escaneo desde pantalla. No reduzca imágenes ni cambie el nivel ECC para conseguir un resultado. Si el QR denso activa la guarda y bloquea 512 px, registre `BLOCKED BY APPROVED DENSITY GUARD`; esa salida es esperada y no debe forzarse con menos contenido, downsampling ni cambio silencioso de ECC. Continúe con 1024/2048/4096 cuando cada tamaño pase la evaluación de densidad.
 
-## 5. Repetición, cancelación y cambios en vuelo
+## 5. Revisión física/manual de accesibilidad (CA-005-10)
+
+Registre cada revisión con un identificador de intento y este inventario mínimo. No sustituya el zoom real por reducir el viewport CSS ni use el resultado de Axe como aprobación manual.
+
+1. En escritorio, cargue el build coordinado en el navegador declarado y ajuste el **zoom real del navegador a 200%**. Registre el tamaño de ventana y escala del sistema. Recorra creación, personalización, validación y descarga; compruebe que controles, estados, mensajes, preview y diálogo de descarga siguen visibles y operables sin desplazamiento horizontal inesperado.
+2. Recorra toda la interfaz únicamente con teclado: Tab, Shift+Tab, Enter, Space, Escape cuando aplique. Registre el orden, indicador visible de foco, retorno de foco tras errores/cambios, controles inaccesibles y cualquier trampa.
+3. Active un lector de pantalla disponible (VoiceOver en macOS/iOS, TalkBack en Android o NVDA si ya está instalado). Registre versión, idioma/voz y el anuncio de etiquetas, encabezados, errores y los estados `aria-live` de validación, progreso, resultado, cancelación y recuperación. No instale software nuevo para completar la matriz.
+4. Active `prefers-reduced-motion` mediante el ajuste real del sistema/dispositivo y confirme que animaciones no esenciales se reducen. Registre el ajuste utilizado.
+5. Evalúe texto, foco y controles con contraste suficiente usando el método/herramienta declarados; anote colores, resultado y limitación del instrumento. No infiera contraste solo por captura.
+6. En móvil, repita teclado externo si está disponible, lector de pantalla, aumento de texto/zoom del sistema y recorrido de los seis formularios. Registre si el método de ampliación equivale a zoom real del navegador en ese SO.
+
+Matriz manual:
+
+| ID de intento | Dispositivo / SO | Navegador / lector y versión | Zoom real / escala | Teclado y foco | aria-live / lector | Contraste | Reduced motion | Resultado / evidencia |
+|---|---|---|---|---|---|---|---|---|
+|  |  |  | 200% /  |  |  |  |  |  |
+
+Marque cada fila `PASS`, `FAIL` o `BLOCKED`, con evidencia y limitación. `BLOCKED` se usa si el dispositivo, lector, herramienta o zoom no están disponibles; no se reemplaza por un resultado automatizado.
+
+## 6. Repetición, cancelación y cambios en vuelo
 
 Por dispositivo físico:
 
@@ -85,7 +106,7 @@ Por dispositivo físico:
 3. Realice **5 cambios en vuelo** de formato o diseño durante la validación. Alterne SVG/PNG, resolución o un preset permitido. Compruebe que un archivo viejo no queda habilitado ni se descarga.
 4. Tras cada grupo, deje la página inactiva durante 60 segundos y tome otra lectura de memoria si la herramienta lo permite. Repita la secuencia solo si el PO aprueba el tiempo disponible.
 
-## 6. Memoria: metodología y límites
+## 7. Memoria: metodología y límites
 
 Antes del primer export, deje la página abierta y estable 60 segundos; registre baseline. Tome lecturas con la herramienta nativa disponible antes, durante cada exportación y 60 segundos después. Use la mayor frecuencia que la herramienta permita y anótela. Registre unidades, proceso/renderer, Worker si es separable, JS heap, canvas/GPU y RSS; no sume mediciones que se solapan.
 
@@ -93,6 +114,6 @@ En Android se puede conectar Chrome DevTools remoto para observar el heap del ta
 
 No instale herramientas pagadas ni envíe capturas, perfiles o contenido a servicios externos. Si el pico total combinado no puede medirse, el gate CA-005-06 sigue `BLOCKED` y el PO debe emitir una decisión explícita antes del release. No deduzca estabilidad de una lectura aislada.
 
-## 7. Informe y cierre
+## 8. Informe y cierre
 
 Copie [`sprint-005-physical-results-template.md`](./sprint-005-physical-results-template.md) por sesión. Adjunte evidencia local, fecha, commit probado, modelos, versiones, lector, estado por fila, tiempos, fallos y límites. Marque pruebas no ejecutadas como `BLOCKED`; no complete resultados a partir de la automatización Playwright. Devuelva los resultados al repositorio mediante el PR o un cambio aprobado por el PO. El servidor LAN debe permanecer detenido después de la sesión.

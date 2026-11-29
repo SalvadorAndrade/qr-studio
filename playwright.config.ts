@@ -1,4 +1,17 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices, type PlaywrightTestConfig } from '@playwright/test'
+
+const containerQa = process.env.QA_COMPOSE === '1'
+const qaArtifacts = containerQa || process.env.QA_REPORT_ARTIFACTS === '1'
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:4173'
+const reporter: PlaywrightTestConfig['reporter'] = qaArtifacts
+  ? process.env.QA_STRESS_RUN === '1'
+    ? [['list'], ['json', { outputFile: process.env.QA_JSON_REPORT ?? 'qa-artifacts/playwright-stress.json' }]]
+    : [
+        ['list'],
+        ['json', { outputFile: process.env.QA_JSON_REPORT ?? 'qa-artifacts/playwright-results.json' }],
+        ['html', { outputFolder: process.env.QA_PLAYWRIGHT_HTML_DIR ?? 'qa-artifacts/playwright-html', open: 'never' }],
+      ]
+  : process.env.CI ? 'github' : 'list'
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -8,9 +21,10 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? 'github' : 'list',
+  reporter,
+  outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? './test-results',
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
@@ -19,7 +33,7 @@ export default defineConfig({
     { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
     { name: 'webkit', use: { ...devices['Desktop Safari'] } },
   ],
-  webServer: {
+  webServer: containerQa ? undefined : {
     command: 'npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: false,

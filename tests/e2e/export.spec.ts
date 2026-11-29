@@ -3,6 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Download, type Page } from '@playwright/test'
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
+import { expectedAppOrigin, qaScreenshotPath } from './artifacts'
 
 const formFixtures = [
   { kind: 'url', expected: 'https://qr.example.test/menu?table=7&campaign=autumn' },
@@ -135,14 +136,15 @@ function syntheticLogo(color: string): Buffer {
 
 test('captures responsive Export Studio and downloads an independently decoded 2048 px PNG', async ({ page }) => {
   const externalRequests: string[] = []
+  const appOrigin = expectedAppOrigin()
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4173') externalRequests.push(request.url())
+    if (new URL(request.url()).origin !== appOrigin) externalRequests.push(request.url())
   })
   await page.setViewportSize({ width: 1440, height: 1120 })
   await page.goto('/')
   await expect(page.getByTestId('export-panel')).toBeVisible()
   await expect(page.getByTestId('export-verify')).toBeEnabled()
-  await page.screenshot({ path: 'docs/evidence/sprint-004-export-desktop.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-export-desktop.png'), fullPage: true, animations: 'disabled' })
 
   for (const [width, height, path] of [
     [768, 1024, 'docs/evidence/sprint-004-export-tablet.png'],
@@ -152,18 +154,18 @@ test('captures responsive Export Studio and downloads an independently decoded 2
     const dimensions = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
     expect(dimensions.document).toBeLessThanOrEqual(dimensions.viewport)
     await expect(page.getByTestId('export-panel')).toBeVisible()
-    await page.screenshot({ path, fullPage: true, animations: 'disabled' })
+    await page.screenshot({ path: qaScreenshotPath(path), fullPage: true, animations: 'disabled' })
   }
 
   await page.setViewportSize({ width: 1440, height: 1120 })
   await page.getByTestId('export-resolution-2048').click()
   const accessibility = await new AxeBuilder({ page }).include('[data-testid="export-panel"]').analyze()
   expect(accessibility.violations).toEqual([])
-  await page.screenshot({ path: 'docs/evidence/sprint-004-format-resolution.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-format-resolution.png'), fullPage: true, animations: 'disabled' })
 
   await page.getByTestId('export-verify').click()
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
-  await page.screenshot({ path: 'docs/evidence/sprint-004-verified-file.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-verified-file.png'), fullPage: true, animations: 'disabled' })
   const metrics = await page.getByTestId('export-status').evaluate((element) => ({
     sourcePreparationMs: Number(element.getAttribute('data-export-source-preparation-ms')),
     workerMs: Number(element.getAttribute('data-export-worker-ms')),
@@ -176,7 +178,7 @@ test('captures responsive Export Studio and downloads an independently decoded 2
   const { download, bytes } = await captureDownload(page, 'png')
   assertPngPayload(bytes, 'https://example.com', 2048)
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Download initiated')
-  await page.screenshot({ path: 'docs/evidence/sprint-004-download-initiated.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-download-initiated.png'), fullPage: true, animations: 'disabled' })
   await download.delete()
   expect(externalRequests).toEqual([])
 })
@@ -215,9 +217,10 @@ test('Export Studio supports keyboard selection, verification, and download with
 test('exports the exact canonical gradient SVG for all six payload forms and loads the verifier only on request', async ({ page }) => {
   const externalRequests: string[] = []
   const workerRequests: string[] = []
+  const appOrigin = expectedAppOrigin()
   page.on('request', (request) => {
     const url = request.url()
-    if (new URL(url).origin !== 'http://127.0.0.1:4173') externalRequests.push(url)
+    if (new URL(url).origin !== appOrigin) externalRequests.push(url)
     if (/export\.worker|jsqr/iu.test(url)) workerRequests.push(url)
   })
   await page.setViewportSize({ width: 1440, height: 1050 })
@@ -233,7 +236,7 @@ test('exports the exact canonical gradient SVG for all six payload forms and loa
     await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
     if (fixture.kind === 'url') {
       expect(workerRequests.length).toBeGreaterThan(0)
-      await page.screenshot({ path: 'docs/evidence/sprint-004-svg-gradient-verified.png', fullPage: true, animations: 'disabled' })
+      await page.screenshot({ path: qaScreenshotPath('sprint-004-svg-gradient-verified.png'), fullPage: true, animations: 'disabled' })
     }
     const { download, bytes } = await captureDownload(page, 'svg')
     await assertSvgPayload(page, bytes, fixture.expected, canonicalSvg)
@@ -272,7 +275,7 @@ test('downloads exact PNGs at all supported sizes and verifies transparent pixel
       outputBytes: Number(element.getAttribute('data-export-output-bytes')),
     }))
     console.info('SPRINT004_EXPORT_METRIC', JSON.stringify({ resolution: size, wallMs: Math.round(performance.now() - startedAt), ...metrics }))
-    if (size === 4096) await page.screenshot({ path: 'docs/evidence/sprint-004-transparent-4096-verified.png', fullPage: true, animations: 'disabled' })
+    if (size === 4096) await page.screenshot({ path: qaScreenshotPath('sprint-004-transparent-4096-verified.png'), fullPage: true, animations: 'disabled' })
     const { download, bytes } = await captureDownload(page, 'png')
     const result = assertPngPayload(bytes, 'https://example.com', size)
     expect(result.alphaAtQuietZone).toBe(0)
@@ -293,7 +296,7 @@ test('a locally normalized logo is included in the real PNG download and still d
   await page.getByRole('button', { name: 'Set H & apply' }).click()
   await expect(page.getByTestId('qr-image')).toBeVisible()
   await page.getByTestId('export-resolution-1024').click()
-  await page.screenshot({ path: 'docs/evidence/sprint-004-logo-export.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-logo-export.png'), fullPage: true, animations: 'disabled' })
   await page.getByTestId('export-verify').click()
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
   const { download, bytes } = await captureDownload(page, 'png')
@@ -375,7 +378,7 @@ test('worker startup failures are visible and recoverable without bypassing vali
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Export needs attention')
   await expect(page.getByTestId('export-status')).toContainText('local verification worker could not start')
   await expect(page.getByTestId('export-verify')).toHaveText(/Try verification again/)
-  await page.screenshot({ path: 'docs/evidence/sprint-004-recoverable-error.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-recoverable-error.png'), fullPage: true, animations: 'disabled' })
 
   await page.getByTestId('export-verify').click()
   await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
@@ -391,7 +394,7 @@ test('dense QR resolution guard never rounds a custom size and accepts its exact
   await page.getByTestId('export-resolution-512').click()
   await expect(page.getByTestId('export-resolution-help')).toContainText('minimum is 4.0 pixels per module')
   await expect(page.getByTestId('export-verify')).toBeDisabled()
-  await page.screenshot({ path: 'docs/evidence/sprint-004-resolution-guard.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-004-resolution-guard.png'), fullPage: true, animations: 'disabled' })
   await page.getByTestId('export-resolution-custom').fill('739')
   await expect(page.getByTestId('export-resolution-help')).toContainText('Use at least 740 pixels')
   await page.getByTestId('export-resolution-custom').fill('740')

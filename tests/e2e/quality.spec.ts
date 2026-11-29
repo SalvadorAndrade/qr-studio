@@ -1,10 +1,12 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { expectedAppOrigin, qaScreenshotPath } from './artifacts'
 
 test('records production browser APIs, security headers, and local-only behavior', async ({ page, browser, browserName }) => {
   const remoteRequests: string[] = []
+  const appOrigin = expectedAppOrigin()
   page.on('request', (request) => {
-    if (new URL(request.url()).origin !== 'http://127.0.0.1:4173') remoteRequests.push(request.url())
+    if (new URL(request.url()).origin !== appOrigin) remoteRequests.push(request.url())
   })
   const response = await page.goto('/')
   expect(response?.status()).toBe(200)
@@ -42,13 +44,13 @@ test('captures the production editor at desktop and mobile sizes', async ({ page
   await page.goto('/')
   await page.setViewportSize({ width: 1440, height: 1120 })
   await expect(page.getByTestId('qr-image')).toBeVisible()
-  await page.screenshot({ path: 'docs/evidence/sprint-005-production-desktop.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-005-production-desktop.png'), fullPage: true, animations: 'disabled' })
 
   await page.setViewportSize({ width: 360, height: 844 })
   const width = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, document: document.documentElement.scrollWidth }))
   expect(width.document).toBeLessThanOrEqual(width.viewport)
   await expect(page.getByTestId('qr-image')).toBeVisible()
-  await page.screenshot({ path: 'docs/evidence/sprint-005-production-mobile.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-005-production-mobile.png'), fullPage: true, animations: 'disabled' })
 })
 
 test('keeps the editor usable at the 720 CSS px equivalent of 200% zoom on a 1440 px viewport', async ({ page }) => {

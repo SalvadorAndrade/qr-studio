@@ -1,0 +1,83 @@
+name: qr-studio-s005-qa
+
+services:
+  app:
+    image: qr-studio-s005-app:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    init: true
+    environment:
+      PORT: "4173"
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    expose:
+      - "4173"
+    networks:
+      - qa-private
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${APP_MEMORY_LIMIT:-512m}
+    cpus: ${APP_CPUS:-1.0}
+    restart: "no"
+
+  qa:
+    image: qr-studio-s005-qa:local
+    build:
+      context: .
+      dockerfile: Dockerfile.qa
+      args:
+        GIT_COMMIT: ${GIT_COMMIT:-unknown}
+    init: true
+    depends_on:
+      app:
+        condition: service_healthy
+    environment:
+      GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      QA_COMPOSE: "1"
+      QA_ARTIFACTS_DIR: /artifacts
+      QA_IMPORTED_AUDIT: /artifacts/audit/latest.json
+      QA_MEMORY_SAMPLE_MS: ${QA_MEMORY_SAMPLE_MS:-100}
+      QA_BASELINE_SECONDS: ${QA_BASELINE_SECONDS:-10}
+      QA_RECOVERY_SECONDS: ${QA_RECOVERY_SECONDS:-60}
+      QA_STRESS_REPETITIONS: ${QA_STRESS_REPETITIONS:-10}
+      QA_CANCEL_REPETITIONS: ${QA_CANCEL_REPETITIONS:-5}
+      QA_CHANGE_REPETITIONS: ${QA_CHANGE_REPETITIONS:-5}
+      QA_MEMORY_LIMIT: ${QA_MEMORY_LIMIT:-5g}
+      QA_CPUS: ${QA_CPUS:-4.0}
+      QA_SHM_SIZE: ${QA_SHM_SIZE:-512m}
+      APP_MEMORY_LIMIT: ${APP_MEMORY_LIMIT:-512m}
+      APP_CPUS: ${APP_CPUS:-1.0}
+      PLAYWRIGHT_BASE_URL: http://app:4173
+      EXPECTED_APP_ORIGIN: http://app:4173
+    read_only: true
+    volumes:
+      - ./.qa-artifacts:/artifacts
+    networks:
+      - qa-private
+    user: "${QA_UID:-1000}:${QA_GID:-1000}"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: ${QA_MEMORY_LIMIT:-5g}
+    cpus: ${QA_CPUS:-4.0}
+    shm_size: ${QA_SHM_SIZE:-512m}
+    tmpfs:
+      - /tmp:rw,nosuid,size=2g
+      - /workspace/dist:rw,nosuid,size=256m
+      - /workspace/node_modules/.tmp:rw,nosuid,size=64m
+      - /workspace/node_modules/.vite:rw,nosuid,size=128m
+    restart: "no"
+
+networks:
+  qa-private:
+    driver: bridge
+    internal: true

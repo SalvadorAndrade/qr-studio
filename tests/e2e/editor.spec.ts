@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
+import { qaScreenshotPath } from './artifacts'
 
 const fixtures = [
   {
@@ -373,15 +374,15 @@ test('captures desktop and mobile review screenshots with synthetic URL content'
     const image = document.querySelector('.qr-image') as HTMLImageElement | null
     return Boolean(image?.complete && image.naturalWidth > 0)
   })
-  await page.screenshot({ path: 'docs/evidence/sprint-003-editor-desktop.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-editor-desktop.png'), fullPage: true, animations: 'disabled' })
 
   await page.setViewportSize({ width: 768, height: 1024 })
-  await page.screenshot({ path: 'docs/evidence/sprint-003-editor-tablet.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-editor-tablet.png'), fullPage: true, animations: 'disabled' })
 
   await page.setViewportSize({ width: 360, height: 844 })
   await expect(page.getByTestId('qr-image')).toBeVisible()
   await expect(page.locator('.qr-paper')).toBeVisible()
-  await page.screenshot({ path: 'docs/evidence/sprint-003-editor-mobile.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-editor-mobile.png'), fullPage: true, animations: 'disabled' })
 })
 
 test('creative disclosures are keyboard-operable and keep the preview reachable', async ({ page }) => {
@@ -416,7 +417,7 @@ test('creative disclosures are keyboard-operable and keep the preview reachable'
     const preview = page.locator('#preview-section')
     await expect.poll(async () => preview.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeGreaterThan(40)
     await expect.poll(async () => preview.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeLessThan(width === 360 ? 150 : 120)
-    if (width === 360) await page.screenshot({ path: 'docs/evidence/sprint-003-preview-reachability.png', animations: 'disabled' })
+    if (width === 360) await page.screenshot({ path: qaScreenshotPath('sprint-003-preview-reachability.png'), animations: 'disabled' })
   }
 })
 
@@ -432,7 +433,7 @@ test('all six preset previews decode exactly without changing user content', asy
   }
   await openPayloadInspector(page)
   await expect(page.getByTestId('encoded-payload')).toHaveText(expectedPayload)
-  await page.locator('.preset-section').screenshot({ path: 'docs/evidence/sprint-003-presets-gallery.png', animations: 'disabled' })
+  await page.locator('.preset-section').screenshot({ path: qaScreenshotPath('sprint-003-presets-gallery.png'), animations: 'disabled' })
 })
 
 test('a locally normalized logo requires explicit application with high correction and decodes', async ({ page }) => {
@@ -449,7 +450,7 @@ test('a locally normalized logo requires explicit application with high correcti
   await expect(page.locator('.preview-caption')).toContainText(/Version \d+ · H correction/u)
   expect(await decodeVisiblePreview(page)).toBe('https://example.com')
   expect(await decodePreviewRaster(page), 'logo preview raster').toBe('https://example.com')
-  await page.screenshot({ path: 'docs/evidence/sprint-003-logo.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-logo.png'), fullPage: true, animations: 'disabled' })
 })
 
 test('logo replacement is transactional, cancelable, and preserves the current image on rejection', async ({ page, browserName, browser }) => {
@@ -488,7 +489,7 @@ test('logo replacement is transactional, cancelable, and preserves the current i
   expect(replacementPng.width).toBe(1024)
   expect(jsQR(new Uint8ClampedArray(replacementPng.data), replacementPng.width, replacementPng.height, { inversionAttempts: 'dontInvert' })?.data).toBe('https://example.com')
   await replacementDownload.delete()
-  await page.screenshot({ path: 'docs/evidence/sprint-003-logo.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-logo.png'), fullPage: true, animations: 'disabled' })
 
   const secondLogo = await currentLogo.getAttribute('src')
   await page.getByRole('button', { name: 'Replace logo' }).click()
@@ -524,14 +525,34 @@ test('PNG, JPEG, and WebP logos normalize locally and reject oversized files', a
   ]
   for (const { mimeType, data } of localFixtures) {
     const extension = mimeType.split('/')[1]
+    const previewImage = page.getByTestId('qr-image')
+    const previousPreviewSource = await previewImage.getAttribute('src')
     await page.getByLabel('Choose a logo image').setInputFiles({ name: `synthetic.${extension}`, mimeType, buffer: data })
     await expect(page.getByText('Image ready to add')).toBeVisible()
     const applyButton = page.getByRole('button', { name: /apply logo|set h & apply/iu })
     await applyButton.click()
-    await expect(page.getByTestId('qr-image')).toBeVisible()
+    await expect(previewImage).toBeVisible()
+    await expect(previewImage).not.toHaveAttribute('src', previousPreviewSource ?? '')
+    await previewImage.evaluate((element) => (element as HTMLImageElement).decode())
     const previewPayload = await decodeVisiblePreview(page)
     console.info('SPRINT005_LOGO_DECODE', JSON.stringify({ browser: browserName, browserVersion: browser.version(), mimeType, previewDecoded: previewPayload === 'https://example.com' }))
     expect(previewPayload === null || previewPayload === 'https://example.com').toBe(true)
+    if (mimeType === 'image/webp') {
+      const visibleBytes = await previewImage.screenshot({ scale: 'css', animations: 'disabled' })
+      const visiblePng = PNG.sync.read(visibleBytes)
+      const visiblePayload = jsQR(new Uint8ClampedArray(visiblePng.data), visiblePng.width, visiblePng.height, { inversionAttempts: 'dontInvert' })?.data ?? null
+      const controlledRasterPayload = await decodePreviewRaster(page, 768)
+      console.info('QR005_01_PREVIEW_RECONCILIATION', JSON.stringify({
+        browser: browserName,
+        browserVersion: browser.version(),
+        previewDecodedByRescaledCanvas: previewPayload === 'https://example.com',
+        visibleScreenshotDecodedExact: visiblePayload === 'https://example.com',
+        visibleScreenshotPixels: [visiblePng.width, visiblePng.height],
+        controlled768RasterDecodedExact: controlledRasterPayload === 'https://example.com',
+      }))
+      expect(visiblePayload, 'the exact visible preview screenshot must decode').toBe('https://example.com')
+      expect(controlledRasterPayload, 'the decoded SVG raster after image.decode() must decode').toBe('https://example.com')
+    }
     await page.getByTestId('export-verify').click()
     await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
     const [logoDownload] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-download').click()])
@@ -625,13 +646,13 @@ test('gradient controls produce a decodable QR and low contrast suppresses the r
   await page.getByTestId('preset-ocean').click()
   await openCreativeSection(page, 'color')
   expect(await decodeVisiblePreview(page)).toBe('https://example.com')
-  await page.screenshot({ path: 'docs/evidence/sprint-003-gradient.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-gradient.png'), fullPage: true, animations: 'disabled' })
 
   await page.getByRole('button', { name: 'Solid' }).click()
   await page.getByLabel('Foreground hex value').fill('#EEEEEE')
   await expect(page.getByTestId('qr-image')).not.toBeAttached()
   await expect(page.locator('.preview-error')).toContainText(/contrast is .* choose colors that reach 4.5:1/i)
-  await page.screenshot({ path: 'docs/evidence/sprint-003-warning.png', fullPage: true, animations: 'disabled' })
+  await page.screenshot({ path: qaScreenshotPath('sprint-003-warning.png'), fullPage: true, animations: 'disabled' })
 })
 
 test('dark-on-light polarity rejects inverted solid and mixed gradients, then recovers to an exact decode', async ({ page }) => {
