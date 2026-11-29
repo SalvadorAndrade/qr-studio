@@ -1,4 +1,4 @@
-# Checkpoint — Sprint 005 Quality Engineering
+# Checkpoint — Sprint 005 Quality Engineering / ampliación Docker autorizada
 
 ## Estado actual
 
@@ -6,8 +6,8 @@
 - Rama: sprint/005-quality-engineering, creada desde main.
 - Base autorizada y verificada: 5a927ae3e96654a3cce8e3090681a1fcf400909f.
 - Commit de implementación automatizado: ec9fa9f265379c7ac255ecf60791be9618869824.
-- Pull Request: [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), abierto hacia main. La rama ya está publicada; HEAD remoto se verificará tras esta actualización documental.
-- Sprint 005 está en NEEDS REVIEW. Pruebas automatizadas locales completadas; S005 no está aceptado, los gates físicos permanecen BLOCKED y no hay release aprobado.
+- Pull Request: [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), abierto hacia main. HEAD revisado antes de esta actualización: 2b2599b158932671a0e345a1d98f7f9b03d20c65.
+- Sprint 005 está en NEEDS REVIEW. Pruebas automatizadas locales completadas según Codex; ampliación QR-005-01–10 autorizada y pendiente; S005 no está aceptado, los gates físicos permanecen BLOCKED y no hay release aprobado.
 - Autorización PO: DC-029–DC-036, CA-005-01–CA-005-12, T1–T7; presupuesto adicional USD 0. Pruebas locales automatizadas y preparación de protocolo físico autorizadas. No merge, CI remoto, despliegue, release ni S006.
 
 ## Evidencia ejecutada
@@ -40,11 +40,15 @@
 - [Checklist de release candidate](release-candidate-checklist-s005.md)
 - [Fixtures sintéticos](../../tests/fixtures/sprint-005-physical-fixtures.json)
 
+## Ampliación autorizada
+
+PO autoriza QR-005-01–10: [especificación](../planning/sprints/sprint-005-containerized-quality-engineering.md). Arquitecto verificó HEAD/base/PR, lista de cambios, fuentes de guardas, configuración de Vite/Playwright y protocolo/fixtures/matriz; no reprodujo pruebas ni inspeccionó capturas. Resultados macOS son reportados, no evidencia Docker. No servidor remoto disponible confirmado. Implementar y ejecutar localmente si Docker disponible; si no, marcar ejecución BLOCKED y publicar evidencias parciales. No acceso a VPS ni instalación privilegiada sin autorización. Gates físicos CA-005-02/03/04/06/07/10 permanecen BLOCKED.
+
 ## Handoff
 
-Implementador → Product Owner / arquitecto:
+Arquitecto → implementador → Product Owner / arquitecto:
 
-1. Revisar los resultados y la matriz junto con el PR S005.
+1. Codex sincroniza rama existente, ejecuta ampliación QR-005-01–10 y publica en PR #5 con evidencia por criterio, reporte HTML y HEAD remoto; arquitecto revisa independientemente.
 2. Coordinar un iPhone y un Android físico modesto y una sesión en red privada controlada; completar modelos, SO, navegadores, lectores y versiones.
 3. Ejecutar el protocolo físico con solo fixtures sintéticos; devolver detección, contenido observable, semántica, Unicode/ECI, tiempos, fallos y evidencia.
 4. Aportar mediciones de memoria con límites claros. Si no se puede medir el pico combinado, el PO debe tomar una decisión explícita antes del release.

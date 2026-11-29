@@ -1,6 +1,6 @@
 # Sprint 005 — Quality Engineering
 
-**Estado:** APROBADO — diseño, DC-029 a DC-036, implementación y pruebas locales automatizadas autorizadas por PO el 2026-11-29. Presupuesto adicional USD 0. Pruebas físicas coordinadas con PO mediante protocolo reproducible. Merge, CI remoto, release, despliegue y S006 no autorizados.
+**Estado:** APROBADO — diseño, DC-029 a DC-036, implementación y pruebas locales automatizadas autorizadas por PO el 2026-11-29. Presupuesto adicional USD 0. Ampliación Containerized Quality Engineering QR-005-01 a QR-005-10 autorizada; pruebas físicas pendientes coordinadas con PO. Merge, CI remoto, release, despliegue y S006 no autorizados.
 **Base funcional:** Sprint 004 cerrado por squash PR #4 7fd8444abae65e95c13717d34e2d3e9a5d98aaba.
 **Rama autorizada:** sprint/005-quality-engineering; Codex puede crearla desde main tras verificar autorización.
 
@@ -54,3 +54,7 @@ Codex recupera main/checkpoint, verifica autorización y crea rama autorizada y 
 ## Autorización PO — 2026-11-29
 
 El propietario aprueba diseño, DC-029 a DC-036, CA-005-01 a CA-005-12 y T1–T7 bajo presupuesto adicional USD 0. Autoriza implementación y pruebas locales automatizadas, incluida preparación de protocolo físico reproducible; las pruebas físicas se coordinarán con el PO, sin suplantar evidencia ni asumir disponibilidad de dispositivos. Completar automatización y publicar PR con matriz de gates, protocolo, fixtures y acciones humanas pendientes aunque los gates físicos sigan BLOCKED. No declarar release candidate aceptado ni gates físicos PASS antes de evidencia real; toda excepción requiere decisión explícita del PO. Mantener límites de alcance, dependencias, arquitectura, privacidad y presupuestos. No merge, CI remoto, compras, despliegue, release ni S006. No publicar servidor de pruebas en Internet; cualquier acceso físico desde LAN debe coordinarse con PO, usando únicamente fixtures sintéticos.
+
+## Ampliación autorizada — Containerized Quality Engineering
+
+El PO autoriza QR-005-01 a QR-005-10 con presupuesto adicional USD 0. Ver [especificación y criterios de ampliación](sprint-005-containerized-quality-engineering.md). Mantener DC-029–DC-036, CA-005-01–12 y gates físicos sin waivers. PR #5 existente, sin merge, CI remoto, exposición pública, release, deploy ni S006. La autorización abarca implementación y ejecución Docker en entorno local/aislado disponible, no provisionamiento ni acceso a VPS no autorizado.
