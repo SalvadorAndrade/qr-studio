@@ -43,7 +43,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 4 — Exportación y release
 
-[Sprint 004 — Export Studio](sprints/sprint-004-export-studio.md): planificación autorizada, implementación NO autorizada. Gate local de validación del artefacto final y descargas SVG/PNG.
+[Sprint 004 — Export Studio](sprints/sprint-004-export-studio.md): diseño y DC-022 a DC-028 aprobados; implementación autorizada el 2026-11-28, incluida promoción de jsQR a runtime diferido; ejecución pendiente. Gate local de validación del artefacto final y descargas SVG/PNG.
 
 - SVG canónico.
 - PNG con dimensiones seleccionables.
