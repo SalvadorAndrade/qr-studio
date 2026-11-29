@@ -71,7 +71,7 @@ if (preflight.status === 'passed' && configuration.status === 'passed') {
   appBuild = await execute('compose-up-app', ['compose', 'up', '-d', '--build', 'app'], timeoutValues.appBuild)
   if (appBuild.status === 'passed') {
     qaRun = await execute('compose-run-qa', ['compose', 'run', '--rm', 'qa'], timeoutValues.qaRun)
-    const inspected = await execute('inspect-images', ['image', 'inspect', '--format', '{{.Id}} {{join .RepoDigests " "}}', 'qr-studio-s005-app:local', 'qr-studio-s005-qa:local'], timeoutValues.inspect)
+    const inspected = await execute('inspect-images', ['image', 'inspect', '--format', '{{.Id}} {{json .RepoDigests}}', 'qr-studio-s005-app:local', 'qr-studio-s005-qa:local'], timeoutValues.inspect)
     images = inspected.status === 'passed' ? inspected.summary : []
   }
   teardown = await execute('compose-down', ['compose', 'down'], timeoutValues.teardown)

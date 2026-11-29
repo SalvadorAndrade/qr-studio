@@ -1,9 +1,8 @@
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
 import { extname, resolve, sep } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const root = resolve(fileURLToPath(new URL('../../dist/', import.meta.url)))
+const root = resolve(process.cwd(), 'dist')
 const port = Number.parseInt(process.env.PORT ?? '4173', 10)
 const sourceCommit = process.env.GIT_COMMIT ?? 'unknown'
 const contentTypes = new Map([
