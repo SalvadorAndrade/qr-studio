@@ -43,6 +43,14 @@ describe('email payload (RFC 6068)', () => {
     expect(buildEmailPayload({ recipient: 'a@example.test', subject: 'Hi\u0000', body: '' })).toMatchObject({ valid: false, errors: { subject: expect.any(String) } })
     expect(buildEmailPayload({ recipient: 'a@example.test', subject: '', body: 'Hi\u0000' })).toMatchObject({ valid: false, errors: { body: expect.any(String) } })
   })
+
+  it('rejects unpaired UTF-16 surrogates by field and preserves valid emoji', () => {
+    const highSurrogate = '\uD800'
+    const lowSurrogate = '\uDC00'
+    expect(buildEmailPayload({ recipient: 'a@example.test', subject: `bad${highSurrogate}`, body: '' })).toMatchObject({ valid: false, errors: { subject: expect.any(String) } })
+    expect(buildEmailPayload({ recipient: 'a@example.test', subject: '', body: `bad${lowSurrogate}` })).toMatchObject({ valid: false, errors: { body: expect.any(String) } })
+    expect(buildEmailPayload({ recipient: 'a@example.test', subject: '🌱', body: '' })).toEqual({ valid: true, payload: 'mailto:a@example.test?subject=%F0%9F%8C%B1' })
+  })
 })
 
 describe('phone payload (canonical international form)', () => {
@@ -52,6 +60,10 @@ describe('phone payload (canonical international form)', () => {
 
   it.each(['', '+1', '+012345678', '4155550123', '+1 415 555 0123', '+14155550123;ext=9', '+1234567890123456'])('rejects phone number outside the approved canonical form: %j', (phone) => {
     expect(buildPhonePayload({ phone }).valid).toBe(false)
+  })
+
+  it('returns a field error instead of serializing malformed UTF-16', () => {
+    expect(buildPhonePayload({ phone: '+1415\uD80050123' })).toMatchObject({ valid: false, errors: { phone: expect.any(String) } })
   })
 })
 
@@ -74,6 +86,12 @@ describe('Wi-Fi payload (ZXing conventional syntax)', () => {
     expect(buildWifiPayload({ ssid: '東京'.repeat(6), security: 'nopass', password: '', hidden: false }).valid).toBe(false)
     expect(buildWifiPayload({ ssid: 'Studio\nHidden', security: 'nopass', password: '', hidden: false }).valid).toBe(false)
     expect(buildWifiPayload({ ssid: 'Studio', security: 'WPA', password: 'split\nline', hidden: false }).valid).toBe(false)
+  })
+
+  it('rejects malformed Unicode in the SSID and WPA password while preserving valid pairs', () => {
+    expect(buildWifiPayload({ ssid: 'Cafe\uD800', security: 'nopass', password: '', hidden: false })).toMatchObject({ valid: false, errors: { ssid: expect.any(String) } })
+    expect(buildWifiPayload({ ssid: 'Cafe', security: 'WPA', password: 'bad\uDC00', hidden: false })).toMatchObject({ valid: false, errors: { password: expect.any(String) } })
+    expect(buildWifiPayload({ ssid: 'Cafe 🌱', security: 'WPA', password: 'café 🔐', hidden: false })).toEqual({ valid: true, payload: 'WIFI:T:WPA;S:Cafe 🌱;P:café 🔐;;' })
   })
 })
 
@@ -119,6 +137,26 @@ describe('vCard 3.0 payload (RFC 2426)', () => {
     expect(buildVCardPayload({ fullName: 'Ada', firstName: '', lastName: '', organization: '', phone: '', email: 'bad@example', url: '' }).valid).toBe(false)
     expect(buildVCardPayload({ fullName: 'Ada', firstName: '', lastName: '', organization: '', phone: '', email: '', url: 'javascript:alert(1)' }).valid).toBe(false)
   })
+
+  it.each(['415-555-0123', '(415) 555-0123', '+1 (415) 555.0123', '555 0123'])('accepts common phone separators without normalization: %s', (phone) => {
+    const result = buildVCardPayload({ fullName: 'Ada', firstName: '', lastName: '', organization: '', phone, email: '', url: '' })
+    expect(result.valid).toBe(true)
+    if (result.valid) expect(result.payload).toContain(`TEL;TYPE=CELL:${phone}\r\n`)
+  })
+
+  it.each(['+++', '()', '---', '   ', '415+555', '++1415', '+ 1415', '+(415)555', '415--555', '(415', '415)', '415 555 -- 0123', '(415-555)'])('rejects malformed optional phone punctuation: %j', (phone) => {
+    expect(buildVCardPayload({ fullName: 'Ada', firstName: '', lastName: '', organization: '', phone, email: '', url: '' })).toMatchObject({ valid: false, errors: { phone: expect.any(String) } })
+  })
+
+  it('omits TEL when the optional phone is empty and rejects unpaired surrogates by field', () => {
+    const emptyPhone = buildVCardPayload({ fullName: 'Ada', firstName: '', lastName: '', organization: '', phone: '', email: '', url: '' })
+    expect(emptyPhone.valid).toBe(true)
+    if (emptyPhone.valid) expect(emptyPhone.payload).not.toContain('\r\nTEL;TYPE=CELL:')
+
+    expect(buildVCardPayload({ fullName: 'Ada\uD800', firstName: '', lastName: '', organization: '', phone: '', email: '', url: '' })).toMatchObject({ valid: false, errors: { fullName: expect.any(String) } })
+    expect(buildVCardPayload({ fullName: 'Ada', firstName: 'A\uDC00', lastName: '', organization: '', phone: '', email: '', url: '' })).toMatchObject({ valid: false, errors: { firstName: expect.any(String) } })
+    expect(buildVCardPayload({ fullName: 'Ada 🌱', firstName: 'Ada', lastName: '', organization: 'Studio 🌿', phone: '', email: '', url: '' })).toMatchObject({ valid: true })
+  })
 })
 
 describe('URL and text payloads', () => {
@@ -127,5 +165,12 @@ describe('URL and text payloads', () => {
     expect(buildUrlPayload({ url: 'javascript:alert(1)' }).valid).toBe(false)
     expect(buildTextPayload({ text: '  note\n東京  ' })).toEqual({ valid: true, payload: '  note\n東京  ' })
     expect(buildTextPayload({ text: ' \n  ' }).valid).toBe(false)
+  })
+
+  it('rejects isolated high and low surrogates without replacing them', () => {
+    expect(buildUrlPayload({ url: `https://example.test/${'\uD800'}` })).toMatchObject({ valid: false, errors: { url: expect.any(String) } })
+    expect(buildTextPayload({ text: `bad${'\uD800'}` })).toMatchObject({ valid: false, errors: { text: expect.any(String) } })
+    expect(buildTextPayload({ text: `bad${'\uDC00'}` })).toMatchObject({ valid: false, errors: { text: expect.any(String) } })
+    expect(buildTextPayload({ text: '🌱 café 東京' })).toEqual({ valid: true, payload: '🌱 café 東京' })
   })
 })

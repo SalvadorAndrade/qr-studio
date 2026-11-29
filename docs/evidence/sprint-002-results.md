@@ -1,6 +1,73 @@
 # Sprint 002 — QR Content Engine: implementation evidence
 
-**Status:** READY FOR REVIEW. Branch, PR and evidence artifacts verified on GitHub. No merge, remote CI, or deployment performed.
+## Authorized remediation QR-002-01 to QR-002-04 — 2026-11-28
+
+**Current status:** Four authorized remediations and the full local test suite passed. The remediation working-tree diff is clean; the full PR diff has the pre-existing whitespace limitation recorded below. The initial Sprint 002 implementation record below is historical; this section is authoritative for the remediated state. The remediation started from the authorized branch HEAD `0a641bdfce66cfe24b83970374ca1ec55a48b838`. No dependency, lockfile, QR engine, or approved DC-008 to DC-013 decision changed.
+
+### Findings and regressions
+
+| Finding | Remediation | Executed regression |
+|---|---|---|
+| QR-002-01 — Wi-Fi password visibility | A WPA/nopass security change resets password visibility, retains the password only in React memory, and closes the sensitive payload inspector. Field and QR-type changes also close the inspector and clear its reveal state. Open networks omit `P:`. | UI unit and Playwright flow: reveal a WPA password, switch to open, confirm the password field is absent and the payload has no `P:`, switch back to WPA, confirm the value remains but is masked until an explicit reveal. |
+| QR-002-02 — vCard phone validation | Optional non-empty phone values require digits, enforce the existing 40-character maximum, allow common separators and balanced digit groups, and accept one leading `+` only when followed by digits. The entered value is serialized unchanged. Empty remains optional and omits `TEL`. Phone validation for the standalone Phone QR remains unchanged. | Positive local/international examples and negative punctuation-only, repeated/internal plus, repeated punctuation, and unmatched-parenthesis cases. Exact output verifies no normalization; an empty phone verifies `TEL` is absent. |
+| QR-002-03 — serialization and Unicode | Shared UTF-16 validation rejects isolated high or low surrogates with structured field errors in URL, text, email, phone, Wi-Fi, and vCard builders. Valid surrogate pairs, emoji, and other Unicode remain supported. The editor catches an unexpected builder/serialization exception, clears the prior QR, and reports a recoverable serialization error distinct from QR capacity feedback. | Builder tests exercise high and low surrogate code units across the builders and valid emoji/pairs. JSDOM `fireEvent.change` supplies an isolated surrogate for the real form regression; a separate registry spy throws `URIError('URI malformed')` to verify the UI exception boundary and recovery. No malformed code point is silently replaced with U+FFFD. |
+| QR-002-04 — six-form responsive/accessibility coverage | The E2E sweep now uses synthetic representative data for all six real forms, including long vCard names and organization, at 360, 768, and 1440 CSS pixels. It checks overflow per type and viewport, native/ARIA labels, Tab reachability, and keyboard activation of the type selector. | Axe runs for each form at 360 and 1440 pixels (12 form/viewport scans). The existing reduced-motion and privacy checks remain enabled. This is automated Axe and keyboard coverage, not a manual screen-reader audit. |
+
+### Current local verification
+
+Environment: Node.js `24.22.3`, npm `11.19.1`, Playwright `1.65.1`, Chromium `159.0.8154.6`; dependency versions remain pinned by the unchanged `package-lock.json`.
+
+| Command / check | Result |
+|---|---|
+| `npm ci` | Pass; 253 packages added, 260 audited, zero vulnerabilities. npm reported the existing optional `fsevents@2.3.3` install script was not approved; all checks completed. |
+| `npm run lint` | Pass. |
+| `npm run typecheck` | Pass. |
+| `npm test` | Pass: 71 tests across 4 files. |
+| `npm run build` | Pass with Vite `8.4.0`. |
+| `npm run test:e2e` | Pass: 7 Playwright/Chromium tests, including six-form responsive/Axe sweep, Wi-Fi visibility regression, real UI QR round-trips, reduced-motion, local-only behavior, and refreshed desktop/mobile screenshots. |
+| `npm audit --audit-level=high` | Pass: 0 vulnerabilities. |
+| `git diff --check` | The remediation working-tree diff passes. The full `origin/main` to branch diff reports pre-existing trailing whitespace at `docs/evidence/sprint-002-review.md:22`; that unrelated review artifact was left unchanged to preserve the authorized scope. |
+
+The expanded responsive test found no horizontal overflow at 360, 768, or 1440 pixels for any of the six forms. Axe reported zero violations for the tested mobile and desktop state of each type. Tab reached the first form control for each type; the type selector responded to Enter. Browser request monitoring found no external requests, and local/session storage remained empty. The reduced-motion test passed. Tests use synthetic values and `.test` addresses only.
+
+### Updated measured bundle
+
+Measured from the local production Vite build; no size is estimated:
+
+| Output | Minified | Gzip |
+|---|---:|---:|
+| JavaScript | 417.08 kB | 135.18 kB |
+| CSS | 21.10 kB | 5.73 kB |
+| HTML | 0.57 kB | 0.35 kB |
+| Total reported assets | 438.75 kB | 141.26 kB |
+
+Compared with the initial Sprint 002 build recorded below, JavaScript increased by 1.51 kB minified / 0.35 kB gzip. CSS and HTML measurements were unchanged. The implementation introduced no package or lockfile delta.
+
+### Updated acceptance matrix
+
+| Criterion | Current status | Evidence / qualification |
+|---|---|---|
+| CA-002-01 | Pass | All six typed builders remain operational; URL/text exact payload regressions pass. |
+| CA-002-02 | Pass | Existing RFC 6068 exact payload tests plus malformed-surrogate rejection for recipient/subject/body and valid emoji encoding. |
+| CA-002-03 | Pass | Existing canonical `tel:` acceptance/rejection tests pass; standalone Phone behavior was not changed. |
+| CA-002-04 | Pass | Existing WPA/open serialization tests plus WPA→nopass→WPA visibility reset, retained in-memory value, closed inspection, and omitted open password. |
+| CA-002-05 | Pass | Existing vCard escaping/CRLF/folding checks plus valid and malformed optional phone cases, empty `TEL` omission, and malformed-surrogate rejection. |
+| CA-002-06 | Pass | Structured field errors, real preview clearing, builder exception recovery, and successful recovery after correcting input. Capacity remains a distinct UI error. |
+| CA-002-07 | Pass with scope limit | The full six-form independent jsQR UI/SVG/PNG exact round-trip suite passed again. This demonstrates byte-level recovery in the test decoder only; it does not prove physical-reader or semantic interoperability. |
+| CA-002-08 | Pass | All six types checked at 360/768/1440; axe at 360 and 1440 per type; form labels, Tab reachability, Enter activation, and reduced-motion covered. No manual screen-reader claim. |
+| CA-002-09 | Pass | Existing no-external-request and empty-storage checks pass; Wi-Fi and other sensitive payload inspection remains explicit and is reset after changes. |
+| CA-002-10 | Needs review | `npm ci`, lint, typecheck, 71 unit tests, build, 7 E2E tests, and audit pass. The remediation diff itself passes `git diff --check`, but the full `origin/main` to branch diff reports the pre-existing trailing space at `docs/evidence/sprint-002-review.md:22`. This unrelated artifact was not edited. No remote CI was run. |
+
+### Current limitations and release gates
+
+- Unpaired UTF-16 surrogate code units are now rejected per field. ECI remains absent; exact decoding with jsQR does not establish physical-reader Unicode behavior. Keep the ECI and real-device reader matrix as a future release gate.
+- vCard phone validation is syntactic, keeps the original separators, and does not validate assignment or reachability. It intentionally does not impose E.164 on vCard and does not change the separate canonical Phone payload contract.
+- Axe and browser keyboard checks are automated; manual screen-reader and physical camera tests were not performed.
+- The branch-wide `git diff --check origin/main...HEAD` check cannot pass until the existing trailing whitespace in `docs/evidence/sprint-002-review.md:22` is corrected. That file is outside this four-finding remediation scope; all newly changed files pass `git diff --check`.
+- The QR engine and its Q-level capacity behavior remain unchanged. No new runtime/development dependency was added.
+- Screenshots below were refreshed by the passing local Playwright capture test using the synthetic example URL. They show the application at desktop and mobile sizes; the per-form responsive coverage is established by automated tests rather than a screenshot set for every form.
+
+**Initial implementation status at the prior evidence commit:** READY FOR REVIEW at that time. This historical status predates the authorized remediation above. No merge, remote CI, or deployment was performed for that earlier delivery.
 **Repository:** `SalvadorAndrade/qr-studio`
 **Branch:** `sprint/002-content-engine`
 **Base:** `df26b0f13ef75e31932213b0340c004dbfd4e6f9`

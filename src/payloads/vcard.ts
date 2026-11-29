@@ -1,4 +1,4 @@
-import { failure, hasForbiddenControl, isValidEmailAddress, success } from './shared'
+import { failure, hasForbiddenControl, hasMalformedUnicode, isValidEmailAddress, success } from './shared'
 import { buildUrlPayload } from './url'
 import type { PayloadBuildResult, VCardFields } from './types'
 
@@ -31,7 +31,11 @@ function foldLine(line: string): string {
 }
 
 function isValidVCardPhone(value: string): boolean {
-  return value.length <= 40 && /^[+0-9(). -]*$/u.test(value)
+  if (value.length > 40 || value !== value.trim()) return false
+  const token = String.raw`(?:\d+|\(\d+\))`
+  const separator = String.raw`(?: +(?:[.-] *)?|[.-] *)`
+  const pattern = new RegExp(`^\\+?${token}(?:${separator}${token})*$`, 'u')
+  return pattern.test(value) && (!value.startsWith('+') || /^\+\d/u.test(value))
 }
 
 export function buildVCardPayload(fields: VCardFields): PayloadBuildResult {
@@ -44,9 +48,16 @@ export function buildVCardPayload(fields: VCardFields): PayloadBuildResult {
   for (const [field, value] of textEntries) {
     if (hasForbiddenControl(value, true)) errors[field] = 'Remove unsupported control characters.'
   }
-  if (fields.phone && !isValidVCardPhone(fields.phone)) errors.phone = 'Use digits and common phone punctuation only.'
+  const unicodeEntries: Array<[keyof VCardFields, string]> = [
+    ['fullName', fields.fullName], ['firstName', fields.firstName], ['lastName', fields.lastName],
+    ['organization', fields.organization], ['phone', fields.phone], ['email', fields.email], ['url', fields.url],
+  ]
+  for (const [field, value] of unicodeEntries) {
+    if (hasMalformedUnicode(value)) errors[field] = 'Use valid Unicode characters.'
+  }
+  if (fields.phone && !errors.phone && !isValidVCardPhone(fields.phone)) errors.phone = 'Use digits and common phone punctuation only.'
   if (fields.email && !isValidEmailAddress(fields.email)) errors.email = 'Enter one valid email address.'
-  if (fields.url) {
+  if (fields.url && !errors.url) {
     const urlResult = buildUrlPayload({ url: fields.url })
     if (!urlResult.valid) errors.url = 'Enter a complete http:// or https:// web address.'
   }

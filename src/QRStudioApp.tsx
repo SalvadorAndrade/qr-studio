@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { MotionConfig } from 'motion/react'
 import { ChevronDown, CircleHelp, ContactRound, FileText, Link2, LockKeyhole, Mail, Phone, QrCode, ScanLine, ShieldCheck, Sparkles, Wifi } from 'lucide-react'
 import { FadeUp } from './components/amicro/FadeUp'
@@ -22,21 +22,37 @@ export function QRStudioApp() {
   const [fieldsByKind, setFieldsByKind] = useState<PayloadFieldMap>(createInitialPayloadFields)
   const [passwordVisible, setPasswordVisible] = useState(false)
   const [sensitivePayloadRevealed, setSensitivePayloadRevealed] = useState(false)
+  const payloadInspectorRef = useRef<HTMLDetailsElement>(null)
 
-  const payloadResult = useMemo(() => buildPayload(kind, fieldsByKind), [kind, fieldsByKind[kind]])
+  const payloadEvaluation = useMemo(() => {
+    try {
+      return { result: buildPayload(kind, fieldsByKind), serializationError: null }
+    } catch {
+      return {
+        result: null,
+        serializationError: 'The content could not be serialized. Check its characters and try again.',
+      }
+    }
+  }, [kind, fieldsByKind[kind]])
+  const payloadResult = payloadEvaluation.result
   const preview = useMemo(() => {
-    if (!payloadResult.valid) return { artifact: null, error: null }
+    if (!payloadResult?.valid) return { artifact: null, error: payloadEvaluation.serializationError }
     try {
       return { artifact: createQrArtifact(payloadResult.payload), error: null }
     } catch {
       return { artifact: null, error: 'This content is too long for a QR code. Shorten it and try again.' }
     }
-  }, [payloadResult])
-  const errors: FieldErrors = payloadResult.valid ? {} : payloadResult.errors
+  }, [payloadEvaluation])
+  const errors: FieldErrors = payloadResult && !payloadResult.valid ? payloadResult.errors : {}
   const fieldError = Object.values(errors)[0] ?? preview.error
   const sensitiveKind = kind === 'email' || kind === 'phone' || kind === 'wifi' || kind === 'vcard'
 
+  function closePayloadInspector() {
+    if (payloadInspectorRef.current) payloadInspectorRef.current.open = false
+  }
+
   function updateFields<K extends ContentKind>(target: K, patch: Partial<PayloadFieldsByKind[K]>) {
+    closePayloadInspector()
     setSensitivePayloadRevealed(false)
     setFieldsByKind((current) => ({
       ...current,
@@ -45,6 +61,7 @@ export function QRStudioApp() {
   }
 
   function selectKind(next: ContentKind) {
+    closePayloadInspector()
     setKind(next)
     setPasswordVisible(false)
     setSensitivePayloadRevealed(false)
@@ -143,7 +160,10 @@ export function QRStudioApp() {
                     </Field>
                     <div className="field-wrap">
                       <label className="field-label" htmlFor="qr-wifi-security">Security</label>
-                      <select id="qr-wifi-security" className="studio-input" value={fieldsByKind.wifi.security} onChange={(event) => updateFields('wifi', { security: event.currentTarget.value as 'WPA' | 'nopass' })} data-testid="wifi-security">
+                      <select id="qr-wifi-security" className="studio-input" value={fieldsByKind.wifi.security} onChange={(event) => {
+                        setPasswordVisible(false)
+                        updateFields('wifi', { security: event.currentTarget.value as 'WPA' | 'nopass' })
+                      }} data-testid="wifi-security">
                         <option value="WPA">WPA / WPA2 Personal</option>
                         <option value="nopass">Open network</option>
                       </select>
@@ -226,9 +246,9 @@ export function QRStudioApp() {
                     <span className="quiet-zone-label">4-module quiet zone</span>
                   </div>
                   {preview.error && <p className="preview-error" role="alert">{preview.error}</p>}
-                  <details className="payload-details" data-testid="payload-details">
+                  <details ref={payloadInspectorRef} className="payload-details" data-testid="payload-details">
                     <summary>Inspect encoded content <ChevronDown size={14} aria-hidden="true" /></summary>
-                    {payloadResult.valid ? (
+                    {payloadResult?.valid ? (
                       sensitiveKind ? (
                         sensitivePayloadRevealed ? (
                           <>

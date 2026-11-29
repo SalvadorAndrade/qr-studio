@@ -1,9 +1,10 @@
-import { failure, success } from './shared'
+import { failure, hasMalformedUnicode, success } from './shared'
 import type { PayloadBuildResult, UrlFields } from './types'
 
 export function buildUrlPayload(fields: UrlFields): PayloadBuildResult {
   const value = fields.url
   if (!value) return failure({ url: 'Enter a website address to create a QR code.' })
+  if (hasMalformedUnicode(value)) return failure({ url: 'Use valid Unicode characters in the address.' })
   // Control characters and whitespace must never enter a navigable URL payload.
   // eslint-disable-next-line no-control-regex
   if (value !== value.trim() || /[\u0000-\u0020\u007f]/u.test(value)) {

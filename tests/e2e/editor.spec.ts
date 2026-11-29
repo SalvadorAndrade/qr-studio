@@ -35,6 +35,31 @@ async function openPayloadInspector(page: import('@playwright/test').Page) {
   if (!(await details.evaluate((element) => (element as HTMLDetailsElement).open))) await details.locator('summary').click()
 }
 
+async function fillRepresentativeForm(page: import('@playwright/test').Page, kind: typeof fixtures[number]['kind']) {
+  if (kind === 'url') await page.getByTestId('url-input').fill('https://responsive.example.test/studio')
+  if (kind === 'text') await page.getByTestId('text-input').fill('Synthetic responsive check — café, 東京, 🌱')
+  if (kind === 'email') {
+    await page.getByTestId('email-recipient').fill('review@example.test')
+    await page.getByTestId('email-subject').fill('Responsive check')
+    await page.getByTestId('email-body').fill('Synthetic message\nSecond line')
+  }
+  if (kind === 'phone') await page.getByTestId('phone-input').fill('+14155550123')
+  if (kind === 'wifi') {
+    await page.getByTestId('wifi-ssid').fill('Synthetic Studio')
+    await page.getByTestId('wifi-password').fill('synthetic-only-password')
+    await page.getByTestId('wifi-hidden').check()
+  }
+  if (kind === 'vcard') {
+    await page.getByTestId('vcard-full-name').fill(`Synthetic Contact ${'LongName '.repeat(12)}`)
+    await page.getByTestId('vcard-first-name').fill('Synthetic')
+    await page.getByTestId('vcard-last-name').fill('Contact')
+    await page.getByTestId('vcard-organization').fill(`Synthetic Organization ${'Studio '.repeat(12)}`)
+    await page.getByTestId('vcard-phone').fill('+1 (415) 555-0123')
+    await page.getByTestId('vcard-email').fill('contact@example.test')
+    await page.getByTestId('vcard-url').fill('https://responsive.example.test/contact')
+  }
+}
+
 test('each real content form generates a preview and exact SVG/PNG round-trips', async ({ page }) => {
   await page.goto('/')
   for (const fixture of fixtures) {
@@ -159,17 +184,36 @@ test('payloads beyond the selected QR correction capacity clear the preview with
   await expect(page.getByText('Update your content to continue')).toBeVisible()
 })
 
-test('the Wi-Fi form omits the password for an open network', async ({ page }) => {
+test('the Wi-Fi password stays masked after WPA to open to WPA changes', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('type-wifi').click()
   await page.getByTestId('wifi-ssid').fill('Open guest')
+  await page.getByTestId('wifi-password').fill('synthetic-only-password')
+  await page.getByRole('button', { name: 'Show Wi-Fi password' }).click()
+  await expect(page.getByTestId('wifi-password')).toHaveAttribute('type', 'text')
+
+  await openPayloadInspector(page)
+  await page.getByRole('button', { name: 'Reveal sensitive payload' }).click()
+  await expect(page.getByTestId('encoded-payload')).toContainText('synthetic-only-password')
+
+  const details = page.getByTestId('payload-details')
   await page.getByTestId('wifi-security').selectOption('nopass')
+  await expect(details).not.toHaveAttribute('open')
   await expect(page.getByTestId('wifi-password')).not.toBeAttached()
   await expect(page.getByTestId('qr-image')).toBeVisible()
+
   await openPayloadInspector(page)
   await expect(page.getByTestId('encoded-payload')).not.toBeAttached()
   await page.getByRole('button', { name: 'Reveal sensitive payload' }).click()
   await expect(page.getByTestId('encoded-payload')).toHaveText('WIFI:T:nopass;S:Open guest;;')
+  await expect(page.getByTestId('encoded-payload')).not.toContainText('P:')
+
+  await page.getByTestId('wifi-security').selectOption('WPA')
+  await expect(details).not.toHaveAttribute('open')
+  await expect(page.getByTestId('wifi-password')).toHaveValue('synthetic-only-password')
+  await expect(page.getByTestId('wifi-password')).toHaveAttribute('type', 'password')
+  await page.getByRole('button', { name: 'Show Wi-Fi password' }).click()
+  await expect(page.getByTestId('wifi-password')).toHaveAttribute('type', 'text')
 })
 
 test('editor is responsive, keyboard operable, accessible, and local-only', async ({ page }) => {
@@ -180,33 +224,48 @@ test('editor is responsive, keyboard operable, accessible, and local-only', asyn
   })
   await page.goto('/')
 
-  for (const width of [360, 768, 1440]) {
-    await page.setViewportSize({ width, height: 980 })
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
-    const dimensions = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
-    expect(dimensions.document, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
-  }
-
-  await page.setViewportSize({ width: 1440, height: 980 })
   await page.keyboard.press('Tab')
   await expect(page.locator(':focus')).toHaveAccessibleName('QR Studio by Maginova Lab')
-  const accessibility = await new AxeBuilder({ page }).analyze()
-  expect(accessibility.violations).toEqual([])
-  const storage = await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))
-  expect(storage).toEqual({ local: [], session: [] })
 
   for (const fixture of fixtures) {
-    await page.getByTestId(`type-${fixture.kind}`).click()
-    if (fixture.kind === 'url') await page.getByTestId('url-input').fill(fixture.expected)
-    if (fixture.kind === 'text') await page.getByTestId('text-input').fill(fixture.expected)
-    if (fixture.kind === 'email') await page.getByTestId('email-recipient').fill('private@example.test')
-    if (fixture.kind === 'phone') await page.getByTestId('phone-input').fill('+14155550123')
-    if (fixture.kind === 'wifi') {
-      await page.getByTestId('wifi-ssid').fill('Synthetic')
-      await page.getByTestId('wifi-password').fill('synthetic-password')
+    const typeButton = page.getByTestId(`type-${fixture.kind}`)
+    await typeButton.focus()
+    await page.keyboard.press('Enter')
+    await expect(typeButton).toHaveAttribute('aria-pressed', 'true')
+    const controls = page.locator('.form-fields input, .form-fields textarea, .form-fields select, .form-fields button')
+    const firstControl = controls.first()
+    let keyboardReachedForm = false
+    for (let step = 0; step < 20; step += 1) {
+      await page.keyboard.press('Tab')
+      if (await firstControl.evaluate((element) => element === document.activeElement)) {
+        keyboardReachedForm = true
+        break
+      }
     }
-    if (fixture.kind === 'vcard') await page.getByTestId('vcard-full-name').fill('Synthetic Contact')
+    expect(keyboardReachedForm, `${fixture.kind} first form control should be reachable by Tab`).toBe(true)
+
+    await fillRepresentativeForm(page, fixture.kind)
     await expect(page.getByTestId('qr-image')).toBeVisible()
+
+    for (let index = 0; index < await controls.count(); index += 1) {
+      const control = controls.nth(index)
+      const hasAccessibleLabel = await control.evaluate((element) => Boolean(
+        (element as HTMLInputElement).labels?.length || element.getAttribute('aria-label'),
+      ))
+      expect(hasAccessibleLabel, `${fixture.kind} control ${index} should have an associated label`).toBe(true)
+    }
+
+    for (const width of [360, 768, 1440]) {
+      await page.setViewportSize({ width, height: 980 })
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+      const dimensions = await page.evaluate(() => ({ document: document.documentElement.scrollWidth, viewport: document.documentElement.clientWidth }))
+      expect(dimensions.document, `${fixture.kind} horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
+
+      if (width === 360 || width === 1440) {
+        const accessibility = await new AxeBuilder({ page }).analyze()
+        expect(accessibility.violations, `${fixture.kind} axe violations at ${width}px`).toEqual([])
+      }
+    }
   }
   expect(remoteRequests).toEqual([])
   expect(await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage) }))).toEqual({ local: [], session: [] })
