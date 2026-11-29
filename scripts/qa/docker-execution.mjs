@@ -1,13 +1,16 @@
 import { spawn, execFileSync } from 'node:child_process'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { join, resolve } from 'node:path'
+import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { dirname, join, resolve } from 'node:path'
 
 const repoRoot = resolve(process.cwd())
 const artifactRoot = resolve(process.env.QA_ARTIFACTS_DIR ?? '.qa-artifacts')
+const artifactHostRoot = resolve(process.env.QA_ARTIFACTS_HOST_DIR ?? artifactRoot)
+const dockerArtifactRoot = join(artifactRoot, 'docker-run')
 const logs = join(artifactRoot, 'logs')
 const timeoutValues = { config: 30_000, version: 30_000, appBuild: 600_000, qaRun: 3_600_000, inspect: 30_000, teardown: 120_000 }
 
 await mkdir(logs, { recursive: true })
+await mkdir(artifactHostRoot, { recursive: true })
 
 function commit() {
   try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim() } catch { return 'unknown' }
@@ -26,7 +29,7 @@ function execute(id, args, timeoutMs) {
     const chunks = []
     const child = spawn('docker', args, {
       cwd: repoRoot,
-      env: { ...process.env, GIT_COMMIT: process.env.GIT_COMMIT ?? commit(), QA_UID: String(process.getuid?.() ?? 1000), QA_GID: String(process.getgid?.() ?? 1000), QA_ARTIFACTS_DIR: artifactRoot },
+      env: { ...process.env, GIT_COMMIT: process.env.GIT_COMMIT ?? commit(), QA_UID: String(process.getuid?.() ?? 1000), QA_GID: String(process.getgid?.() ?? 1000), QA_ARTIFACTS_DIR: artifactRoot, QA_ARTIFACTS_HOST_DIR: artifactHostRoot },
       stdio: ['ignore', 'pipe', 'pipe'],
     })
     let expired = false
@@ -99,6 +102,17 @@ const dockerResult = {
 }
 await writeFile(join(artifactRoot, 'docker-execution.json'), JSON.stringify(dockerResult, null, 2) + '\n')
 
+let reportRunPath = join(artifactRoot, 'run.json')
+if (artifactHostRoot !== artifactRoot) {
+  const mountedEntries = await readdir(artifactHostRoot).catch(() => [])
+  if (mountedEntries.length) {
+    await mkdir(dockerArtifactRoot, { recursive: true })
+    await cp(artifactHostRoot, dockerArtifactRoot, { recursive: true, force: true })
+    await writeFile(join(dockerArtifactRoot, 'docker-execution.json'), JSON.stringify(dockerResult, null, 2) + '\n')
+    reportRunPath = join(dockerArtifactRoot, 'run.json')
+  }
+}
+
 const runPath = join(artifactRoot, 'run.json')
 try {
   await readFile(runPath, 'utf8')
@@ -120,5 +134,9 @@ try {
   }, null, 2) + '\n')
 }
 
-await import('./report.mjs').then(({ generateReport }) => generateReport(runPath))
-process.stdout.write(`Docker QA ${qaRun.status}; offline report refreshed under ${join(artifactRoot, 'reports')}\n`)
+if (reportRunPath === join(dockerArtifactRoot, 'run.json')) {
+  await import('./report.mjs').then(({ generateReport }) => generateReport(reportRunPath))
+} else {
+  await import('./report.mjs').then(({ generateReport }) => generateReport(runPath))
+}
+process.stdout.write(`Docker QA ${qaRun.status}; offline report refreshed under ${join(dirname(reportRunPath), 'reports')}\n`)

@@ -110,7 +110,7 @@ function htmlReport(data) {
   }).join('')
   const bundle = data.run.bundle
   const bundleBlock = bundle ? `<table><caption>Production bundle, measured from dist after build</caption><thead><tr><th scope="col">Class</th><th scope="col">Raw bytes</th><th scope="col">gzip level 9</th><th scope="col">Files</th><th scope="col">Gate</th></tr></thead><tbody><tr><th scope="row">Initial JS</th><td>${bundle.initial.rawBytes}</td><td>${bundle.initial.gzipBytes} B (${bundle.initial.gzipKB} kB)</td><td>${escapeHtml(bundle.initial.files.join(', '))}</td><td>${escapeHtml(statusLabel(bundle.budgets.initialStatus))}</td></tr><tr><th scope="row">Deferred JS</th><td>${bundle.deferred.rawBytes}</td><td>${bundle.deferred.gzipBytes} B (${bundle.deferred.gzipKB} kB)</td><td>${escapeHtml(bundle.deferred.files.join(', '))}</td><td>${escapeHtml(statusLabel(bundle.budgets.deferredStatus))}</td></tr><tr><th scope="row">CSS</th><td>${bundle.css.rawBytes}</td><td>${bundle.css.gzipBytes} B (${bundle.css.gzipKB} kB)</td><td>${escapeHtml(bundle.css.files.join(', '))}</td><td>INFO</td></tr></tbody></table><p class="muted">${escapeHtml(bundle.measuredFrom)}</p>` : '<p class="pill blocked">BLOCKED — production build did not produce dist metrics.</p>'
-  const screenshots = data.artifacts.filter((artifact) => artifact.name.startsWith('screenshots/') && artifact.name.endsWith('.png'))
+  const screenshots = data.artifacts.filter((artifact) => artifact.name.startsWith('screenshots/sprint-005') && artifact.name.endsWith('.png'))
   const screenshotList = screenshots.length ? `<ul>${screenshots.map((artifact) => `<li><a href="../${escapeHtml(artifact.name)}">${escapeHtml(basename(artifact.name))}</a> — ${artifact.bytes} B</li>`).join('')}</ul>` : '<p>No screenshots were emitted in this run.</p>'
   const dependency = data.run.dependencyAudit ?? {}
   const vulnerabilities = dependency.totals?.total
@@ -152,7 +152,7 @@ export async function generateReport(runPath = process.env.QA_RUN_JSON ?? '.qa-a
   const derived = deriveGates(run, tests, audit, docker, gitCheck, repoRoot)
   const allArtifacts = await listArtifacts(artifactRoot)
   const traceArtifacts = allArtifacts.filter((artifact) => /\.(?:zip|webm|trace)$/iu.test(artifact.name) || /trace|video/iu.test(artifact.name))
-  const screenshots = allArtifacts.filter((artifact) => artifact.name.startsWith('screenshots/') && artifact.name.endsWith('.png'))
+  const screenshots = allArtifacts.filter((artifact) => artifact.name.startsWith('screenshots/sprint-005') && artifact.name.endsWith('.png'))
   const machine = {
     schemaVersion: 1,
     run: { runId: run.runId, commit: run.commit, status: run.status, startedAt: run.startedAt, endedAt: run.endedAt, environment: run.environment, browsers: run.browsers },

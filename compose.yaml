@@ -59,7 +59,7 @@ services:
       EXPECTED_APP_ORIGIN: http://app:4173
     read_only: true
     volumes:
-      - ./.qa-artifacts:/artifacts
+      - "${QA_ARTIFACTS_HOST_DIR:-./.qa-artifacts}:/artifacts"
     networks:
       - qa-private
     user: "${QA_UID:-1000}:${QA_GID:-1000}"
