@@ -1,17 +1,38 @@
-# Checkpoint — Sprint 002 cerrado / Sprint 003 autorizado
+# Checkpoint — Sprint 003 Creative Editor
 
-- Repositorio: SalvadorAndrade/qr-studio.
-- Rama canónica: main; PR #2 fusionado por squash.
-- HEAD revisado: 5e0c0cad0b7eb50eb51f0e86ee9a1c159227f91a.
-- Commit de contexto anterior a esta actualización: ac76cc6d47f0936ba9b33d78d25842a6d9efecfa.
-- Sprints 000, 001, 002 cerrados. Sprint 003 diseño y DC-014 a DC-021 aprobados; implementación autorizada el 2026-11-28. Rama autorizada sprint/003-creative-editor, aún no creada; PR no asignado.
-- PO autorizó cierre, aceptación de limitaciones, squash merge PR #2 y planificación del Sprint 003 orientada al portafolio. PO autorizó posteriormente implementar S003 conforme a su especificación, pruebas locales, publicación de rama y PR. No CI remoto, despliegue, merge ni Sprint 004.
+- **Repository:** `SalvadorAndrade/qr-studio` (`origin` points to the authorized repository).
+- **Branch:** `sprint/003-creative-editor`.
+- **Authorized base:** `main` at `3572570782b0b84a6b8666ee78ea4f7219422783`.
+- **Current work:** T1–T7 implemented and locally validated; publication to the authorized branch and PR is the remaining implementation handoff step.
+- **Acceptance:** Product Owner visual review is mandatory and still pending. Do not treat automated tests or screenshots as final visual acceptance.
+- **Controls:** no merge, remote CI, Render deployment, or Sprint 004.
 
-## Evidencia
-- Verificado por arquitecto: revisión estática de cuatro remediaciones, inspección de 1,376 líneas añadidas del diff remoto, corrección documental y resultado de merge. No se ejecutó nuevamente git diff --check local ni batería de tests; capturas no inspeccionadas visualmente.
-- Reportado por Codex: 71 unit, 7 E2E, 12 Axe, 18 combinaciones responsive, audit sin vulnerabilidades y JS 417.08 kB / 135.18 kB gzip. [Resultados](../evidence/sprint-002-results.md) y [revisión](../evidence/sprint-002-review.md).
-- ADR-0004 vigente; CA-002-07/10 aceptados con limitaciones documentadas.
-- Gates S005: ECI, interpretación semántica y lectores físicos iOS/Android, rendimiento móvil y límites preventivos. Portfolio Showcase S006 planificado, no autorizado para implementar.
+## Verified state
+
+- Node 24.22.3 / npm 11.10.1; `npm ci` succeeded with the lockfile and no package manifest or lockfile changes.
+- lint, TypeScript, 85 Vitest tests, Vite build, and 16 Playwright E2E tests passed, including local logo drag-and-drop.
+- Independent `jsQR` decoded exact payloads for six real forms, six presets, representative ECC/geometries/gradients, normalized logos, and transparent output composited on white.
+- Axe had zero violations across the six forms at 360, 768, and 1440 px (18 scans). Keyboard, reduced motion, no external requests, and empty local/session storage were verified.
+- `npm audit --offline --audit-level=high`: 0 vulnerabilities.
+- Vite output: JS 447.27 kB / 144.32 kB gzip, CSS 37.68 kB / 8.62 kB gzip, HTML 0.57 kB / 0.35 kB gzip. JS gzip delta vs S002's 135.18 kB is +9.14 kB, within the +25 kB budget.
+- Playwright Chromium performance sample: 69-byte URL fixture matrix 41×41; encode median 0.4 ms, renderer median 0.1 ms; 798-byte synthetic payload encode 5.3 ms; five preset update median 93.7 ms. Workstation-specific, not a universal target.
+- No production dependency was added; `qrcode@1.5.4` remains the only encoder and `jsqr@1.4.0` remains test-only.
+
+## Evidence and decisions
+
+- [Sprint 003 results and CA-003-01–CA-003-12 matrix](../evidence/sprint-003-results.md)
+- [Proposed ADR-0005: controlled SVG renderer](../decisions/ADR-0005-controlled-svg-renderer.md)
+- Screenshots: `docs/evidence/sprint-003-editor-{desktop,tablet,mobile}.png`, `sprint-003-presets-gallery.png`, `sprint-003-gradient.png`, `sprint-003-logo.png`, `sprint-003-warning.png`.
+- ADR-0004 and approved DC-014–DC-021 remain the source of truth. DC-016 is implemented through `encodeMatrix` + `renderSvg`; ADR-0005 is still proposed for architect review.
+
+## Inherited context and limits
+
+- Sprints 000–002 are closed. S002's six payload builders and privacy behavior remain covered.
+- No backend, accounts, analytics, persistence, dynamic QR, or UI downloads.
+- `qrcode` does not emit explicit ECI; software decoder tests do not replace physical reader testing. No universal scanability guarantee is made. Physical iOS/Android checks remain a later gate.
+- User-selected images remain in browser memory only; PNG/JPEG/WebP are normalized to PNG, SVG is rejected, and function-pattern collision suppresses the preview.
+- Existing component provenance and license texts remain in `THIRD_PARTY_NOTICES.md` and `third-party-licenses/`.
 
 ## Handoff
-Arquitecto -> implementador: recuperar main y [Sprint 003](../planning/sprints/sprint-003-creative-editor.md), verificar autorización y estado local, crear sprint/003-creative-editor, ejecutar T1–T7 y CA-003-01 a CA-003-12. Publicar evidencias, ADR propuesto, capturas reales, checkpoint y PR hacia main. Priorizar calidad visual, rendimiento y escaneabilidad; revisión visual PO obligatoria antes de aceptación. No merge, CI remoto, deploy ni S004. QR Studio independiente.
+
+Architect: recover the current branch and [Sprint 003 results](../evidence/sprint-003-results.md) directly from GitHub after publication. Review the proposed renderer ADR, actual UI captures, QR decode evidence, and risks. Product Owner visual review is required before acceptance. Do not merge, run remote CI, deploy, or start Sprint 004 under this authorization.
