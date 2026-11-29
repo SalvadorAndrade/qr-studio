@@ -91,6 +91,7 @@ export function QRStudioApp() {
                 onApplyPreset={applyPreset}
                 onChooseLogo={(file) => { setActivePresetId(null); void studio.chooseLogo(file) }}
                 onApplyLogo={applyLogo}
+                onCancelLogoCandidate={studio.cancelLogoCandidate}
                 onRemoveLogo={removeLogo}
                 onReset={resetAppearance}
               />

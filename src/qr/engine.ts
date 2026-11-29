@@ -1,6 +1,7 @@
 import QRCode from 'qrcode'
 import { DEFAULT_QR_DESIGN, normalizeQRDesign, type ErrorCorrection, type QRDesign, type QRForeground, type QRFinderStyle } from './design'
 import { evaluateQRDesign } from './quality'
+import { getQRLogoGeometry } from './logoGeometry'
 
 export interface QRMatrix {
   readonly data: Uint8Array
@@ -103,16 +104,8 @@ function createGradientDefinition(foreground: Extract<QRForeground, { kind: 'lin
 function createLogoMarkup(design: QRDesign, matrixSize: number): string {
   const logo = design.logo
   if (!logo) return ''
-  const side = matrixSize * logo.widthPercent / 100
-  const ratio = logo.widthPx / logo.heightPx
-  const width = ratio >= 1 ? side : side * ratio
-  const height = ratio >= 1 ? side / ratio : side
-  const plate = matrixSize * Math.min(18, logo.widthPercent + 4) / 100
-  const x = (matrixSize - plate) / 2
-  const y = (matrixSize - plate) / 2
-  const imageX = (matrixSize - width) / 2
-  const imageY = (matrixSize - height) / 2
-  return `<rect x="${x.toFixed(3)}" y="${y.toFixed(3)}" width="${plate.toFixed(3)}" height="${plate.toFixed(3)}" rx="0.65" fill="#FFFFFF"/><image href="${logo.dataUrl}" x="${imageX.toFixed(3)}" y="${imageY.toFixed(3)}" width="${width.toFixed(3)}" height="${height.toFixed(3)}" preserveAspectRatio="xMidYMid meet"/>`
+  const geometry = getQRLogoGeometry(matrixSize, logo)
+  return `<rect x="${geometry.plateX.toFixed(3)}" y="${geometry.plateY.toFixed(3)}" width="${geometry.plateSize.toFixed(3)}" height="${geometry.plateSize.toFixed(3)}" rx="0.65" fill="#FFFFFF"/><image href="${logo.dataUrl}" x="${geometry.imageX.toFixed(3)}" y="${geometry.imageY.toFixed(3)}" width="${geometry.imageWidth.toFixed(3)}" height="${geometry.imageHeight.toFixed(3)}" preserveAspectRatio="xMidYMid meet"/>`
 }
 
 /** Renders the canonical SVG from a matrix and validated appearance without encoding again. */

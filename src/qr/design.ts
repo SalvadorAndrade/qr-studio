@@ -54,12 +54,12 @@ export interface QRPreset {
 const preset = (overrides: Partial<QRDesign>): QRDesign => ({ ...DEFAULT_QR_DESIGN, ...overrides, logo: null })
 
 export const QR_PRESETS: readonly QRPreset[] = Object.freeze([
-  { id: 'classic', name: 'Classic', descriptor: 'The original, in its best light.', design: preset({}) },
-  { id: 'indigo', name: 'Indigo', descriptor: 'A confident violet with soft corners.', design: preset({ foreground: { kind: 'solid', color: '#4338CA' }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded', finderCenterStyle: 'rounded' }) },
-  { id: 'ocean', name: 'Ocean', descriptor: 'Cool depth, clean contrast.', design: preset({ foreground: { kind: 'linear', start: '#075985', end: '#0F766E', angle: 90 }, dataModuleStyle: 'rounded' }) },
-  { id: 'forest', name: 'Forest', descriptor: 'A grounded, botanical green.', design: preset({ foreground: { kind: 'solid', color: '#14532D' }, dataModuleStyle: 'dot' }) },
-  { id: 'sunset', name: 'Sunset', descriptor: 'Warm coral into deep plum.', design: preset({ foreground: { kind: 'linear', start: '#C2410C', end: '#9D174D', angle: 45 }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded' }) },
-  { id: 'monochrome-rounded', name: 'Monochrome Rounded', descriptor: 'Quietly distinctive, still crisp.', design: preset({ foreground: { kind: 'solid', color: '#111827' }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded', finderCenterStyle: 'rounded' }) },
+  { id: 'classic', name: 'Classic', descriptor: 'Original, kept crisp.', design: preset({}) },
+  { id: 'indigo', name: 'Indigo', descriptor: 'Violet, softly rounded.', design: preset({ foreground: { kind: 'solid', color: '#4338CA' }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded', finderCenterStyle: 'rounded' }) },
+  { id: 'ocean', name: 'Ocean', descriptor: 'Cool depth, clean lines.', design: preset({ foreground: { kind: 'linear', start: '#075985', end: '#0F766E', angle: 90 }, dataModuleStyle: 'rounded' }) },
+  { id: 'forest', name: 'Forest', descriptor: 'Grounded garden green.', design: preset({ foreground: { kind: 'solid', color: '#14532D' }, dataModuleStyle: 'dot' }) },
+  { id: 'sunset', name: 'Sunset', descriptor: 'Warm coral, deep plum.', design: preset({ foreground: { kind: 'linear', start: '#C2410C', end: '#9D174D', angle: 45 }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded' }) },
+  { id: 'monochrome-rounded', name: 'Monochrome Rounded', descriptor: 'Quiet, crisp monochrome.', design: preset({ foreground: { kind: 'solid', color: '#111827' }, dataModuleStyle: 'rounded', finderFrameStyle: 'rounded', finderCenterStyle: 'rounded' }) },
 ])
 
 const HEX_PATTERN = /^#[\da-f]{6}$/iu

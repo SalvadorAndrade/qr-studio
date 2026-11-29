@@ -13,6 +13,13 @@ Keep `qrcode@1.5.4` as the sole production encoder. `encodeMatrix(payload, ECC)`
 
 The legacy-compatible `createQrArtifact` wrapper remains available for existing tests and callers. It delegates to the two-stage adapter and does not add another encoder.
 
+### Sprint 003 remediation invariants
+
+- Quality validation compares every solid/gradient foreground sample against the effective background. QR modules must remain strictly darker as well as meet the 4.5:1 contrast policy; the ratio helper itself stays symmetric.
+- The `QRMatrix` error-correction level must exactly match `QRDesign.errorCorrection` at validation and render boundaries. A mismatch fails closed and never triggers an implicit re-encode.
+- The logo backing geometry is computed once by the shared logo-geometry helper, quantized to the same three decimal places emitted in SVG, and used by both rendering and collision checks. Any positive-area intersection with a reserved unit module rejects the design; exact edge contact is allowed with a `1e-9` module-unit numerical tolerance.
+- Visual controls use native accessible disclosures. The preview stays sticky on wide desktop and remains directly reachable through the sticky section navigation on tablet and mobile. Logo replacement is a candidate/apply transaction; canceling or rejecting a candidate retains the applied image.
+
 ## Alternatives considered
 
 1. **Use `qr-code-styling` as encoder and renderer:** not proposed. ADR-0004 records that it does not expose a stable public matrix for protected function-module styling and its Unicode fixture did not round-trip in the prior spike.
@@ -26,6 +33,7 @@ The legacy-compatible `createQrArtifact` wrapper remains available for existing 
 - Current UTF-8 byte encoding does not set an explicit ECI segment. `jsQR` returns exact Unicode fixtures; physical-reader behavior remains a release limitation.
 - `qrcode` matrix and `isReserved` behavior must be checked on any future library upgrade. If the function mask is unavailable, creative output must fail closed; do not infer function modules from their visible color.
 - Logo safety is bounded by file/header checks, normalized raster dimensions, ECC H, collision checks, and independent tests. It does not establish universal scan reliability.
+- The stricter dark-on-light rule and conservative area-intersection check can reject reverse-polarity or near-edge logo designs that might decode in particular readers; this follows the approved design contract and avoids rendering unsupported combinations as ready.
 
 ## References
 
@@ -37,4 +45,4 @@ The legacy-compatible `createQrArtifact` wrapper remains available for existing 
 
 ## Review required
 
-The implementation is available for review with local decode, performance, and security evidence in [`docs/evidence/sprint-003-results.md`](../evidence/sprint-003-results.md). This ADR remains proposed until the architect records acceptance or a revision.
+The implementation and QR-003-01–06 remediation evidence are available in [`docs/evidence/sprint-003-results.md`](../evidence/sprint-003-results.md). This ADR remains proposed until the architect records acceptance or a revision.

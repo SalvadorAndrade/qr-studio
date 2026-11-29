@@ -35,6 +35,11 @@ async function openPayloadInspector(page: import('@playwright/test').Page) {
   if (!(await details.evaluate((element) => (element as HTMLDetailsElement).open))) await details.locator('summary').click()
 }
 
+async function openCreativeSection(page: import('@playwright/test').Page, section: 'color' | 'shape' | 'correction' | 'logo') {
+  const details = page.getByTestId(`creative-${section}`)
+  if (!(await details.evaluate((element) => (element as HTMLDetailsElement).open))) await details.locator('summary').click()
+}
+
 async function decodeVisiblePreview(page: import('@playwright/test').Page): Promise<string | null> {
   await page.getByTestId('qr-image').waitFor({ state: 'visible' })
   const dataUrl = await page.getByTestId('qr-image').evaluate((element) => {
@@ -89,6 +94,22 @@ async function fillRepresentativeForm(page: import('@playwright/test').Page, kin
     await page.getByTestId('vcard-email').fill('contact@example.test')
     await page.getByTestId('vcard-url').fill('https://responsive.example.test/contact')
   }
+}
+
+function syntheticLogo(color: string): Buffer {
+  const logo = new PNG({ width: 40, height: 40 })
+  const [red, green, blue] = color.match(/[\da-f]{2}/giu)?.map((channel) => Number.parseInt(channel, 16)) ?? [0, 0, 0]
+  for (let y = 0; y < logo.height; y += 1) {
+    for (let x = 0; x < logo.width; x += 1) {
+      const offset = (logo.width * y + x) * 4
+      const center = x > 10 && x < 30 && y > 10 && y < 30
+      logo.data[offset] = center ? red ?? 0 : 255
+      logo.data[offset + 1] = center ? green ?? 0 : 255
+      logo.data[offset + 2] = center ? blue ?? 0 : 255
+      logo.data[offset + 3] = 255
+    }
+  }
+  return PNG.sync.write(logo)
 }
 
 test('each real content form generates a preview and exact SVG/PNG round-trips', async ({ page }) => {
@@ -299,6 +320,7 @@ test('editor is responsive, keyboard operable, accessible, and local-only', asyn
       expect(dimensions.document, `${fixture.kind} horizontal overflow at ${width}px`).toBeLessThanOrEqual(dimensions.viewport)
 
       if (width === 360 || width === 768 || width === 1440) {
+        for (const section of ['color', 'shape', 'correction', 'logo'] as const) await openCreativeSection(page, section)
         const accessibility = await new AxeBuilder({ page }).analyze()
         expect(accessibility.violations, `${fixture.kind} axe violations at ${width}px`).toEqual([])
       }
@@ -336,10 +358,46 @@ test('captures desktop and mobile review screenshots with synthetic URL content'
   await page.setViewportSize({ width: 768, height: 1024 })
   await page.screenshot({ path: 'docs/evidence/sprint-003-editor-tablet.png', fullPage: true, animations: 'disabled' })
 
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 360, height: 844 })
   await expect(page.getByTestId('qr-image')).toBeVisible()
   await expect(page.locator('.qr-paper')).toBeVisible()
   await page.screenshot({ path: 'docs/evidence/sprint-003-editor-mobile.png', fullPage: true, animations: 'disabled' })
+})
+
+test('creative disclosures are keyboard-operable and keep the preview reachable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const colorSection = page.getByTestId('creative-color')
+  const colorSummary = colorSection.locator('summary')
+  await colorSummary.focus()
+  await page.keyboard.press('Enter')
+  await expect(colorSection).toHaveAttribute('open', '')
+  await page.keyboard.press('Space')
+  await expect(colorSection).not.toHaveAttribute('open')
+
+  for (const section of ['color', 'shape', 'correction', 'logo'] as const) await openCreativeSection(page, section)
+  await page.evaluate(() => {
+    const design = document.querySelector('#design-section')
+    if (!design) throw new Error('The design panel is unavailable.')
+    window.scrollTo({ top: window.scrollY + design.getBoundingClientRect().top - 100, behavior: 'instant' })
+  })
+  await page.evaluate(() => window.scrollBy({ top: 500, behavior: 'instant' }))
+  await expect.poll(async () => page.locator('.preview-zone').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeGreaterThanOrEqual(15)
+  await expect.poll(async () => page.locator('.preview-zone').evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeLessThan(40)
+
+  for (const width of [768, 360]) {
+    await page.setViewportSize({ width, height: width === 768 ? 1024 : 844 })
+    const nav = page.getByRole('navigation', { name: 'Jump to editor section' })
+    await expect(nav).toBeVisible()
+    expect(await nav.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length), `section nav columns at ${width}px`).toBe(3)
+    await nav.getByRole('link', { name: /Style/ }).click()
+    await expect.poll(async () => nav.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeLessThan(15)
+    await nav.getByRole('link', { name: /Preview/ }).click()
+    const preview = page.locator('#preview-section')
+    await expect.poll(async () => preview.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeGreaterThan(40)
+    await expect.poll(async () => preview.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeLessThan(width === 360 ? 150 : 120)
+    if (width === 360) await page.screenshot({ path: 'docs/evidence/sprint-003-preview-reachability.png', animations: 'disabled' })
+  }
 })
 
 test('all six preset previews decode exactly without changing user content', async ({ page }) => {
@@ -360,20 +418,10 @@ test('all six preset previews decode exactly without changing user content', asy
 test('a locally normalized logo requires explicit application with high correction and decodes', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto('/')
-  const logo = new PNG({ width: 40, height: 40 })
-  for (let y = 0; y < logo.height; y += 1) {
-    for (let x = 0; x < logo.width; x += 1) {
-      const offset = (logo.width * y + x) * 4
-      const center = x > 11 && x < 29 && y > 11 && y < 29
-      logo.data[offset] = center ? 67 : 255
-      logo.data[offset + 1] = center ? 56 : 255
-      logo.data[offset + 2] = center ? 202 : 255
-      logo.data[offset + 3] = 255
-    }
-  }
+  await openCreativeSection(page, 'logo')
   await page.getByLabel('Choose a logo image').setInputFiles({ name: 'spoofed.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg />') })
   await expect(page.getByRole('alert')).toContainText('Choose a PNG, JPEG, or WebP image')
-  await page.getByLabel('Choose a logo image').setInputFiles({ name: 'synthetic-logo.png', mimeType: 'image/png', buffer: PNG.sync.write(logo) })
+  await page.getByLabel('Choose a logo image').setInputFiles({ name: 'synthetic-logo.png', mimeType: 'image/png', buffer: syntheticLogo('#4338CA') })
   await expect(page.getByText('Image ready to add')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Set H & apply' })).toBeVisible()
   await page.getByRole('button', { name: 'Set H & apply' }).click()
@@ -384,8 +432,47 @@ test('a locally normalized logo requires explicit application with high correcti
   await page.screenshot({ path: 'docs/evidence/sprint-003-logo.png', fullPage: true, animations: 'disabled' })
 })
 
+test('logo replacement is transactional, cancelable, and preserves the current image on rejection', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto('/')
+  await openCreativeSection(page, 'logo')
+  const logoInput = page.getByLabel('Choose a logo image')
+  await logoInput.setInputFiles({ name: 'first-logo.png', mimeType: 'image/png', buffer: syntheticLogo('#4338CA') })
+  await page.getByRole('button', { name: 'Set H & apply' }).click()
+  const currentLogo = page.getByAltText('Current logo')
+  const firstLogo = await currentLogo.getAttribute('src')
+  await expect(currentLogo).toBeVisible()
+
+  await page.getByRole('button', { name: 'Replace logo' }).click()
+  await logoInput.setInputFiles({ name: 'second-logo.png', mimeType: 'image/png', buffer: syntheticLogo('#0F766E') })
+  await expect(page.getByText('Logo ready to replace')).toBeVisible()
+  await expect(currentLogo).toHaveAttribute('src', firstLogo ?? '')
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
+  await expect(page.getByText('Logo ready to replace')).not.toBeAttached()
+  await expect(currentLogo).toHaveAttribute('src', firstLogo ?? '')
+
+  await page.getByRole('button', { name: 'Replace logo' }).click()
+  await logoInput.setInputFiles({ name: 'second-logo.png', mimeType: 'image/png', buffer: syntheticLogo('#0F766E') })
+  await expect(page.getByText('Logo ready to replace')).toBeVisible()
+  await page.getByRole('button', { name: 'Apply replacement' }).click()
+  await expect(currentLogo).not.toHaveAttribute('src', firstLogo ?? '')
+  expect(await decodeVisiblePreview(page), 'replacement preview').toBe('https://example.com')
+  expect(await decodeRendererPng(page), 'replacement PNG').toBe('https://example.com')
+  await page.screenshot({ path: 'docs/evidence/sprint-003-logo.png', fullPage: true, animations: 'disabled' })
+
+  const secondLogo = await currentLogo.getAttribute('src')
+  await page.getByRole('button', { name: 'Replace logo' }).click()
+  await logoInput.setInputFiles({ name: 'rejected.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg />') })
+  await expect(page.getByRole('alert')).toContainText('Choose a PNG, JPEG, or WebP image')
+  await expect(currentLogo).toHaveAttribute('src', secondLogo ?? '')
+  expect(await decodeVisiblePreview(page), 'current logo after rejection').toBe('https://example.com')
+  await logoInput.dispatchEvent('cancel')
+  await expect(currentLogo).toHaveAttribute('src', secondLogo ?? '')
+})
+
 test('PNG, JPEG, and WebP logos normalize locally and reject oversized files', async ({ page }) => {
   await page.goto('/')
+  await openCreativeSection(page, 'logo')
   await page.getByLabel('Choose a logo image').setInputFiles({ name: 'large.png', mimeType: 'image/png', buffer: Buffer.alloc(2 * 1024 * 1024 + 1) })
   await expect(page.getByRole('alert')).toContainText('2 MiB or smaller')
 
@@ -419,6 +506,7 @@ test('PNG, JPEG, and WebP logos normalize locally and reject oversized files', a
 
 test('the local logo drop target accepts a browser file', async ({ page }) => {
   await page.goto('/')
+  await openCreativeSection(page, 'logo')
   await page.locator('.logo-dropzone').evaluate(async (label) => {
     const canvas = document.createElement('canvas')
     canvas.width = 32
@@ -441,6 +529,7 @@ test('the local logo drop target accepts a browser file', async ({ page }) => {
 
 test('logo collision with a QR functional pattern is rejected and can be removed', async ({ page }) => {
   await page.goto('/')
+  await openCreativeSection(page, 'logo')
   await page.getByTestId('type-text').click()
   await page.getByTestId('text-input').fill('x'.repeat(80))
   const logo = new PNG({ width: 32, height: 32 })
@@ -464,12 +553,14 @@ test('every correction level and geometric style decodes the payload from the ac
   await page.getByTestId('type-text').click()
   const fixture = 'Shape test · café 東京 · 🌱'
   await page.getByTestId('text-input').fill(fixture)
+  await openCreativeSection(page, 'correction')
   for (const level of ['L', 'M', 'Q', 'H']) {
     await page.getByRole('group', { name: 'Error correction level' }).getByRole('button', { name: level, exact: true }).click()
     expect(await decodeVisiblePreview(page), `ECC ${level}`).toBe(fixture)
     expect(await decodeRendererPng(page), `ECC ${level} PNG`).toBe(fixture)
   }
   for (const style of ['Square', 'Rounded', 'Dot']) {
+    await openCreativeSection(page, 'shape')
     await page.getByRole('group', { name: 'Data modules' }).getByRole('button', { name: style }).click()
     expect(await decodeVisiblePreview(page), `module style ${style}`).toBe(fixture)
     expect(await decodeRendererPng(page), `module style ${style} PNG`).toBe(fixture)
@@ -478,6 +569,7 @@ test('every correction level and geometric style decodes the payload from the ac
   await page.getByRole('group', { name: 'Finder center' }).getByRole('button', { name: 'Rounded' }).click()
   expect(await decodeVisiblePreview(page), 'rounded finders').toBe(fixture)
   expect(await decodeRendererPng(page), 'rounded finders PNG').toBe(fixture)
+  await openCreativeSection(page, 'color')
   await page.getByRole('button', { name: 'Gradient' }).click()
   for (const angle of ['0°', '45°', '90°', '135°']) {
     await page.getByRole('group', { name: 'Gradient direction' }).getByRole('button', { name: angle, exact: true }).click()
@@ -490,18 +582,44 @@ test('gradient controls produce a decodable QR and low contrast suppresses the r
   await page.setViewportSize({ width: 1440, height: 1050 })
   await page.goto('/')
   await page.getByTestId('preset-ocean').click()
+  await openCreativeSection(page, 'color')
   expect(await decodeVisiblePreview(page)).toBe('https://example.com')
   await page.screenshot({ path: 'docs/evidence/sprint-003-gradient.png', fullPage: true, animations: 'disabled' })
 
   await page.getByRole('button', { name: 'Solid' }).click()
   await page.getByLabel('Foreground hex value').fill('#EEEEEE')
   await expect(page.getByTestId('qr-image')).not.toBeAttached()
-  await expect(page.getByText(/contrast is .* choose colors that reach 4.5:1/i)).toBeVisible()
+  await expect(page.locator('.preview-error')).toContainText(/contrast is .* choose colors that reach 4.5:1/i)
   await page.screenshot({ path: 'docs/evidence/sprint-003-warning.png', fullPage: true, animations: 'disabled' })
+})
+
+test('dark-on-light polarity rejects inverted solid and mixed gradients, then recovers to an exact decode', async ({ page }) => {
+  await page.goto('/')
+  await openCreativeSection(page, 'color')
+  const foreground = page.getByLabel('Foreground hex value')
+  const background = page.getByLabel('Background color hex value')
+  await foreground.fill('#FFFFFF')
+  await background.fill('#111111')
+  await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  await expect(page.locator('.design-quality-alert')).toContainText('QR modules must be darker than the effective background.')
+  await expect(page.locator('.preview-meta')).toContainText('Contrast 18.9:1')
+
+  await background.fill('#FFFFFF')
+  await page.getByRole('button', { name: 'Gradient' }).click()
+  await page.getByLabel('Gradient start hex value').fill('#172033')
+  await page.getByLabel('Gradient end hex value').fill('#FFFFFF')
+  await expect(page.getByTestId('qr-image')).not.toBeAttached()
+  await expect(page.locator('.design-quality-alert')).toContainText('QR modules must be darker than the effective background.')
+
+  await page.getByLabel('Gradient end hex value').fill('#0F766E')
+  await expect(page.getByTestId('qr-image')).toBeVisible()
+  expect(await decodeVisiblePreview(page), 'recovered valid gradient').toBe('https://example.com')
+  expect(await decodeRendererPng(page), 'recovered gradient PNG').toBe('https://example.com')
 })
 
 test('transparent background keeps its warning and the generated SVG has no opaque background', async ({ page }) => {
   await page.goto('/')
+  await openCreativeSection(page, 'color')
   await page.getByRole('button', { name: 'Transparent' }).click()
   await expect(page.getByText('Transparent · shown on white')).toBeVisible()
   const svg = await page.getByTestId('qr-image').getAttribute('src')

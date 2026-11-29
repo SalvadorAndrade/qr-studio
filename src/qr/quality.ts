@@ -1,4 +1,5 @@
-import { normalizeQRDesign, type QRDesign } from './design'
+import { normalizeQRDesign, type ErrorCorrection, type QRDesign } from './design'
+import { getQRLogoGeometry, logoPlateOverlapsModule } from './logoGeometry'
 
 export interface QRDesignQuality {
   valid: boolean
@@ -10,6 +11,7 @@ export interface QRDesignQuality {
 interface QRMatrixQualityInput {
   size: number
   functionMask: Uint8Array
+  errorCorrection: ErrorCorrection
 }
 
 function linearChannel(value: number): number {
@@ -52,15 +54,12 @@ function foregroundSamples(design: QRDesign): string[] {
 function logoCollidesWithFunctionModules(matrix: QRMatrixQualityInput, design: QRDesign): boolean {
   const logo = design.logo
   if (!logo) return false
-  const platePercent = Math.min(18, logo.widthPercent + 4)
-  const plateSide = matrix.size * platePercent / 100
-  const start = (matrix.size - plateSide) / 2
-  const end = start + plateSide
+  const geometry = getQRLogoGeometry(matrix.size, logo)
 
   for (let row = 0; row < matrix.size; row += 1) {
     for (let column = 0; column < matrix.size; column += 1) {
       const index = row * matrix.size + column
-      if (matrix.functionMask[index] && column + 0.5 >= start && column + 0.5 < end && row + 0.5 >= start && row + 0.5 < end) {
+      if (matrix.functionMask[index] && logoPlateOverlapsModule(geometry, column, row)) {
         return true
       }
     }
@@ -79,10 +78,18 @@ export function evaluateQRDesign(matrix: QRMatrixQualityInput, input: QRDesign):
   const warnings: string[] = []
   const background = activeBackground(design)
   const ratios = foregroundSamples(design).map((foreground) => contrastRatio(foreground, background))
+  const backgroundLuminance = luminance(background)
+  const foregroundLuminances = foregroundSamples(design).map(luminance)
   const minimumContrast = Math.min(...ratios)
 
+  if (foregroundLuminances.some((foreground) => foreground >= backgroundLuminance)) {
+    errors.push('QR modules must be darker than the effective background.')
+  }
   if (minimumContrast < 4.5) {
     errors.push(`Foreground contrast is ${minimumContrast.toFixed(2)}:1; choose colors that reach 4.5:1 on the preview surface.`)
+  }
+  if (matrix.errorCorrection !== design.errorCorrection) {
+    errors.push(`QR matrix uses ${matrix.errorCorrection} correction, but the design specifies ${design.errorCorrection}. Recreate the matrix explicitly.`)
   }
   if (design.background.kind === 'transparent') {
     warnings.push('Transparent backgrounds are previewed on white; the receiving surface must remain light.')

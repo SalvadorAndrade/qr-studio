@@ -83,6 +83,12 @@ export function useQrStudio() {
     setLogoError(null)
   }
 
+  function cancelLogoCandidate() {
+    logoRequestRef.current += 1
+    setLogoCandidate(null)
+    setLogoError(null)
+  }
+
   function removeLogo() {
     logoRequestRef.current += 1
     setDesign((current) => ({ ...current, logo: null }))
@@ -114,6 +120,7 @@ export function useQrStudio() {
     updateDesign,
     chooseLogo,
     applyLogo,
+    cancelLogoCandidate,
     removeLogo,
     resetDesign,
   }

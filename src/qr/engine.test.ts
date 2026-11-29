@@ -46,6 +46,19 @@ describe('QR engine adapter', () => {
     expect(svg).not.toContain('separation fixture')
   })
 
+  it('rejects an ECC mismatch at the renderer boundary without re-encoding', () => {
+    const matrix = encodeMatrix('ECC consistency fixture', 'Q')
+    expect(() => renderSvg(matrix, { ...DEFAULT_QR_DESIGN, errorCorrection: 'H' }))
+      .toThrow('QR matrix uses Q correction, but the design specifies H.')
+
+    const logo = { dataUrl: 'data:image/png;base64,iVBORw0KGgo=', widthPx: 40, heightPx: 40, widthPercent: 12 }
+    expect(() => renderSvg(matrix, { ...DEFAULT_QR_DESIGN, errorCorrection: 'H', logo }))
+      .toThrow('QR matrix uses Q correction, but the design specifies H.')
+
+    const highMatrix = encodeMatrix('ECC consistency fixture', 'H')
+    expect(renderSvg(highMatrix, { ...DEFAULT_QR_DESIGN, errorCorrection: 'H' })).toContain('<svg')
+  })
+
   it('preserves a clear four-module quiet zone and exposes the four direction values safely', () => {
     const matrix = encodeMatrix('quiet zone fixture')
     const svg = renderSvg(matrix, DEFAULT_QR_DESIGN)
