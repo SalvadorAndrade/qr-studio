@@ -2,15 +2,15 @@
 
 ## Estado
 
-- **Estado:** NEEDS REVIEW. La automatización containerizada se ejecutó en Linux arm64 y terminó correctamente en el commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`. Los gates físicos/manuales siguen `BLOCKED`; no hay waivers ni aceptación de release.
+- **Estado:** NEEDS REMEDIATION — QA HARNESS. La automatización containerizada se ejecutó en Linux arm64 y terminó correctamente en el commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`. Los gates físicos/manuales siguen `BLOCKED`; no hay waivers ni aceptación de release.
 - **Repositorio:** `SalvadorAndrade/qr-studio`.
 - **Rama:** `sprint/005-quality-engineering`.
 - **PR activo:** [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), hacia `main`.
 - **Base autorizada:** `5a927ae3e96654a3cce8e3090681a1fcf400909f`.
 - **Commit de contexto previo:** `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5` (código exacto probado en el run Docker final); esta actualización versiona la evidencia del run y la matriz vigente.
-- **Autorización:** QR-005-01 a QR-005-10; DC-029 a DC-036 y CA-005-01 a CA-005-12 se mantienen. Presupuesto adicional USD 0. Sin dependencias npm nuevas ni cambios al lockfile.
+- **Autorización:** QR-005-01 a QR-005-15; remediación QR-005-11–15, pruebas negativas, nueva corrida Docker y reporte portable saneado autorizados el 2026-11-29; DC-029 a DC-036 y CA-005-01 a CA-005-12 se mantienen. Presupuesto adicional USD 0. Sin dependencias npm nuevas ni cambios al lockfile.
 
-## Evidencia ejecutada y verificada
+## Evidencia histórica ejecutada según Codex
 
 - Run Docker final `20261129T191508766Z-uovtg6`, asociado al commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`; Compose `up`, QA y `down` terminaron con éxito. No se publicaron puertos; app y QA usaron una red interna.
 - En Docker: `npm ci`, audit online autorizado, lint, typecheck, 129 pruebas unitarias, build de producción, E2E Chromium/Firefox/WebKit, Axe, responsive, descargas reales, decodificación exacta, regresiones de concurrencia, estrés y recopilación de métricas. E2E final: 97 passed, 2 skips de capturas redundantes, 0 failed.
@@ -30,7 +30,7 @@
 
 ## QR-005-01 a QR-005-10
 
-Los diez hallazgos de la ampliación están aceptados como remediados mediante la evidencia ejecutada o documental que se detalla en [resultados containerizados](../evidence/sprint-005-containerized-results.md#qr-005-01-a-qr-005-10). La aceptación de QR-005-04 es documental: no afirma pruebas físicas de accesibilidad.
+Los diez hallazgos de la ampliación fueron reportados como remediados, sujetos a revisión independiente y endurecimiento del harness; evidencia histórica en [resultados containerizados](../evidence/sprint-005-containerized-results.md#qr-005-01-a-qr-005-10). La aceptación de QR-005-04 es documental: no afirma pruebas físicas de accesibilidad.
 
 ## Gates físicos/manuales pendientes
 
@@ -55,6 +55,6 @@ No se inició un servidor LAN y no se asumió disponibilidad de dispositivos. No
 - [Protocolo de pruebas físicas](../testing/sprint-005-physical-protocol.md)
 - [Plantilla de pruebas físicas](../testing/sprint-005-physical-results-template.md)
 
-## Handoff
+## Revisión arquitectónica y handoff
 
-Implementador → arquitecto → Product Owner. El arquitecto revisa de forma independiente el PR #5 y las evidencias. El Product Owner coordina las seis actividades físicas/manuales bloqueadas y decide la aceptación. No aceptar el Sprint ni crear un release automáticamente por la finalización de la automatización.
+HEAD revisado antes de autorización: ac51325d97ef8034ab51b32335db73f831452690. Arquitecto inspeccionó Dockerfiles, Compose, runner, auditoría, reporte y estrés; no reprodujo Docker ni inspeccionó HTML/JSON locales. Dictamen NEEDS REMEDIATION — QA HARNESS. [QR-005-11–15 y regresiones](../evidence/sprint-005-qa-harness-review.md). Codex sincroniza rama existente, implementa solo remediaciones autorizadas, ejecuta pruebas negativas y nueva corrida Docker, entrega reporte portable saneado y evidencia por ID, actualiza checkpoint y PR #5. Mantener gates físicos BLOCKED, presupuesto USD 0, sin waivers, CI remoto, merge, deploy, release ni S006. Arquitecto revisará independientemente; PO conserva decisión de aceptación.

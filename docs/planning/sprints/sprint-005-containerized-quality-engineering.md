@@ -46,3 +46,7 @@ Actualizar resultados S005, matriz de gates, checklist, checkpoint y PR #5; aña
 
 ## Límites de autorización
 Descargas gratuitas de imágenes oficiales y binarios de navegador, instalación aislada de dependencias existentes y consulta npm audit online autorizadas dentro de USD 0; no instalación privilegiada, compra, cambio de dependencias, acceso a infraestructura externa no autorizada ni modificación de ADR aceptados. El PO autoriza la ampliación, no la aceptación de nuevos riesgos ni la sustitución de gates físicos.
+
+## Remediación del QA harness autorizada — 2026-11-29
+
+PO autoriza QR-005-11 a QR-005-15, pruebas negativas del runner, nueva corrida Docker y copia portable saneada del HTML para revisión privada. Ver [especificación de remediación](../../evidence/sprint-005-qa-harness-review.md). Mantener presupuesto USD 0, PR #5 abierto, sin waivers, CI remoto, merge, despliegue, release ni S006. Resultados QR-005-01–10 reportados no constituyen aceptación independiente; seguridad, reporte y trazabilidad sujetos a remediación.
