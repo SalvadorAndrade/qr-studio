@@ -5,7 +5,7 @@
 - Main base autorizado: `df26b0f13ef75e31932213b0340c004dbfd4e6f9`.
 - HEAD autorizado al iniciar la remediación: `0a641bdfce66cfe24b83970374ca1ec55a48b838`.
 - Alcance autorizado: protección de contraseña Wi-Fi, validación de teléfono vCard, robustez Unicode/serialización y cobertura responsive/accesibilidad de los seis tipos.
-- Estado: cuatro remediaciones implementadas y verificadas; PR #2 actualizado y abierto. La verificación final del HEAD remoto se completa después de publicar este checkpoint.
+- Estado: cuatro remediaciones implementadas y verificadas; PR #2 actualizado y abierto. El HEAD local, la rama remota y el HEAD del PR se verificaron iguales después de publicar este checkpoint.
 - DC-008 a DC-013, CA-002-01 a CA-002-10 y ADR-0004 permanecen vigentes. No se cambió motor QR, dependencia, lockfile ni código fuera del alcance.
 - No merge, CI remoto, despliegue ni Sprint 003.
 
