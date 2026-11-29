@@ -1,11 +1,12 @@
 import { spawn, execFileSync } from 'node:child_process'
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve } from 'node:path'
 
 const repoRoot = resolve(process.cwd())
 const artifactRoot = resolve(process.env.QA_ARTIFACTS_DIR ?? '.qa-artifacts')
 const artifactHostRoot = resolve(process.env.QA_ARTIFACTS_HOST_DIR ?? artifactRoot)
-const dockerArtifactRoot = join(artifactRoot, 'docker-run')
+const dockerRunId = new Date().toISOString().replace(/[^0-9TZ]/gu, '')
+const dockerArtifactRoot = join(artifactRoot, `docker-run-${dockerRunId}`)
 const logs = join(artifactRoot, 'logs')
 const timeoutValues = { config: 30_000, version: 30_000, appBuild: 600_000, qaRun: 3_600_000, inspect: 30_000, teardown: 120_000 }
 
@@ -84,7 +85,7 @@ const composeFile = await readFile(join(repoRoot, 'compose.yaml'), 'utf8').catch
 const baseReferences = {}
 for (const name of ['Dockerfile', 'Dockerfile.qa']) {
   const contents = await readFile(join(repoRoot, name), 'utf8').catch(() => '')
-  baseReferences[name] = [...contents.matchAll(/^FROM\s+([^\s]+)$/gimu)].map((match) => match[1])
+  baseReferences[name] = [...contents.matchAll(/^FROM\s+([^\s]+)(?:\s+AS\s+[^\s]+)?\s*$/gimu)].map((match) => match[1])
 }
 const blocker = qaRun.status === 'passed' ? null : qaRun.status !== 'blocked' ? qaRun.summary : appBuild.status !== 'passed' ? appBuild.summary : configuration.status !== 'passed' ? configuration.summary : preflight.summary || 'Docker QA was not executed.'
 const dockerResult = {
@@ -97,6 +98,7 @@ const dockerResult = {
   composeConfiguration: configuration,
   imageBaseReferences: baseReferences,
   compose: { appBuild, run: qaRun, images, teardown, privateNetworkConfigured: /internal:\s*true/u.test(composeFile), publishedPortsConfigured: /ports:/u.test(composeFile) },
+  artifactDirectory: relative(artifactRoot, dockerArtifactRoot),
   blocker,
   notRunRemotely: true,
 }

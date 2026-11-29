@@ -143,7 +143,7 @@ async function environmentSnapshot() {
   const dockerfiles = {}
   for (const name of ['Dockerfile', 'Dockerfile.qa']) {
     const contents = await readFile(join(repoRoot, name), 'utf8').catch(() => '')
-    dockerfiles[name] = [...contents.matchAll(/^FROM\s+([^\s]+)$/gimu)].map((match) => match[1])
+    dockerfiles[name] = [...contents.matchAll(/^FROM\s+([^\s]+)(?:\s+AS\s+[^\s]+)?\s*$/gimu)].map((match) => match[1])
   }
   const revision = process.env.GIT_COMMIT ?? gitValue(['rev-parse', 'HEAD'], 'unknown')
   const gitStatus = gitValue(['status', '--porcelain'], 'unknown')

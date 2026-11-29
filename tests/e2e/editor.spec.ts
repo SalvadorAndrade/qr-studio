@@ -296,11 +296,11 @@ test('editor is responsive, keyboard operable, accessible, and local-only', asyn
   await page.goto('/')
 
   await page.keyboard.press('Tab')
-  if (browserName === 'webkit') {
-    // The Playwright WebKit runtime uses macOS default keyboard access settings,
-    // which omit links from the Tab ring unless Full Keyboard Access is enabled.
+  if (browserName === 'webkit' && process.platform === 'darwin') {
+    // macOS default keyboard access settings can omit links from the Tab ring
+    // unless Full Keyboard Access is enabled. Linux WebKit includes the link.
     await expect(page.locator(':focus')).toHaveAccessibleName('Website address Required')
-    console.info('SPRINT005_KEYBOARD_NOTE WebKit macOS default skipped the header link in the Tab sequence; physical Safari keyboard access remains unverified.')
+    console.info('SPRINT005_KEYBOARD_NOTE macOS WebKit default skipped the header link in the Tab sequence; physical Safari keyboard access remains unverified.')
   } else {
     await expect(page.locator(':focus')).toHaveAccessibleName('QR Studio by Maginova Lab')
   }
