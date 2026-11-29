@@ -130,7 +130,7 @@ El aviso 4096 px usa texto visible, se asocia a la entrada personalizada por `ar
 2. El pico total de memoria y la estabilidad de exportaciones repetidas/cancelaciones/reintentos en hardware físico no se midieron en S004. Son gates obligatorios antes de release en S005.
 3. `qrcode` no emite ECI explícito. La decodificación local Unicode no sustituye pruebas de cámaras iOS/Android y lectores físicos previstos para S005.
 4. jsQR valida software a escalas probadas, no interoperabilidad semántica ni escaneabilidad universal.
-5. El margen de JS inicial es 4.46 kB gzip Vite; futuros cambios podrían exceder el presupuesto.
+5. El margen de JS inicial es 4.42 kB gzip Vite; futuros cambios podrían exceder el presupuesto.
 
 ## Estado de entrega
 
