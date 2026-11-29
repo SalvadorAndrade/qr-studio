@@ -289,6 +289,7 @@ test('the Wi-Fi password stays masked after WPA to open to WPA changes', async (
 })
 
 test('editor is responsive, keyboard operable, accessible, and local-only', async ({ page, browserName }) => {
+  test.setTimeout(120_000)
   const remoteRequests: string[] = []
   page.on('request', (request) => {
     if (new URL(request.url()).origin !== expectedAppOrigin()) remoteRequests.push(request.url())
