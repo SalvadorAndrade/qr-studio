@@ -5,7 +5,7 @@
 - Authorized reference before work: `5a2c37e74855816abee3191ad0762267872333f1`.
 - Verified `main` base: `3572570782b0b84a6b8666ee78ea4f7219422783`.
 - Implementation commit: `f585e99` (`fix: remediate QR editor contrast and logo geometry`).
-- Status: QR-003-01 through QR-003-06 implemented and verified locally; publication pending. Sprint 003 remains open. Product Owner visual review is still mandatory before acceptance.
+- Status: QR-003-01 through QR-003-06 implemented, verified locally, and published on the authorized branch; Sprint 003 remains open. Product Owner visual review is still mandatory before acceptance.
 - Scope: authorized remediations only. No dependency or lockfile changes, merge, remote CI, deployment, or Sprint 004 work.
 
 ## Evidence
@@ -29,4 +29,4 @@ See [architectural review](../evidence/sprint-003-review.md), [sprint results](.
 
 ## Handoff
 
-Implementer -> architect / Product Owner: publish the reviewed local changes on the authorized branch and update PR #3. Verify its remote head after publication. The next gates are independent architecture review and the Product Owner's visual review; do not mark Sprint 003 accepted before the latter. No merge, deployment, remote CI, or Sprint 004.
+Implementer -> architect / Product Owner: review the published code and evidence through PR #3. The final remote head is recorded in that PR and was verified after publication. The next gates are independent architecture review and the Product Owner's visual review; do not mark Sprint 003 accepted before the latter. No merge, deployment, remote CI, or Sprint 004.
