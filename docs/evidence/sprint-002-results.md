@@ -2,7 +2,7 @@
 
 ## Authorized remediation QR-002-01 to QR-002-04 — 2026-11-28
 
-**Current status:** Four authorized remediations and the full local test suite passed. The remediation working-tree diff is clean; the full PR diff has the pre-existing whitespace limitation recorded below. The initial Sprint 002 implementation record below is historical; this section is authoritative for the remediated state. The remediation started from the authorized branch HEAD `0a641bdfce66cfe24b83970374ca1ec55a48b838`. No dependency, lockfile, QR engine, or approved DC-008 to DC-013 decision changed.
+**Current status:** Four authorized remediations and the full local test suite passed. The remediation working-tree diff passed locally; the full PR diff previously reported one trailing space in the review document, now removed by the architect with PO authorization. A fresh local branch-wide git diff --check has not been executed. The initial Sprint 002 implementation record below is historical; this section is authoritative for the remediated state. The remediation started from the authorized branch HEAD `0a641bdfce66cfe24b83970374ca1ec55a48b838`. No dependency, lockfile, QR engine, or approved DC-008 to DC-013 decision changed.
 
 **Publication:** The remediation and evidence are published on the existing PR #2 branch. Local HEAD, the remote branch ref, and the PR head were verified equal after the final push; the PR remains open. No remote CI, merge, or deployment was performed.
 
@@ -28,7 +28,7 @@ Environment: Node.js `24.22.3`, npm `11.19.1`, Playwright `1.65.1`, Chromium `15
 | `npm run build` | Pass with Vite `8.4.0`. |
 | `npm run test:e2e` | Pass: 7 Playwright/Chromium tests, including six-form responsive/Axe sweep, Wi-Fi visibility regression, real UI QR round-trips, reduced-motion, local-only behavior, and refreshed desktop/mobile screenshots. |
 | `npm audit --audit-level=high` | Pass: 0 vulnerabilities. |
-| `git diff --check` | The remediation working-tree diff passes. The full `origin/main` to branch diff reports pre-existing trailing whitespace at `docs/evidence/sprint-002-review.md:22`; that unrelated review artifact was left unchanged to preserve the authorized scope. |
+| `git diff --check` | Historical local execution: remediation diff passed; full branch diff reported trailing whitespace in the review document. The architect subsequently removed that exact trailing space with PO authorization. Local full-diff command not rerun. |
 
 The expanded responsive test found no horizontal overflow at 360, 768, or 1440 pixels for any of the six forms. Axe reported zero violations for the tested mobile and desktop state of each type. Tab reached the first form control for each type; the type selector responded to Enter. Browser request monitoring found no external requests, and local/session storage remained empty. The reduced-motion test passed. Tests use synthetic values and `.test` addresses only.
 
@@ -58,16 +58,22 @@ Compared with the initial Sprint 002 build recorded below, JavaScript increased 
 | CA-002-07 | Pass with scope limit | The full six-form independent jsQR UI/SVG/PNG exact round-trip suite passed again. This demonstrates byte-level recovery in the test decoder only; it does not prove physical-reader or semantic interoperability. |
 | CA-002-08 | Pass | All six types checked at 360/768/1440; axe at 360 and 1440 per type; form labels, Tab reachability, Enter activation, and reduced-motion covered. No manual screen-reader claim. |
 | CA-002-09 | Pass | Existing no-external-request and empty-storage checks pass; Wi-Fi and other sensitive payload inspection remains explicit and is reset after changes. |
-| CA-002-10 | Needs review | `npm ci`, lint, typecheck, 71 unit tests, build, 7 E2E tests, and audit pass. The remediation diff itself passes `git diff --check`, but the full `origin/main` to branch diff reports the pre-existing trailing space at `docs/evidence/sprint-002-review.md:22`. This unrelated artifact was not edited. No remote CI was run. |
+| CA-002-10 | Pending final diff verification | All listed local checks except the historical branch-wide whitespace check passed. The architect removed the reported whitespace with PO authorization; exact local command not rerun. No remote CI was run. |
 
 ### Current limitations and release gates
 
 - Unpaired UTF-16 surrogate code units are now rejected per field. ECI remains absent; exact decoding with jsQR does not establish physical-reader Unicode behavior. Keep the ECI and real-device reader matrix as a future release gate.
 - vCard phone validation is syntactic, keeps the original separators, and does not validate assignment or reachability. It intentionally does not impose E.164 on vCard and does not change the separate canonical Phone payload contract.
 - Axe and browser keyboard checks are automated; manual screen-reader and physical camera tests were not performed.
-- The branch-wide `git diff --check origin/main...HEAD` check cannot pass until the existing trailing whitespace in `docs/evidence/sprint-002-review.md:22` is corrected. That file is outside this four-finding remediation scope; all newly changed files pass `git diff --check`.
+- The historical branch-wide whitespace defect was corrected with subsequent PO authorization. A new local full-diff execution is not claimed.
 - The QR engine and its Q-level capacity behavior remain unchanged. No new runtime/development dependency was added.
 - Screenshots below were refreshed by the passing local Playwright capture test using the synthetic example URL. They show the application at desktop and mobile sizes; the per-form responsive coverage is established by automated tests rather than a screenshot set for every form.
+
+---
+
+## Historical baseline — initial implementation before remediation
+
+The sections below preserve the original 46-unit-test / 7-E2E baseline and 415.57 kB JavaScript measurement for comparison only. They do not describe current acceptance, current diff status, or final build metrics. The current section above supersedes them.
 
 **Initial implementation status at the prior evidence commit:** READY FOR REVIEW at that time. This historical status predates the authorized remediation above. No merge, remote CI, or deployment was performed for that earlier delivery.
 **Repository:** `SalvadorAndrade/qr-studio`

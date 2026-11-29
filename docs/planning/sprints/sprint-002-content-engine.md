@@ -1,6 +1,6 @@
 # Sprint 002 — QR Content Engine
 
-**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Remediación QR-002-01 a QR-002-04 autorizada por el PO; pendiente de revisión final. Merge, CI remoto, deploy y Sprint 003 no autorizados.
+**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Remediación QR-002-01 a QR-002-04 autorizada por el PO; revisión estática final favorable, aceptación PO pendiente. Merge, CI remoto, deploy y Sprint 003 no autorizados.
 **Base funcional:** Sprint 001 cerrado mediante PR #1, squash edb0afb7caff1c2948263b72450ccace08300548.
 **Rama autorizada:** sprint/002-content-engine. Codex puede crearla desde main tras verificar el commit de autorización.
 
