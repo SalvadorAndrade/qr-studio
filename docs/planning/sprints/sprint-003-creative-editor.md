@@ -1,6 +1,6 @@
 # Sprint 003 — Creative Editor
 
-**Estado:** APROBADO — diseño, decisiones DC-014 a DC-021 e implementación autorizados por PO el 2026-11-28. Priorizar calidad visual, rendimiento y escaneabilidad. Merge, CI remoto, despliegue y Sprint 004 no autorizados.
+**Estado:** APROBADO — diseño, decisiones DC-014 a DC-021 e implementación autorizados por PO el 2026-11-28. Priorizar calidad visual, rendimiento y escaneabilidad. Remediación QR-003-01 a QR-003-06 autorizada; revisión final pendiente. Merge, CI remoto, despliegue y Sprint 004 no autorizados.
 **Base funcional:** Sprint 002 cerrado por squash PR #2, 4f400dcff5e8a1167cc36890845aa2b29b80500b.
 **Rama autorizada:** sprint/003-creative-editor; Codex puede crearla desde main tras verificar el commit de autorización.
 
@@ -41,6 +41,10 @@ T7. Ejecutar npm ci, lint, typecheck, unit, build, E2E, audit y git diff --check
 | CA-003-10 | UI premium, responsive 360/768/1440, labels, teclado, focus, Axe, reduced-motion, capturas reales; revisión visual PO antes de aceptación. |
 | CA-003-11 | Sin requests externos/persistencia/logs sensibles, archivos locales, object URLs revocadas; presupuesto bundle y mediciones documentados. |
 | CA-003-12 | Batería local completa y diff check limpios, evidencias, ADR propuesto y checkpoint publicados en PR. |
+
+## Remediación autorizada — 2026-11-28
+
+PO autoriza exclusivamente QR-003-01 a QR-003-06 descritos en [revisión arquitectónica](../../evidence/sprint-003-review.md). Mantener DC-014 a DC-021 y CA-003-01 a CA-003-12. Actualizar PR #3 existente; revisión visual del propietario y aceptación de ADR-0005 siguen pendientes. No iniciar Sprint 004.
 
 ## Fuera de alcance
 Descarga UI, PDF, QR dinámicos, backend, cuentas, tracking, almacenamiento, imágenes remotas, SVG subido, nuevos tipos, animación de QR, librería de encoder adicional, CI remoto, Render, implementación de Portfolio Showcase S006. No ampliar catálogo si retrasa entrega.
