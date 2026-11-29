@@ -12,7 +12,7 @@ import { generatePortableReview, verifyPortableReview } from './portable-report.
 
 const DEFAULT_ARTIFACT_BASE = '.qa-artifacts/runs'
 const PATH_SENSITIVE = /(?:^|\s)(?:\/(?:Users|home|private|tmp|var\/folders)\/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+)/giu
-const TIMEOUT = { harness: 180_000, audit: 600_000, docker: 60_000, config: 30_000, appBuild: 900_000, qa: 90 * 60_000, teardown: 120_000 }
+const TIMEOUT = { harness: 180_000, audit: 600_000, docker: 60_000, config: 30_000, appBuild: 900_000, qaImageBuild: 4 * 60 * 60_000, qa: 90 * 60_000, teardown: 120_000 }
 const MAIN_EVIDENCE = [
   'audit.json', 'playwright-results.json',
   'privacy/chromium.json', 'privacy/firefox.json', 'privacy/webkit.json',
@@ -175,7 +175,12 @@ export async function executeDockerQa({
       shouldComposeDown = true
       const appBuild = await executeStep('appBuild', composeArgs(projectName, ['up', '-d', '--build', 'app']), TIMEOUT.appBuild)
       if (appBuild.status === 'passed') {
-        await executeStep('qaRun', composeArgs(projectName, ['run', '--rm', 'qa']), TIMEOUT.qa)
+        const qaImageBuild = await executeStep('qaImageBuild', composeArgs(projectName, ['build', 'qa']), TIMEOUT.qaImageBuild)
+        if (qaImageBuild.status === 'passed') {
+          await executeStep('qaRun', composeArgs(projectName, ['run', '--no-build', '--rm', 'qa']), TIMEOUT.qa)
+        } else {
+          execution.blocker = 'QA image build failed or exceeded its cold-build timeout.'
+        }
       } else {
         execution.blocker = 'Application image build or health check failed.'
       }
@@ -216,11 +221,12 @@ export async function executeDockerQa({
   execution.compose.privateNetworkConfigured = /internal:\s*true/u.test(await readFile(join(repositoryRoot, 'compose.yaml'), 'utf8').catch(() => ''))
   execution.compose.publishedPortsConfigured = /^\s{4}ports\s*:/mu.test(await readFile(join(repositoryRoot, 'compose.yaml'), 'utf8').catch(() => ''))
   execution.finishedAt = now().toISOString()
-  execution.status = execution.steps.qaRun?.status === 'passed' && execution.steps.teardown?.status === 'passed' ? 'passed' : execution.steps.preflight?.status === 'blocked' ? 'blocked' : 'failed'
+  execution.status = execution.steps.qaImageBuild?.status === 'passed' && execution.steps.qaRun?.status === 'passed' && execution.steps.teardown?.status === 'passed' ? 'passed' : execution.steps.preflight?.status === 'blocked' ? 'blocked' : 'failed'
   execution.steps.harnessTests = execution.steps.negativeHarnessTests
   execution.steps.audit = execution.steps.onlineAudit
   execution.steps.composeConfig = execution.steps.configuration
   execution.steps.appBuild = execution.steps.appBuild ?? { status: 'blocked', exitCode: null }
+  execution.steps.qaImageBuild = execution.steps.qaImageBuild ?? { status: 'blocked', exitCode: null }
   execution.steps.qaRun = execution.steps.qaRun ?? { status: 'blocked', exitCode: null }
   execution.steps.imageInspect = ['app', 'qa'].every((kind) => execution.images[kind]?.id && execution.steps[`inspect-${kind}-image`]?.status === 'passed') ? { status: 'passed', exitCode: 0 } : { status: 'failed', exitCode: 1 }
   execution.steps.configuration = execution.steps.configuration ?? { status: 'blocked', exitCode: null }
@@ -291,6 +297,7 @@ export async function executeDockerQa({
       preflight: execution.steps.preflight,
       configuration: execution.steps.configuration,
       appBuild: execution.steps.appBuild,
+      qaImageBuild: execution.steps.qaImageBuild,
       qaRun: execution.steps.qaRun,
       teardown: execution.steps.teardown,
       imageInspect: execution.steps.imageInspect,
@@ -360,7 +367,7 @@ export async function executeDockerQa({
   await writeJsonAtomic(join(runDirectory, 'run.json'), run)
 
   const reportFiles = await Promise.all(['index.html', 'report.json', 'summary.md'].map(async (name) => outputResult(name, join(runDirectory, 'reports', name))))
-  const finalDockerContract = { ...dockerContract, steps: { ...dockerContract.steps, teardown: execution.steps.teardown, negativeHarnessTests: execution.steps.negativeHarnessTests, runnerManifestIntegrity: execution.steps.runnerManifestIntegrity, auditEvidenceIntegrity: execution.steps.auditEvidenceIntegrity, resources: execution.steps.resources, composeVersion: execution.steps.composeVersion, evidenceHashVerification: { status: manifest.evidenceVerification.status, exitCode: manifest.evidenceVerification.passed ? 0 : 1 } } }
+  const finalDockerContract = { ...dockerContract, steps: { ...dockerContract.steps, qaImageBuild: execution.steps.qaImageBuild, teardown: execution.steps.teardown, negativeHarnessTests: execution.steps.negativeHarnessTests, runnerManifestIntegrity: execution.steps.runnerManifestIntegrity, auditEvidenceIntegrity: execution.steps.auditEvidenceIntegrity, resources: execution.steps.resources, composeVersion: execution.steps.composeVersion, evidenceHashVerification: { status: manifest.evidenceVerification.status, exitCode: manifest.evidenceVerification.passed ? 0 : 1 } } }
   const finalValidation = evaluateRunContract({ run, docker: finalDockerContract, audit: auditEvidenceForContract, playwright: playwrightResults, stressByEngine, privacy, manifest, diffCheck: diffResult, reportOutputs: reportFiles })
   const manifestHashesValid = await verifyEvidenceHashes(runDirectory, manifest.evidence)
   const outputsComplete = reportFiles.every((file) => file.status === 'present')

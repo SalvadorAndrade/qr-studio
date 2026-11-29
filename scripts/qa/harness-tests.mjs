@@ -81,7 +81,7 @@ function validContractFixture(identity = runId, revision = commit) {
   const docker = {
     runId: identity, commit: revision, compose: { privateNetworkConfigured: true, publishedPortsConfigured: false, resourcesStillRunning: false },
     images: Object.fromEntries(['app', 'qa'].map((kind) => [kind, { id: imageIds[kind], labels: { 'com.qrstudio.qa.run-id': identity, 'org.opencontainers.image.revision': revision } }])),
-    steps: Object.fromEntries(['preflight', 'resources', 'composeVersion', 'configuration', 'appBuild', 'qaRun', 'teardown', 'imageInspect', 'negativeHarnessTests', 'runnerManifestIntegrity', 'auditEvidenceIntegrity', 'evidenceHashVerification'].map((id) => [id, { status: 'passed', exitCode: 0 }])),
+    steps: Object.fromEntries(['preflight', 'resources', 'composeVersion', 'configuration', 'appBuild', 'qaImageBuild', 'qaRun', 'teardown', 'imageInspect', 'negativeHarnessTests', 'runnerManifestIntegrity', 'auditEvidenceIntegrity', 'evidenceHashVerification'].map((id) => [id, { status: 'passed', exitCode: 0 }])),
   }
   return { run, docker, audit, playwright: browserResults({ identity, revision }), stressByEngine: Object.fromEntries(['chromium', 'firefox', 'webkit'].map((engine) => [engine, validStress(engine, identity, revision)])), privacy: validPrivacy(identity), manifest, diffCheck: { status: 'passed', exitCode: 0, output: '', baseCommit: manifest.baseCommit } }
 }
@@ -104,7 +104,7 @@ function blockedAuditStub() {
   }
 }
 
-function dockerStub({ build = 'passed', qa = 'passed', down = 'passed', leaveResources = false, runId: dockerRunId = runId, commit: dockerCommit = commit } = {}) {
+function dockerStub({ build = 'passed', qaImageBuild = 'passed', qa = 'passed', down = 'passed', leaveResources = false, runId: dockerRunId = runId, commit: dockerCommit = commit } = {}) {
   return async (_command, args) => {
     if (args[0] === '--test') return { status: 'passed', exitCode: 0, output: 'negative harness suite passed', logPath: null }
     if (args[0] === 'version') return { status: 'passed', exitCode: 0, output: '28.3.2', logPath: null }
@@ -117,6 +117,7 @@ function dockerStub({ build = 'passed', qa = 'passed', down = 'passed', leaveRes
     if (args[0] === 'compose' && args.includes('version')) return { status: 'passed', exitCode: 0, output: '2.38.2', logPath: null }
     if (args[0] === 'compose' && args.includes('config')) return { status: 'passed', exitCode: 0, output: '', logPath: null }
     if (args[0] === 'compose' && args.includes('up')) return { status: build, exitCode: build === 'passed' ? 0 : 1, output: '', logPath: null }
+    if (args[0] === 'compose' && args.includes('build')) return { status: qaImageBuild, exitCode: qaImageBuild === 'passed' ? 0 : 1, output: '', logPath: null }
     if (args[0] === 'compose' && args.includes('run')) return { status: qa, exitCode: qa === 'passed' ? 0 : 1, output: '', logPath: null }
     if (args[0] === 'compose' && args.includes('down')) return { status: down, exitCode: down === 'passed' ? 0 : 1, output: '', logPath: null }
     if (args[0] === 'compose' && args.includes('ps')) return { status: 'passed', exitCode: 0, output: leaveResources ? 'qr-s005-owned-container' : '', logPath: null }
@@ -317,6 +318,7 @@ test('blocked second orchestration preserves historical PASS and still writes a 
 test('build, missing QA run record, report generation and teardown failures always return nonzero', async (t) => {
   const scenarios = [
     { name: 'build', build: 'failed', expected: 'failed' },
+    { name: 'QA image build', build: 'passed', qaImageBuild: 'failed', expected: 'failed' },
     { name: 'QA missing run record', build: 'passed', qa: 'passed', expected: 'blocked' },
     { name: 'teardown', build: 'passed', qa: 'passed', down: 'failed', expected: 'failed' },
   ]
@@ -332,6 +334,7 @@ test('build, missing QA run record, report generation and teardown failures alwa
       assert.equal(await (await import('node:fs/promises')).stat(join(result.runDirectory, 'run.json')).then(() => true).catch(() => false), true)
       assert.equal(JSON.parse(await readFile(join(result.runDirectory, 'run.json'), 'utf8')).browsers?.chromium, undefined)
     }
+    if (scenario.name === 'QA image build') assert.equal(result.docker.steps.qaImageBuild.status, 'failed')
     if (scenario.name === 'teardown') assert.equal(result.docker.steps.teardown.status, 'failed')
   }
   const { root } = await makeTestRoot(t)
