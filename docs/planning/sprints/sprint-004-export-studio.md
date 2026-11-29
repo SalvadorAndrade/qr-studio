@@ -1,6 +1,6 @@
 # Sprint 004 — Export Studio
 
-**Estado:** APROBADO — diseño, DC-022 a DC-028 e implementación autorizados por PO el 2026-11-28, incluida promoción de jsqr@1.4.0 a runtime diferido. Merge, CI remoto, despliegue y S005 no autorizados.
+**Estado:** APROBADO — diseño, DC-022 a DC-028 e implementación autorizados por PO el 2026-11-28, incluida promoción de jsqr@1.4.0 a runtime diferido. Remediación QR-004-01 a QR-004-05 autorizada; revisión final pendiente. Merge, CI remoto, despliegue y S005 no autorizados.
 **Base funcional:** Sprint 003 cerrado, squash PR #3 64d85908d30fbe8ce4485e1bf659f3127e127a12.
 **Rama autorizada:** sprint/004-export-studio; Codex puede crearla desde main tras verificar autorización.
 
@@ -40,6 +40,10 @@ T7. Ejecutar npm ci, lint, typecheck, unit, build, E2E, audit (indicar online/of
 | CA-004-10 | Privacidad local sin persistencia ni transmisión de datos, incluyendo worker y carga lazy; no logs sensibles, recursos liberados. |
 | CA-004-11 | Presupuesto inicial/lazy, mediciones de tiempos y memoria, metodología y limitaciones documentados; no UI bloqueada de forma evitable. |
 | CA-004-12 | Batería local completa, diff check final, ADR-0006 propuesto, resultados y checkpoint en PR. |
+
+## Remediación autorizada — 2026-11-28
+
+PO autoriza exclusivamente QR-004-01 a QR-004-05 descritos en [revisión arquitectónica](../../evidence/sprint-004-review.md). Mantener DC-022 a DC-028 y CA-004-01 a CA-004-12. CA-004-11: medición del pico total de memoria y estabilidad en dispositivos físicos trasladada expresamente a S005 como gate obligatorio de release; el buffer RGBA medido no sustituye el pico. El resto del criterio sigue exigible en S004. Mantener 1024 px default y 4096 px máximo, con aviso de consumo elevado. No iniciar S005 ni aceptar ADR-0006 por esta autorización. Publicar en PR #4 existente.
 
 ## Fuera de alcance
 PDF, JPG, EPS, ZIP, impresión profesional/DPI, lotes, clipboard, QR dinámico, backend, cuentas, persistencia, telemetría, nuevos payloads, nuevos estilos, despliegue, CI remoto, S005 y Portfolio Showcase S006. No dependencia nueva distinta de la promoción explícitamente autorizada de jsQR; cualquier excepción requiere PO.

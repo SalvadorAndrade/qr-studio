@@ -18,6 +18,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "jsqr": "1.4.0",
     "lucide-react": "1.83.0",
     "motion": "14.14.0",
     "qrcode": "1.5.4",
@@ -39,7 +40,6 @@
     "eslint": "10.16.0",
     "globals": "17.14.0",
     "jsdom": "29.0.0",
-    "jsqr": "1.4.0",
     "pngjs": "7.0.0",
     "tailwindcss": "4.3.5",
     "typescript": "5.9.3",

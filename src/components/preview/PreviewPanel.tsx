@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, CircleCheck, CircleHelp, LockKeyhole, QrCode, ScanLine, ShieldCheck, TriangleAlert } from 'lucide-react'
 import GlareHover from '../react-bits/GlareHover'
+import { ExportPanel } from '../export/ExportPanel'
 import type { QRDesignQuality } from '../../qr/quality'
 import type { QRDesign } from '../../qr/design'
 import type { ContentKind, PayloadBuildResult } from '../../payloads/types'
@@ -73,6 +74,7 @@ export function PreviewPanel({ kind, payloadResult, payload, matrix, svg, error,
       </GlareHover>
 
       <div className="local-assurance"><span className="assurance-icon"><ShieldCheck size={16} aria-hidden="true" /></span><span><strong>Your content stays yours.</strong><small>Built in your browser. Nothing is sent or saved.</small></span><CircleHelp className="assurance-help" size={15} aria-hidden="true" /></div>
+      <ExportPanel payload={payload} svg={svg} design={design} matrix={matrix} quality={quality} />
     </section>
   )
 }
