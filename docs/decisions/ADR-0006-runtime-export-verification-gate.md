@@ -46,3 +46,19 @@ En Chromium 159 probado en este sprint, `createImageBitmap(new Blob(svg, {type: 
 ## Revisión requerida
 
 El arquitecto y Product Owner deben revisar la limitación de render SVG específica del navegador y el riesgo del pico total de memoria antes de aceptar este ADR. El ADR permanece propuesto hasta esa revisión; no modifica las decisiones DC-022 a DC-028 aprobadas.
+
+## Remediación QR-004 — evidencia y excepción aprobada
+
+El 2026-11-29 se implementaron las remediaciones autorizadas QR-004-01 a QR-004-05:
+
+- El hook asigna identidad monotónica por intento y descarta callbacks tardíos aunque una solicitud posterior use el mismo snapshot.
+- El servicio mantiene una sola preparación gráfica pendiente. Después de cancelación o timeout no inicia otro `Image.decode()` hasta que el anterior resuelve o falla; bitmap obsoleto se cierra antes de liberar el turno. Las APIs del navegador que no aceptan señal de aborto no se presentan como cancelables.
+- La verificación SVG deriva una copia desde el Blob SVG exacto y solo ajusta las dimensiones intrínsecas a la resolución aprobada. El bitmap de entrada debe tener exactamente 1024/2048 px; no se amplía un raster de baja resolución. El Blob SVG descargable permanece idéntico al SVG canónico.
+- Una función compartida comprueba bytes UTF-8 y texto exacto del decoder. Mismatch, null o excepción bloquean la preparación. La evidencia incluye comparación directa, E2E de carreras y archivos descargados.
+- La interfaz avisa de consumo alto en 4096 px. El archivo final se sigue verificando sin downsampling; se observa un buffer RGBA de 64 MiB por lectura.
+
+Por autorización expresa del Product Owner, la medición del pico total de memoria y la estabilidad en hardware físico se trasladan a Sprint 005 como gate obligatorio previo al release. No se midieron ni se sustituyeron por el buffer RGBA. Sprint 005 comprobará observabilidad, metodología, exportaciones repetidas y ciclos de cancelación/reintento con dispositivos físicos; si el pico total no puede medirse, debe documentarse el límite y solicitar decisión explícita al PO antes del release.
+
+Los resultados de esta remediación se registran en [`sprint-004-results.md`](../evidence/sprint-004-results.md); las pruebas locales reportadas son 115 unit tests y 27 E2E. El presupuesto final Vite inicial es 150.43 kB gzip (límite 154.85 kB); Worker+jsQR medido con zlib gzip nivel 9 es 48,574 bytes (objetivo 75 kB). La comparación de métricas y sus métodos está documentada por separado.
+
+Esta evidencia no convierte ADR-0006 en aceptado. El decoder sigue demostrando round-trip de software, no interoperabilidad física; `qrcode@1.5.4` no emite ECI explícito. El ADR permanece **propuesto**, pendiente de revisión arquitectónica y del Product Owner.
