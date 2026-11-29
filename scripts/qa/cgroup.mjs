@@ -109,7 +109,8 @@ export async function measureCgroupSession(run, { sampleMs = 100, baselineSecond
   await sampler
   const afterRecovery = await sampleState(cgroup)
   const sampledPeak = sampled.reduce((peak, entry) => Math.max(peak, entry.value), startState.memoryCurrent ?? 0)
-  const memoryPeakBytes = Math.max(sampledPeak, commandEnd.memoryPeak ?? 0, afterRecovery.memoryPeak ?? 0)
+  const lifetimeCgroupPeakBytes = Math.max(commandEnd.memoryPeak ?? 0, afterRecovery.memoryPeak ?? 0) || null
+  const sessionCgroupPeakBytes = peakReset.accepted ? Math.max(sampledPeak, lifetimeCgroupPeakBytes ?? 0) || null : null
   const intervalSorted = [...sampleIntervals].sort((a, b) => a - b)
   const percentile = (values, fraction) => values.length ? values[Math.min(values.length - 1, Math.floor((values.length - 1) * fraction))] : null
 
@@ -123,7 +124,13 @@ export async function measureCgroupSession(run, { sampleMs = 100, baselineSecond
     requestedSampleMs: sampleMs,
     actualSampleIntervalMs: { count: sampleIntervals.length, min: intervalSorted[0] ?? null, median: percentile(intervalSorted, 0.5), max: intervalSorted.at(-1) ?? null },
     baseline: { currentBytes: baseline.memoryCurrent, currentMinBytes: baselineSamples.length ? Math.min(...baselineSamples) : null, currentMaxBytes: baselineSamples.length ? Math.max(...baselineSamples) : null, events: baseline.events, cpu: baseline.cpu },
-    observed: { sampledCurrentPeakBytes: sampledPeak || null, cgroupPeakBytes: memoryPeakBytes || null, cgroupPeakReset: peakReset, sampleCount: sampled.length },
+    observed: {
+      sampledCurrentPeakBytes: sampledPeak || null,
+      cgroupPeakBytes: sessionCgroupPeakBytes,
+      cgroupLifetimePeakBytes: lifetimeCgroupPeakBytes,
+      cgroupPeakReset: peakReset,
+      sampleCount: sampled.length,
+    },
     afterCommand: { currentBytes: commandEnd.memoryCurrent, cgroupPeakBytes: commandEnd.memoryPeak, swapCurrentBytes: commandEnd.swapCurrent, events: commandEnd.events, cpu: commandEnd.cpu },
     afterRecovery: { currentBytes: afterRecovery.memoryCurrent, cgroupPeakBytes: afterRecovery.memoryPeak, swapCurrentBytes: afterRecovery.swapCurrent, events: afterRecovery.events, cpu: afterRecovery.cpu },
     limits: { memoryMaxBytes: startState.memoryLimit, swapMaxBytes: startState.swapLimit, cpuMax: startState.cpuMax },

@@ -12,6 +12,16 @@ const timeoutValues = { config: 30_000, version: 30_000, appBuild: 600_000, qaRu
 
 await mkdir(logs, { recursive: true })
 await mkdir(artifactHostRoot, { recursive: true })
+if (artifactHostRoot !== artifactRoot) {
+  const auditSource = join(artifactRoot, 'audit/latest.json')
+  const auditTarget = join(artifactHostRoot, 'audit/latest.json')
+  try {
+    await mkdir(dirname(auditTarget), { recursive: true })
+    await cp(auditSource, auditTarget, { force: true })
+  } catch {
+    // Keep the QA run explicit: a missing imported audit stays BLOCKED.
+  }
+}
 
 function commit() {
   try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repoRoot, encoding: 'utf8' }).trim() } catch { return 'unknown' }
