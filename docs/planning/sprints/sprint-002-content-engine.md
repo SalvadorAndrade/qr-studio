@@ -1,6 +1,6 @@
 # Sprint 002 — QR Content Engine
 
-**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Merge, CI remoto, deploy y Sprint 003 no autorizados.
+**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Remediación QR-002-01 a QR-002-04 autorizada por el PO; pendiente de revisión final. Merge, CI remoto, deploy y Sprint 003 no autorizados.
 **Base funcional:** Sprint 001 cerrado mediante PR #1, squash edb0afb7caff1c2948263b72450ccace08300548.
 **Rama autorizada:** sprint/002-content-engine. Codex puede crearla desde main tras verificar el commit de autorización.
 
@@ -38,6 +38,10 @@ T6. Ejecutar npm ci, lint, typecheck, test, build, test:e2e, audit y diff check 
 | CA-002-08 | 360/768/1440 px, teclado, labels, focus, contraste y reduced-motion; sin controles engañosos; capturas reales. |
 | CA-002-09 | Sin requests externos ni persistencia de contenido; comprobar seis tipos, especialmente Wi-Fi/vCard; no logs sensibles ni fixtures reales. |
 | CA-002-10 | npm ci/lint/typecheck/unit/build/E2E/diff check pasan localmente; audit y bundle documentados; checkpoint y PR publicados. |
+
+## Remediación autorizada — 2026-11-28
+
+El PO autoriza exclusivamente QR-002-01 a QR-002-04 descritos en [revisión arquitectónica](../../evidence/sprint-002-review.md). Mantener DC-008 a DC-013 y CA-002-01 a CA-002-10, sin ampliar el alcance. Publicar en PR #2 existente. No iniciar Sprint 003.
 
 ## Exclusiones
 Diseño avanzado, gradientes, logos, presets, descargas UI, nuevos tipos fuera de seis, backend, cuentas, tracking, almacenamiento, QR dinámico, Render, CI remoto. No instalar herramientas de continuidad ni copiar legado. Sin dependencias nuevas salvo justificación y autorización.

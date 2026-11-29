@@ -24,7 +24,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 2 — Payloads y flujo de creación
 
-[Sprint 002](sprints/sprint-002-content-engine.md): diseño y DC-008 a DC-013 aprobados; implementación ejecutada en `sprint/002-content-engine`, evidencia local disponible; PR pendiente de publicación/revisión.
+[Sprint 002](sprints/sprint-002-content-engine.md): diseño y DC-008 a DC-013 aprobados; implementación publicada en PR #2; revisión estática realizada y remediación QR-002-01 a QR-002-04 autorizada, cierre pendiente.
 
 - URL, texto, email, teléfono, Wi-Fi y vCard.
 - Validadores y serializadores por tipo.
