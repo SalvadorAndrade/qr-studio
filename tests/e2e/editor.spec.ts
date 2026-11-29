@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import jsQR from 'jsqr'
 import { PNG } from 'pngjs'
-import { qaScreenshotPath } from './artifacts'
+import { expectedAppOrigin, qaScreenshotPath } from './artifacts'
 
 const fixtures = [
   {
@@ -291,8 +291,7 @@ test('the Wi-Fi password stays masked after WPA to open to WPA changes', async (
 test('editor is responsive, keyboard operable, accessible, and local-only', async ({ page, browserName }) => {
   const remoteRequests: string[] = []
   page.on('request', (request) => {
-    const url = new URL(request.url())
-    if (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') remoteRequests.push(request.url())
+    if (new URL(request.url()).origin !== expectedAppOrigin()) remoteRequests.push(request.url())
   })
   await page.goto('/')
 
