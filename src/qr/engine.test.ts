@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createQrArtifact } from './engine'
+import { createQrArtifact, encodeMatrix, renderSvg } from './engine'
+import { DEFAULT_QR_DESIGN } from './design'
 
 describe('QR engine adapter', () => {
   it('creates a real versioned SVG with four quiet-zone modules', () => {
@@ -34,5 +35,28 @@ describe('QR engine adapter', () => {
 
   it('requires a non-empty payload', () => {
     expect(() => createQrArtifact('')).toThrow('A QR payload cannot be empty.')
+  })
+
+  it('keeps matrix encoding separate from appearance rendering', () => {
+    const matrix = encodeMatrix('separation fixture', 'Q')
+    const svg = renderSvg(matrix, { ...DEFAULT_QR_DESIGN, foreground: { kind: 'linear', start: '#1D4ED8', end: '#0F766E', angle: 45 } })
+    expect(matrix.data).toHaveLength(matrix.size ** 2)
+    expect(matrix.functionMask).toHaveLength(matrix.size ** 2)
+    expect(svg).toContain('<linearGradient')
+    expect(svg).not.toContain('separation fixture')
+  })
+
+  it('preserves a clear four-module quiet zone and exposes the four direction values safely', () => {
+    const matrix = encodeMatrix('quiet zone fixture')
+    const svg = renderSvg(matrix, DEFAULT_QR_DESIGN)
+    expect(svg).toContain(`viewBox="-4 -4 ${matrix.size + 8} ${matrix.size + 8}"`)
+    expect(svg).not.toContain('href="http')
+    expect(svg).toContain('shape-rendering="crispEdges"')
+  })
+
+  it('renders transparent backgrounds without adding an opaque white base', () => {
+    const matrix = encodeMatrix('transparent fixture')
+    const svg = renderSvg(matrix, { ...DEFAULT_QR_DESIGN, background: { kind: 'transparent' } })
+    expect(svg).not.toContain('<rect x="-4"')
   })
 })

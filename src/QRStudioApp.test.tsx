@@ -49,12 +49,24 @@ describe('QR Studio editor shell', () => {
   })
 
   it('does not re-encode an unchanged payload when the editor rerenders', () => {
-    const encode = vi.spyOn(qrEngine, 'createQrArtifact')
+    const encode = vi.spyOn(qrEngine, 'encodeMatrix')
     const { rerender } = render(<QRStudioApp />)
-    expect(encode).toHaveBeenCalledTimes(1)
+    encode.mockClear()
 
     rerender(<QRStudioApp />)
-    expect(encode).toHaveBeenCalledTimes(1)
+    expect(encode).not.toHaveBeenCalled()
+    encode.mockRestore()
+  })
+
+  it('does not re-encode when only the visual style changes', () => {
+    const encode = vi.spyOn(qrEngine, 'encodeMatrix')
+    render(<QRStudioApp />)
+    encode.mockClear()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dot' }))
+
+    expect(encode).not.toHaveBeenCalled()
+    expect(screen.getByTestId('qr-image')).toBeInTheDocument()
     encode.mockRestore()
   })
 
