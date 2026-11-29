@@ -1,0 +1,29 @@
+# Sprint 003 — Revisión arquitectónica y remediación autorizada
+
+Fecha: 2026-11-28. PR #3, rama sprint/003-creative-editor, HEAD revisado 025b1a3b63089c3b1d56d4203f1025af4998e299, base 3572570782b0b84a6b8666ee78ea4f7219422783. Resultado: NEEDS MINOR REMEDIATION. PO autoriza exclusivamente QR-003-01 a QR-003-06, priorizando calidad visual y escaneabilidad. No merge ni S004.
+
+## Hallazgos y criterios de regresión
+
+### QR-003-01 — Contraste con polaridad incorrecta (media)
+src/qr/quality.ts calcula contraste simétrico max/min y acepta blanco sobre negro pese a DC-017. Exigir luminancia de cada foreground sample estrictamente inferior a la del fondo efectivo, además de contraste >=4.5:1; aplicar a sólido, extremos y muestras de gradiente, y transparente compuesto sobre blanco. Mantener función de contraste simétrica si otros callers la requieren; la política de polaridad es independiente. Pruebas: inversión sólida, gradiente invertido o mixto, valores límite, fondos claros válidos, seis presets y recuperación de preview al corregir. No presentar diseño inválido como listo. CA-003-03/08.
+
+### QR-003-02 — Colisión parcial de logo con módulos reservados (media)
+src/qr/quality.ts logoCollidesWithFunctionModules usa centros de celda; puede omitir solapamiento parcial. Comprobar intersección de área entre rectángulo completo de cada módulo funcional y envolvente del backing, con padding y dimensiones idénticos al renderer. Compartir cálculo geométrico para impedir drift. Rechazar conservadoramente cualquier intersección de área positiva; documentar semántica de contacto de borde exacto y tolerancia numérica. Regresiones: intersección parcial sin centro, colisión central, borde, ausencia de colisión, distintos tamaños y matrices reales, preview bloqueado y recuperación. Mantener límite de 18% total y H. CA-003-04/06/08.
+
+### QR-003-03 — Inconsistencia ECC matriz/diseño (media)
+src/qr/engine.ts renderSvg recibe QRMatrix y QRDesign independientes; la guarda de logo usa solo ECC del diseño. Exigir coincidencia de matrix.errorCorrection con design.errorCorrection en el límite de validación/render, rechazar discrepancia sin re-encode implícito y con error controlado. Si se amplía contrato de evaluateQRDesign, actualizar callers/fixtures. Pruebas: matriz Q/diseño H con logo, discrepancias sin logo, matriz H/diseño H válida sin colisión, UI cambio ECC legítimo y memoización de apariencia. Mantener createQrArtifact compatible y único encoder. CA-003-02/05/06.
+
+### QR-003-04 — Aprovechamiento visual y acceso al preview (media, UX)
+Captura desktop muestra panel creativo muy largo y espacio vacío debajo de otros paneles; móvil exige desplazamiento entre preview y personalización. Compactar con secciones plegables accesibles (color, geometría, ECC, logo), preservando galería y controles, sin ocultar mensajes críticos. Mejorar acceso al preview: sticky en desktop donde sea viable, navegación/retorno a preview fácilmente alcanzable en móvil; evitar overlays que cubran campos, foco o QR. Elegir detalle de layout según viewport real; no rediseñar identidad ni añadir funciones. Verificar teclado/aria-expanded/focus, reduced-motion, overflow 360/768/1440, controles utilizables en paneles abiertos/cerrados y capturas antes/después o actualizadas. Revisar comportamiento real con scroll, no solo captura full-page. CA-003-10.
+
+### QR-003-05 — Presets legibles y reemplazo de logo (baja, UX)
+Evitar truncar nombres de presets, especialmente Monochrome Rounded, en desktop/tablet/móvil. Permitir wrapping y layout consistente; descripciones secundarias pueden condensarse sin perder sentido ni depender de hover. Añadir acción explícita Replace logo cuando exista uno aplicado; cancelar selección o archivo inválido no debe borrar logo previo, reemplazo solo tras aplicar candidato válido; re-selección del mismo archivo debe funcionar, reset/remove invalidan solicitudes pendientes. Mantener normalización local, confirmación H y guardas, sin almacenamiento. Pruebas reales de reemplazo/cancelación/rechazo/reintento y nombres accesibles/visibles. CA-003-06/07/10.
+
+### QR-003-06 — Métricas documentales inconsistentes (baja)
+CA-003-11 en sprint-003-results.md indica +9.04 kB gzip, pero 144.32 - 135.18 = +9.14 kB según build reportado. Reconciliar con nueva medición real de remediación; distinguir baseline S002, entrega inicial y entrega final, sin inventar cifras. Presupuesto máximo 160.18 kB JS gzip (+25 kB vs S002). CA-003-11/12.
+
+## Entrega y calidad
+Ejecutar npm ci, lint, typecheck, unit, build, E2E, audit (indicar online/offline real) y git diff --check origin/main...HEAD local después de evidencias finales. Repetir matriz independiente jsQR y pruebas específicas; documentar fallos y limitaciones. Refrescar capturas reales desktop/tablet/móvil, presets, gradiente, logo y advertencia cuando afectadas; preferir reemplazar imágenes vigentes en vez de duplicar. Añadir evidencia de scroll/paneles y reemplazo si necesaria. Mantener seis tipos, privacidad, rendimiento, licencias, QRDesign, único encoder, sin nuevas dependencias. Actualizar sprint-003-results.md, ADR-0005 si corresponde (estado propuesto), checkpoint y PR #3. No aprobar visualmente por el PO, fusionar, desplegar, ejecutar CI remoto, iniciar S004 ni implementar Portfolio Showcase.
+
+## Evidencia y límites del revisor
+Verificada: HEAD/base/PR, fuentes de renderer/quality/logo/hook y controles, pruebas unitarias relevantes, lista de archivos modificados, capturas reales desktop, móvil y presets. Reportada por Codex: 85 unit, 16 E2E, 18 Axe, bundle, tiempos y comandos locales. No ejecutados por arquitecto: batería local, interacción con app, CI remoto; cuatro capturas restantes no inspeccionadas. ECI, lectores físicos y rendimiento móvil siguen pendientes S005. La revisión visual del propietario sigue obligatoria.

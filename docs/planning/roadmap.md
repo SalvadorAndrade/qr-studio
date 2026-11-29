@@ -33,7 +33,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 3 — Diseño y render
 
-[Sprint 003 — Creative Editor](sprints/sprint-003-creative-editor.md): diseño y DC-014 a DC-021 aprobados; implementación autorizada el 2026-11-28, ejecución pendiente. Prioridad: calidad visual para portafolio y fidelidad de lectura.
+[Sprint 003 — Creative Editor](sprints/sprint-003-creative-editor.md): diseño y DC-014 a DC-021 aprobados; implementación publicada en PR #3; revisión inicial realizada y remediación QR-003-01 a QR-003-06 autorizada, aceptación pendiente. Prioridad: calidad visual para portafolio y fidelidad de lectura.
 
 - Modelo QRDesign.
 - Colores, fondo, estilos acotados de puntos/ojos.
