@@ -6,7 +6,7 @@
 - Rama: sprint/005-quality-engineering, creada desde main.
 - Base autorizada y verificada: 5a927ae3e96654a3cce8e3090681a1fcf400909f.
 - Commit de implementación automatizado: ec9fa9f265379c7ac255ecf60791be9618869824.
-- HEAD documental y PR: se publican con esta entrega y se verifican contra GitHub antes de cerrar la tarea.
+- Pull Request: [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), abierto hacia main. La rama ya está publicada; HEAD remoto se verificará tras esta actualización documental.
 - Sprint 005 está en NEEDS REVIEW. Pruebas automatizadas locales completadas; S005 no está aceptado, los gates físicos permanecen BLOCKED y no hay release aprobado.
 - Autorización PO: DC-029–DC-036, CA-005-01–CA-005-12, T1–T7; presupuesto adicional USD 0. Pruebas locales automatizadas y preparación de protocolo físico autorizadas. No merge, CI remoto, despliegue, release ni S006.
 

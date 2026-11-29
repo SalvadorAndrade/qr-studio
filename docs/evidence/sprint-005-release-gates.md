@@ -17,7 +17,7 @@ Fecha de corte: 2026-11-29. Rama sprint/005-quality-engineering. Commit de códi
 | CA-005-09 — Seguridad, privacidad, dependencias/licencias, ataques sintéticos y headers locales | PASS | Implementador | Unit/E2E, preview local y audit offline; 2026-11-29 | [Seguridad y privacidad](sprint-005-results.md#seguridad-privacidad-y-dependencias), ec9fa9f265379c7ac255ecf60791be9618869824 | npm audit --offline usa datos locales; headers solo viven en el preview, no en hosting. Verificación de red limitada a interacciones automatizadas. | Mantener límites de evidencia indicados; no desplegar headers de producción en S005. |
 | CA-005-10 — Accesibilidad, responsive, zoom, teclado y errores | BLOCKED | Implementador / Product Owner | Axe, teclado, reduced-motion, 360/768/1440 y viewport de 720 CSS px automatizados; 2026-11-29 | [E2E y limitaciones](sprint-005-results.md#limitaciones-y-observaciones), ec9fa9f265379c7ac255ecf60791be9618869824 | 720 CSS px aproxima ventana 1440 px a zoom 200%, no cambia zoom real; no hay revisión física de lector de pantalla. WebKit Tab depende de Full Keyboard Access. | PO ejecuta revisión manual de zoom/lector de pantalla en dispositivos objetivo; registra entorno, foco y resultado. |
 | CA-005-11 — Batería local, diff check y evidencia reproducible | PASS | Implementador | Node 24.22.3, npm 11.19.1; local; 2026-11-29 | [Comandos y resultados](sprint-005-results.md#comandos-locales-y-resultados), [diff check final](#verificación-final), commit probado ec9fa9f265379c7ac255ecf60791be9618869824 | CI remoto no ejecutado por restricción. | Ninguno local; la evidencia se valida y versiona en el commit documental del PR. |
-| CA-005-12 — Matriz, bloqueos/waivers, checklist, checkpoint y decisión del PO | PASS | Implementador / Product Owner | Documentación versionada en la rama del PR; 2026-11-29 | Esta matriz, [checklist](../operations/release-candidate-checklist-s005.md), [checkpoint](../operations/checkpoint.md), PR de Sprint 005 | PASS solo para preparación documental. No significa aceptación del Sprint ni aprobación del release. | PO revisa PR y decide aceptación; los gates BLOCKED requieren evidencia o waiver explícito antes de release. |
+| CA-005-12 — Matriz, bloqueos/waivers, checklist, checkpoint y decisión del PO | PASS | Implementador / Product Owner | Documentación versionada en la rama del PR; 2026-11-29 | Esta matriz, [checklist](../operations/release-candidate-checklist-s005.md), [checkpoint](../operations/checkpoint.md), [PR #5](https://github.com/SalvadorAndrade/qr-studio/pull/5) | PASS solo para preparación documental. No significa aceptación del Sprint ni aprobación del release. | PO revisa PR y decide aceptación; los gates BLOCKED requieren evidencia o waiver explícito antes de release. |
 
 ## Interpretación
 
@@ -29,7 +29,7 @@ Fecha de corte: 2026-11-29. Rama sprint/005-quality-engineering. Commit de códi
 
 ## Verificación final
 
-Verificación posterior al primer commit completo de evidencia: PASS, salida limpia en b000a0e9f2e678ccb31a91632db9fa0a2b78112c. Se repetirá sobre el HEAD final antes de publicar:
+Verificación posterior al primer commit completo de evidencia: PASS, salida limpia en b000a0e9f2e678ccb31a91632db9fa0a2b78112c. Se repite sobre el HEAD final después de cada actualización documental y antes de publicar:
 
     git diff --check origin/main...HEAD
 
