@@ -29,7 +29,7 @@ Fecha de corte: 2026-11-29. Rama sprint/005-quality-engineering. Commit de códi
 
 ## Verificación final
 
-Después de versionar resultados, checkpoint y evidencias, ejecutar en la rama:
+Verificación posterior al primer commit completo de evidencia: PASS, salida limpia en b000a0e9f2e678ccb31a91632db9fa0a2b78112c. Se repetirá sobre el HEAD final antes de publicar:
 
     git diff --check origin/main...HEAD
 
