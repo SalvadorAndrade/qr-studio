@@ -21,6 +21,7 @@ export default defineConfig({
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  metadata: { qaRunId: process.env.QA_RUN_ID ?? 'unassigned', commit: process.env.GIT_COMMIT ?? 'unknown' },
   reporter,
   outputDir: process.env.PLAYWRIGHT_OUTPUT_DIR ?? './test-results',
   use: {

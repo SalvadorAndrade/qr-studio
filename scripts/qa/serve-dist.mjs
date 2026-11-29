@@ -5,6 +5,8 @@ import { extname, resolve, sep } from 'node:path'
 const root = resolve(process.cwd(), 'dist')
 const port = Number.parseInt(process.env.PORT ?? '4173', 10)
 const sourceCommit = process.env.GIT_COMMIT ?? 'unknown'
+const sourceRunId = process.env.QA_RUN_ID ?? 'unassigned'
+const distManifest = JSON.parse(await readFile(resolve(process.cwd(), 'qa-dist-manifest.json'), 'utf8'))
 const contentTypes = new Map([
   ['.css', 'text/css; charset=utf-8'],
   ['.html', 'text/html; charset=utf-8'],
@@ -37,6 +39,7 @@ const securityHeaders = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'X-QRStudio-Revision': sourceCommit,
+  'X-QRStudio-Run-ID': sourceRunId,
 }
 
 const server = createServer(async (request, response) => {
@@ -44,6 +47,14 @@ const server = createServer(async (request, response) => {
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     response.writeHead(405, { Allow: 'GET, HEAD' }).end()
+    return
+  }
+
+  if (request.url === '/__qa/manifest' && request.method === 'GET') {
+    response.setHeader('Content-Type', 'application/json; charset=utf-8')
+    response.setHeader('Cache-Control', 'no-store')
+    response.writeHead(200)
+    response.end(JSON.stringify({ ...distManifest, runId: sourceRunId, commit: sourceCommit }))
     return
   }
 

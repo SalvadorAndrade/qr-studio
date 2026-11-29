@@ -117,6 +117,8 @@ test('production export stress sequence @stress', async ({ page }, testInfo) => 
   const externalRequests: string[] = []
   const result = {
     project,
+    runId: process.env.QA_RUN_ID ?? 'unassigned',
+    commit: process.env.GIT_COMMIT ?? 'unknown',
     startedAt: new Date().toISOString(),
     status: 'running',
     resolutionExports: [] as Array<{ resolution: number; wallMs?: number; phaseMetrics?: PhaseMetrics; artifact?: ArtifactResult; error?: string }>,

@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { expectedAppOrigin, qaScreenshotPath } from './artifacts'
 
 test('records production browser APIs, security headers, and local-only behavior', async ({ page, browser, browserName }) => {
@@ -37,6 +39,22 @@ test('records production browser APIs, security headers, and local-only behavior
   expect(runtime.localStorage).toEqual([])
   expect(runtime.sessionStorage).toEqual([])
   expect(remoteRequests).toEqual([])
+  if (process.env.QA_RUN_ID) {
+    const directory = join(process.env.QA_ARTIFACTS_DIR ?? '.qa-artifacts', 'privacy')
+    await mkdir(directory, { recursive: true })
+    await writeFile(join(directory, `${browserName}.json`), `${JSON.stringify({
+      runId: process.env.QA_RUN_ID,
+      project: browserName,
+      requestsObserved: true,
+      externalRequestCount: remoteRequests.length,
+      localStorage: runtime.localStorage,
+      sessionStorage: runtime.sessionStorage,
+      worker: runtime.worker,
+      offscreenCanvas: runtime.offscreenCanvas,
+      imageBitmap: runtime.imageBitmap,
+      download: runtime.download,
+    }, null, 2)}\n`, { flag: 'wx' })
+  }
 })
 
 test('captures the production editor at desktop and mobile sizes', async ({ page, browserName }) => {

@@ -2,16 +2,18 @@ name: qr-studio-s005-qa
 
 services:
   app:
-    image: qr-studio-s005-app:local
+    image: qr-studio-s005-app:${QA_RUN_ID:?QA_RUN_ID is required}
     build:
       context: .
       dockerfile: Dockerfile
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
+        QA_RUN_ID: ${QA_RUN_ID:?QA_RUN_ID is required}
     init: true
     environment:
       PORT: "4173"
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      QA_RUN_ID: ${QA_RUN_ID:?QA_RUN_ID is required}
     expose:
       - "4173"
     networks:
@@ -31,22 +33,26 @@ services:
     restart: "no"
 
   qa:
-    image: qr-studio-s005-qa:local
+    image: qr-studio-s005-qa:${QA_RUN_ID:?QA_RUN_ID is required}
     pull_policy: build
     build:
       context: .
       dockerfile: Dockerfile.qa
       args:
         GIT_COMMIT: ${GIT_COMMIT:-unknown}
+        QA_RUN_ID: ${QA_RUN_ID:?QA_RUN_ID is required}
     init: true
     depends_on:
       app:
         condition: service_healthy
     environment:
       GIT_COMMIT: ${GIT_COMMIT:-unknown}
+      QA_RUN_ID: ${QA_RUN_ID:?QA_RUN_ID is required}
+      QA_RUN_MANIFEST: /artifacts/run-manifest.json
+      QA_RUN_STARTED_AT: ${QA_RUN_STARTED_AT:?QA_RUN_STARTED_AT is required}
       QA_COMPOSE: "1"
       QA_ARTIFACTS_DIR: /artifacts
-      QA_IMPORTED_AUDIT: /artifacts/audit/latest.json
+      QA_AUDIT_PATH: /artifacts/audit.json
       QA_MEMORY_SAMPLE_MS: ${QA_MEMORY_SAMPLE_MS:-100}
       QA_BASELINE_SECONDS: ${QA_BASELINE_SECONDS:-10}
       QA_RECOVERY_SECONDS: ${QA_RECOVERY_SECONDS:-60}
@@ -62,7 +68,8 @@ services:
       EXPECTED_APP_ORIGIN: http://qr-studio.test:4173
     read_only: true
     volumes:
-      - "${QA_ARTIFACTS_HOST_DIR:-./.qa-artifacts}:/artifacts"
+      - "${QA_ARTIFACTS_HOST_DIR:?QA_ARTIFACTS_HOST_DIR must point to this run's directory}:/artifacts"
+      - "${QA_AUDIT_HOST_FILE:?QA_AUDIT_HOST_FILE must point to this run's audit.json}:/artifacts/audit.json:ro"
     networks:
       - qa-private
     user: "${QA_UID:-1000}:${QA_GID:-1000}"
