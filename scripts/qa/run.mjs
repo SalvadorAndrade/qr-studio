@@ -215,7 +215,7 @@ async function main() {
     await runCommand('lint', 'npm', ['run', 'lint'])
     await runCommand('typecheck', 'npm', ['run', 'typecheck'])
     await runCommand('unit-tests', 'npm', ['test'])
-    const build = await runCommand('production-build', 'npm', ['run', 'build'])
+    const build = await runCommand('production-build', 'npm', ['run', 'build'], { NODE_ENV: 'production' })
     if (build.status === 'passed') bundle = await bundleMetrics()
 
     await runCommand('e2e-three-engines', 'npx', ['playwright', 'test', '--grep-invert', '@stress'])
