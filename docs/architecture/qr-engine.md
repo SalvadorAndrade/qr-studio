@@ -10,7 +10,7 @@ Consumir una biblioteca QR mantenida desde un adaptador interno y no acoplar la 
 - **qr-code-styling:** candidato para estilos y exportación SVG/Canvas.
 - **Renderer SVG propio:** alternativa si la biblioteca de styling no ofrece control, consistencia o accesibilidad suficientes.
 
-No hay selección definitiva. La auditoría recomienda evaluar ambos candidatos; la elección debe basarse en pruebas de compatibilidad, mantenimiento, tamaño, licencia y paridad visual.
+Selección definitiva del encoder: qrcode@1.5.4 mediante ADR-0004, aceptado en Sprint 001; las alternativas anteriores son históricas. Sprint 003 propone separar matriz y renderer sin sustituir el encoder. ECI continúa pendiente de gate S005.
 
 ## Interfaz conceptual
 

@@ -1,6 +1,6 @@
 # Sprint 002 — QR Content Engine
 
-**Estado:** APROBADO — diseño, DC-008 a DC-013 e implementación autorizados por el Product Owner el 2026-11-28. Remediación QR-002-01 a QR-002-04 autorizada por el PO; revisión estática final favorable, aceptación PO pendiente. Merge, CI remoto, deploy y Sprint 003 no autorizados.
+**Estado:** CERRADO — aceptado por PO y fusionado mediante squash PR #2 el 2026-11-28.
 **Base funcional:** Sprint 001 cerrado mediante PR #1, squash edb0afb7caff1c2948263b72450ccace08300548.
 **Rama autorizada:** sprint/002-content-engine. Codex puede crearla desde main tras verificar el commit de autorización.
 
@@ -51,3 +51,7 @@ El round-trip de bytes no prueba que una cámara interprete mailto/tel/WIFI/vCar
 
 ## Entrega
 Codex: recuperar main y checkpoint; verificar autorización y crear rama autorizada, implementar T1–T6, publicar PR, evidencias en docs/evidence/sprint-002-results.md y checkpoint. Respuesta breve estado/PR/HEAD/bloqueos. No merge ni Sprint 003 sin autorización.
+
+## Cierre — 2026-11-28
+
+PO acepta Sprint 002 y limitaciones documentadas. PR #2 squash 4f400dcff5e8a1167cc36890845aa2b29b80500b, HEAD revisado 5e0c0cad0b7eb50eb51f0e86ee9a1c159227f91a. QR-002-01 a 04 resueltos por revisión estática. Codex reportó 71 unit, 7 E2E, 12 Axe, 18 combinaciones responsive y audit sin vulnerabilidades; JS 417.08 kB / 135.18 kB gzip. El arquitecto no reprodujo las pruebas ni inspeccionó visualmente las capturas. CA-002-07 aceptado con limitación ECI/lectores físicos; CA-002-10 aceptado con la limitación de que el comando local diff check no se repitió tras retirar el espacio final, aunque la inspección remota de las 1,376 líneas añadidas en 25 archivos no detectó esos defectos. No CI remoto ni despliegue. Gates S005 siguen vigentes. S003 solo planificación autorizada.

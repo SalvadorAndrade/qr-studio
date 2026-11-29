@@ -24,7 +24,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 2 — Payloads y flujo de creación
 
-[Sprint 002](sprints/sprint-002-content-engine.md): diseño y DC-008 a DC-013 aprobados; implementación publicada en PR #2; revisión estática realizada y remediación QR-002-01 a QR-002-04 revisada estáticamente y resuelta, aceptación final pendiente.
+[Sprint 002](sprints/sprint-002-content-engine.md): cerrado y fusionado mediante PR #2; seis tipos operativos, remediaciones aceptadas y limitaciones documentadas.
 
 - URL, texto, email, teléfono, Wi-Fi y vCard.
 - Validadores y serializadores por tipo.
@@ -32,6 +32,8 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 - Pruebas de Unicode, delimitadores y payload exacto.
 
 ## Fase 3 — Diseño y render
+
+[Sprint 003 — Creative Editor](sprints/sprint-003-creative-editor.md): plan propuesto, implementación NO autorizada. Prioridad: calidad visual para portafolio y fidelidad de lectura.
 
 - Modelo QRDesign.
 - Colores, fondo, estilos acotados de puntos/ojos.
