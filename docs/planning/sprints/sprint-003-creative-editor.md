@@ -1,6 +1,6 @@
 # Sprint 003 — Creative Editor
 
-**Estado:** APROBADO — diseño, decisiones DC-014 a DC-021 e implementación autorizados por PO el 2026-11-28. Priorizar calidad visual, rendimiento y escaneabilidad. Remediación QR-003-01 a QR-003-06 autorizada; revisión final pendiente. Merge, CI remoto, despliegue y Sprint 004 no autorizados.
+**Estado:** CERRADO — aceptación técnica y visual del PO, ADR-0005 aceptado y squash merge PR #3 el 2026-11-28.
 **Base funcional:** Sprint 002 cerrado por squash PR #2, 4f400dcff5e8a1167cc36890845aa2b29b80500b.
 **Rama autorizada:** sprint/003-creative-editor; Codex puede crearla desde main tras verificar el commit de autorización.
 
@@ -58,3 +58,7 @@ Codex recupera main y checkpoint, verifica autorización y crea rama autorizada,
 ## Autorización PO — 2026-11-28
 
 El propietario aprueba el diseño y DC-014 a DC-021, autoriza implementar T1–T7 y cumplir CA-003-01 a CA-003-12, priorizando calidad visual, rendimiento y escaneabilidad. La revisión visual real del producto es obligatoria antes de aceptación. Los límites aprobados son guardas conservadoras, no garantías universales de lectura. Cualquier cambio material, dependencia nueva o excepción requiere autorización adicional. No iniciar S004, desplegar, fusionar ni ejecutar CI remoto.
+
+## Cierre — 2026-11-28
+
+PO confirma haber revisado personalmente la aplicación, aprueba visualmente el Creative Editor, acepta ADR-0005 y limitaciones, autoriza squash merge PR #3 y planificación S004, no implementación. HEAD revisado 746d6fd70e70a060fc8783a09c5398bed3409f18; merge 64d85908d30fbe8ce4485e1bf659f3127e127a12. QR-003-01 a 06 resueltos por revisión estática; arquitecto inspeccionó cuatro capturas finales, no interactuó con app ni reprodujo pruebas. Codex reportó 89 unit, 19 E2E, 18 Axe sin infracciones, audit offline sin vulnerabilidades, JS 144.85 kB gzip (+9.67 vs S002). CA-003-10 visual aceptado por PO; CA-003-08 con limitaciones físicas/ECI aceptadas. Gates S005 vigentes. No CI remoto, despliegue ni implementación S004.

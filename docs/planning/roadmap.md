@@ -33,7 +33,7 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 3 — Diseño y render
 
-[Sprint 003 — Creative Editor](sprints/sprint-003-creative-editor.md): diseño y DC-014 a DC-021 aprobados; implementación publicada en PR #3; revisión inicial realizada y remediación QR-003-01 a QR-003-06 autorizada, aceptación pendiente. Prioridad: calidad visual para portafolio y fidelidad de lectura.
+[Sprint 003 — Creative Editor](sprints/sprint-003-creative-editor.md): cerrado y fusionado mediante PR #3; seis remediaciones aceptadas, revisión visual PO aprobada y ADR-0005 aceptado. Prioridad: calidad visual para portafolio y fidelidad de lectura.
 
 - Modelo QRDesign.
 - Colores, fondo, estilos acotados de puntos/ojos.
@@ -42,6 +42,8 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 - Paridad entre preview y SVG.
 
 ## Fase 4 — Exportación y release
+
+[Sprint 004 — Export Studio](sprints/sprint-004-export-studio.md): planificación autorizada, implementación NO autorizada. Gate local de validación del artefacto final y descargas SVG/PNG.
 
 - SVG canónico.
 - PNG con dimensiones seleccionables.
