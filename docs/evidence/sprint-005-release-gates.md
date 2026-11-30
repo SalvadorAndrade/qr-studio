@@ -2,6 +2,27 @@
 
 Fecha de evidencia automatizada: 2026-11-30. Rama `sprint/005-quality-engineering`. No hay excepciones ni waivers aprobados. La matriz no autoriza un release.
 
+## Corrida vigente — autorización final PO, 2026-11-30
+
+Run ID `qa-20261130t154122090z-059cc926d2b34108a7b65d78911a88d5`; commit `813610c87f53dc0219ada813de503c7260e5f7d0`; 15:41:22–16:04:46 UTC (23 min 24 s); Docker Compose exit 1. Resultado generado: **0 PASS / 6 FAIL / 6 BLOCKED / 0 WAIVER APPROVED**. E2E 97 passed, 2 skips autorizados, 0 failed. Estrés Chromium y Firefox PASS; WebKit FAIL por `dense-fixture-resolution-guard` (fixture 1,600 B, comprobación 2048 px `Error`) y timeout total de prueba de 180 s. Audit online PASS (295 paquetes, 0 vulnerabilidades); presupuestos PASS (150.75 kB Vite inicial, 48,574 B diferido gzip nivel 9). Gates físicos/manuales permanecen BLOCKED. Véase [reporte de la corrida y hashes](sprint-005-feature-freeze-results-2026-11-30.md#validación-final-autorizada--2026-11-30).
+
+| Criterio | Estado vigente | Nota |
+|---|---|---|
+| CA-005-01 | FAIL | Contrato Docker global falla por estrés WebKit. |
+| CA-005-02 | BLOCKED | Evidencia de navegadores físicos pendiente. |
+| CA-005-03 | BLOCKED | Escaneo físico de payloads pendiente. |
+| CA-005-04 | BLOCKED | Unicode/ECI requiere evaluación física y decisión PO. |
+| CA-005-05 | FAIL | El gate global registra evidencia de automatización fallida/incompleta. |
+| CA-005-06 | BLOCKED | Medición de memoria física pendiente. |
+| CA-005-07 | BLOCKED | Estrés físico pendiente. |
+| CA-005-08 | FAIL | Estrés de WebKit no completa el fixture denso de 2048 px. |
+| CA-005-09 | FAIL | Audit pasa, pero el criterio automatizado hereda el fallo global del runner. |
+| CA-005-10 | BLOCKED | Zoom real/lector de pantalla manual pendientes. |
+| CA-005-11 | FAIL | La corrida completa terminó exit 1. |
+| CA-005-12 | FAIL | Reporte/matriz generados con fallos; revisión/aceptación PO pendiente. |
+
+Los estados físicos permanecen `BLOCKED`; no hay waivers. No se repitió la ejecución ni se alteraron las evidencias.
+
 ## Última corrida automatizada — Feature Freeze
 
 Run ID `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`, commit `dcf56ff954ee2c3d03a29e7b601fce52fadb472d`, Docker arm64, 2026-11-30 UTC. La auditoría online dentro de ventana, E2E 97/2/0, estrés, bundles y evidencia individual pasaron; el contrato global FAIL por `EEXIST` al reabrir con `wx` las rutas de log de inspección de imágenes. Las correcciones de rutas y del timeout WebKit fueron validadas luego con pruebas dirigidas, pero no con segunda corrida completa. Estados de aceptación de esta corrida:

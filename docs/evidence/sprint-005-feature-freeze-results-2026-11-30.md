@@ -1,6 +1,15 @@
 # Sprint 005 — Feature Freeze final QA results
 
-**Estado: NEEDS REVIEW.** Una corrida completa Docker se ejecutó y preservó tal como terminó: FAIL por colisión de logs en la inspección posterior de las imágenes. La causa quedó corregida en el código y validada con regresiones dirigidas; no se inició una segunda corrida completa dentro del límite autorizado. Los gates físicos siguen `BLOCKED`, sin waiver.
+**Estado: NEEDS REVIEW.** La validación Docker autorizada más reciente terminó FAIL, exit 1, por el gate de fixture denso en estrés WebKit; no se repitió. Los seis gates físicos siguen `BLOCKED`, sin waiver.
+
+## Validación final autorizada — 2026-11-30
+
+- Run ID: `qa-20261130t154122090z-059cc926d2b34108a7b65d78911a88d5`; commit probado y HEAD autorizado al inicio: `813610c87f53dc0219ada813de503c7260e5f7d0`. Checkout limpio; tiempo total 23 min 24 s (15:41:22–16:04:46 UTC); `npm run qa:docker` terminó con exit code 1. No se ejecutó otra corrida.
+- Auditoría online, posterior a construir/verificar imágenes: PASS, 295 paquetes, 0 vulnerabilidades, 0 licencias sin declarar; Node 24.22.3/npm 11.19.1; SHA-256 lockfile `0fd7c784f8c2dcf83e397b2a7ea6d8cdf0a2f12fb53207b997f013cfd14be8da`.
+- Instalación, lint, typecheck, unit tests, build, pruebas negativas del harness, integridad del build servido, audit y E2E pasan. E2E: 97 passed, 2 skips autorizados, 0 failed. Chromium 159.0.8154.6, Firefox 159.0 y WebKit 27.2. Presupuesto inicial Vite 150.75 kB gzip (límite 154.85); diferido 48,574 B gzip nivel 9 (límite 75,000); ambos PASS.
+- Estrés Chromium y Firefox PASS: por motor 10 exportaciones 4096 px, 5 cancelaciones/reintentos y 5 cambios en vuelo; fixtures densos y descargas exactas pasaron. Estrés WebKit FAIL: la prueba alcanzó su timeout de 180 s. La evidencia reporta `dense-fixture-resolution-guard`: fixture UTF-8 1,600 B, versión 40; bloqueo a 512 px correcto, verificación 1024 PASS y 2048 FAIL (`2048:Error`). No se investigó ni corrigió la causa, conforme a la autorización de solo ejecutar y reportar.
+- Resultado del runner: 0 PASS, 6 FAIL, 6 BLOCKED, 0 waivers. Los seis gates físicos permanecen BLOCKED. Docker Compose terminó con recursos propios detenidos; sin CI remoto, merge, despliegue, release ni Sprint 006.
+- Reporte portable real (local, ignorado por Git): `.qa-artifacts/runs/qa-20261130t154122090z-059cc926d2b34108a7b65d78911a88d5/portable-review/`. HTML 909,266 B, SHA-256 `fa530ab765b337e9ef57d9fa1b021a0ffe05bcd26a6c678f1f037b9e1c446da4`; JSON 174,443 B, SHA-256 `9d7cb66e26e462ee0eccfde067777d3ac3ad689d8d1c62761ce3b7f7ee1d7dea`; Markdown 1,074 B, SHA-256 `dc84a514d173f575105b9c121bc09ec154e057cb68075b89fbe36deb44fa9f2c`. HTML offline pasó inspección; 2 capturas sintéticas. El reporte conserva los fallos y no se publicó como artefacto público.
 
 ## Identidad y alcance
 
