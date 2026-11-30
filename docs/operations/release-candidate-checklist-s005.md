@@ -2,15 +2,15 @@
 
 **Estado actual:** los gates automatizados y los gates físicos se separan en la [matriz de gates](../evidence/sprint-005-release-gates.md). Esta lista prepara la decisión de release; no la autoriza.
 
-## Corrida vigente QR-005-11–15
+## Corrida completa Feature Freeze más reciente
 
-- **Ejecución Docker:** FAIL, Run ID qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b. El runner devolvió exit 1.
-- **E2E:** 96 passed, 2 skips autorizados y 1 timeout WebKit en el test del SVG gradiente.
-- **Audit:** npm audit consultó online y registró 0 hallazgos, pero la evidencia excedió la frescura máxima de 30 minutos durante el build frío; el gate de la corrida quedó BLOCKED.
-- **Pruebas negativas:** 17/17 pasaron. Los presupuestos Vite/deferred, estrés por motor, integridad de archivos, reportes y teardown pasaron.
-- **Decisión actual:** no marcar el Sprint como satisfecho ni aprobar release. Investigar el timeout WebKit y repetir una corrida completa con audit vigente.
+- **Ejecución Docker:** FAIL, Run ID `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`, commit `dcf56ff954ee2c3d03a29e7b601fce52fadb472d`; exit 1 por `EEXIST` al reutilizar logs exclusivos en la inspección post QA.
+- **E2E:** 97 passed, 2 skips autorizados, 0 fallos. SVG gradiente WebKit seis payloads: 27.9 s PASS; después se ajustó solo el límite de ese test y la repetición dirigida pasó.
+- **Audit:** consulta online después del build e inspección preaudit; 0 hallazgos en 295 paquetes; 17 min 28.6 s de antigüedad al cierre, dentro de 30 min.
+- **Corrección posterior:** logs por fase separados; inspección Docker read-only confirmó mismos IDs/labels post QA. Harness 18/18, lint y regresión WebKit dirigida PASS. No se hizo segunda corrida completa; la corrección todavía no tiene una validación integral Docker.
+- **Decisión actual:** NEEDS REVIEW. No marcar el Sprint como satisfecho ni aprobar release. Cualquier corrida completa posterior requiere autorización; no reutilizar el reporte fallido como PASS.
 
-El detalle está en [QA Harness Hardening](../evidence/sprint-005-qa-harness-hardening.md). Los checkboxes de la sección siguiente corresponden a evidencia histórica del commit e90c86f y no cambian el estado de esta corrida vigente.
+El detalle está en [resultados Feature Freeze](../evidence/sprint-005-feature-freeze-results-2026-11-30.md) y [QA Harness Hardening](../evidence/sprint-005-qa-harness-hardening.md). Los checkboxes de la sección siguiente corresponden a evidencia histórica del commit e90c86f y no cambian el estado de esta corrida.
 
 ## Evidencia histórica del commit e90c86f
 

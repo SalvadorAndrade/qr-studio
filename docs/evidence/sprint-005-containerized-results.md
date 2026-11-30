@@ -1,8 +1,8 @@
 # Sprint 005 — Containerized Quality Engineering Results
 
-**Estado de esta evidencia histórica:** NEEDS REVIEW. La corrida anterior del commit e90c86f fue exitosa; la corrida vigente de QR-005-11–15 terminó FAIL y QR-005-14 permanece BLOCKED. No hay waivers ni aceptación de release.
+**Estado de esta evidencia histórica:** esta página describe la entrega base del contenedor, no la corrida de Feature Freeze. Ver [resultados Feature Freeze 2026-11-30](sprint-005-feature-freeze-results-2026-11-30.md) para la corrida completa más reciente y la corrección post-run. Esta evidencia histórica no se usa para marcar gates actuales como PASS.
 
-La evidencia vigente del endurecimiento está en [QR-005-11–15](sprint-005-qa-harness-hardening.md), Run ID qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b, commit bd9ed783fa0c0a391e31556d887aff0207a23900. El run anterior aquí documentado se conserva como histórico y no se reutiliza para aprobar la corrida nueva.
+La evidencia de ejecución previa está en [QR-005-11–15](sprint-005-qa-harness-hardening.md); la corrida vigente y su reporte FAIL son `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`, documentados en [resultados Feature Freeze](sprint-005-feature-freeze-results-2026-11-30.md). Ninguna evidencia anterior se reutiliza como PASS de la corrida actual.
 
 ## Identidad y alcance
 

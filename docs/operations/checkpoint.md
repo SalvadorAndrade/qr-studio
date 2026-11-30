@@ -2,15 +2,27 @@
 
 ## Estado
 
-- **Estado:** FEATURE FREEZE — corrección final autorizada; última corrida FAIL. El run qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b en bd9ed783fa0c0a391e31556d887aff0207a23900 cerró FAIL con exit 1, 96 E2E pass, 2 skips y 1 timeout WebKit. El runner marcó el audit stale como BLOCKED tras 66 min de corrida. QR-005-11/12/13/15 tienen evidencia PASS; QR-005-14 queda BLOCKED. Los gates físicos/manuales siguen BLOCKED, sin waivers ni aceptación de release.
+- **Estado actual:** NEEDS REVIEW — la única corrida completa de Feature Freeze cerró FAIL por colisión `EEXIST` al reutilizar los nombres exclusivos de los logs de inspección Docker. Se corrigieron los nombres por etapa y se validó con regresiones dirigidas, sin otra corrida completa. Auditoría online fresca, E2E 97 passed/2 skips/0 failed y estrés de los tres motores pasaron individualmente. El reporte fail closed y la matriz continúan reflejando el run real sin remediar. Gates físicos/manuales `BLOCKED`, sin waiver ni aceptación de release.
 - **Repositorio:** `SalvadorAndrade/qr-studio`.
 - **Rama:** `sprint/005-quality-engineering`.
 - **PR activo:** [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), hacia `main`.
 - **Base autorizada:** `5a927ae3e96654a3cce8e3090681a1fcf400909f`.
-- **Commit de implementación probado en hardening:** bd9ed783fa0c0a391e31556d887aff0207a23900; esta actualización versiona los resultados y el checkpoint.
+- **HEAD autorizado al inicio de Feature Freeze:** `04e4f7c899ccb28bea571912a71ecb859a913e5b`.
+- **Commit de la corrida completa:** `dcf56ff954ee2c3d03a29e7b601fce52fadb472d` (Run `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`).
+- **Commit de correcciones dirigidas posteriores:** `4457baff874765ab92e9f28db0695c95fbf8310e`; este checkpoint registra el estado luego de dichas correcciones.
+- **Evidencia vigente:** [Feature Freeze final QA](../evidence/sprint-005-feature-freeze-results-2026-11-30.md), [matriz de gates](../evidence/sprint-005-release-gates.md), [hardening del harness](../evidence/sprint-005-qa-harness-hardening.md).
 - **Autorización:** QR-005-01 a QR-005-15; remediación QR-005-11–15, pruebas negativas, nueva corrida Docker y reporte portable saneado autorizados el 2026-11-29; DC-029 a DC-036 y CA-005-01 a CA-005-12 se mantienen. Presupuesto adicional USD 0. Sin dependencias npm nuevas ni cambios al lockfile.
 
-## Evidencia histórica ejecutada según Codex
+## Feature Freeze — corrida completa más reciente
+
+- Ejecución Docker única: `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`, commit `dcf56ff954ee2c3d03a29e7b601fce52fadb472d`, 11:29:04–11:49:18 UTC; duración 20 min 14 s; estado FAIL, exit 1.
+- Las imágenes app/QA se construyeron y verificaron antes de `npm audit`. La auditoría acabó 11:31:50 UTC y tenía 17 min 28.6 s al cierre (<30 min), 0 vulnerabilidades / 295 paquetes. El gate global falló porque el paso post QA intentó abrir con `wx` los mismos logs `docker-inspect-*-image.log` del preaudit y recibió `EEXIST` antes de ejecutar Docker.
+- Inspección manual posterior, read-only: ambos tags conservaron sus IDs y labels de Run ID/commit. La corrección separa `before-audit` y `after-qa`; la regresión de harness valida cuatro rutas únicas y ambos resultados. No se ejecutó una segunda batería completa.
+- WebKit SVG gradiente: suite completa 27.9 s PASS; el timeout histórico de 30 s fue más corto que el fail-safe worker de 60 s. Se ajustó solamente el test a 55 s de expectativa / 65 s total; regresión dirigida posterior 1/1, 5.7 s.
+- Pruebas posteriores a la corrección: lint PASS, 18/18 pruebas QA harness PASS, Node syntax check y `git diff --check` PASS; build local PASS. El estado global de aceptación permanece FAIL hasta una futura corrida completa autorizada con el arreglo integrado.
+- Reporte portable privado (no versionado): `.qa-artifacts/runs/qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9/portable-review/`; HTML y verificación offline PASS. Detalles, métricas y hashes en [resultados Feature Freeze](../evidence/sprint-005-feature-freeze-results-2026-11-30.md).
+
+## Evidencia histórica previa a Feature Freeze
 
 - Run Docker final `20261129T191508766Z-uovtg6`, asociado al commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`; Compose `up`, QA y `down` terminaron con éxito. No se publicaron puertos; app y QA usaron una red interna.
 - En Docker: `npm ci`, audit online autorizado, lint, typecheck, 129 pruebas unitarias, build de producción, E2E Chromium/Firefox/WebKit, Axe, responsive, descargas reales, decodificación exacta, regresiones de concurrencia, estrés y recopilación de métricas. E2E final: 97 passed, 2 skips de capturas redundantes, 0 failed.
@@ -57,4 +69,4 @@ No se inició un servidor LAN y no se asumió disponibilidad de dispositivos. No
 
 ## Revisión arquitectónica y handoff
 
-HEAD previo a esta autorización: c281cd7c5b02ea54de98b78a31f87d4fab58d15e. PO autoriza el 2026-11-30 exclusivamente audit stale y timeout WebKit, con timebox total 60 minutos, regresiones dirigidas y máximo una corrida completa final. [Contrato Feature Freeze](../evidence/sprint-005-feature-freeze.md). Preservar evidencia histórica, usar imágenes/capas verificadas, mantener gates físicos BLOCKED. Al vencer timebox detener ejecución de forma segura, conservar reporte parcial y no iniciar otra corrida. No merge, CI remoto, deploy, release, S006 ni waivers. No se ha reproducido la corrida ni inspeccionado el ZIP por el arquitecto.
+HEAD de referencia de esta autorización: `04e4f7c899ccb28bea571912a71ecb859a913e5`. El PO autorizó exclusivamente corregir auditoría stale y el timeout WebKit, con 60 minutos totales, pruebas dirigidas y máximo una corrida completa. El timebox se completó antes del límite; no se inició otra corrida. [Contrato Feature Freeze](../evidence/sprint-005-feature-freeze.md). La revisión independiente del arquitecto sigue pendiente. No CI remoto, merge, deploy, release, Sprint 006 ni waivers.

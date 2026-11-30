@@ -1,27 +1,27 @@
 # Sprint 005 — Release gate matrix
 
-Fecha de evidencia automatizada: 2026-11-29. Rama `sprint/005-quality-engineering`. Commit de código probado: `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`. Sin excepciones ni waivers aprobados. La matriz no autoriza un release.
+Fecha de evidencia automatizada: 2026-11-30. Rama `sprint/005-quality-engineering`. No hay excepciones ni waivers aprobados. La matriz no autoriza un release.
 
-## Última corrida automatizada — QR-005-11–15
+## Última corrida automatizada — Feature Freeze
 
-Run ID qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b, commit bd9ed783fa0c0a391e31556d887aff0207a23900, Docker arm64, 2026-11-30 UTC. Los estados se derivan del HTML/JSON generado desde esa corrida real:
+Run ID `qa-20261130t112904927z-9b3b7421ea3f4c2da2660aa8462647f9`, commit `dcf56ff954ee2c3d03a29e7b601fce52fadb472d`, Docker arm64, 2026-11-30 UTC. La auditoría online dentro de ventana, E2E 97/2/0, estrés, bundles y evidencia individual pasaron; el contrato global FAIL por `EEXIST` al reabrir con `wx` las rutas de log de inspección de imágenes. Las correcciones de rutas y del timeout WebKit fueron validadas luego con pruebas dirigidas, pero no con segunda corrida completa. Estados de aceptación de esta corrida:
 
 | Criterio | Estado última corrida | Nota |
 |---|---|---|
-| CA-005-01 | FAIL | E2E WebKit tuvo 1 fallo de timeout en SVG gradiente para seis payloads. |
+| CA-005-01 | FAIL | Corrida global FAIL por inspección de imagen; E2E actual 97 passed/2 skips/0 failed. |
 | CA-005-02 | BLOCKED | Inventario de dispositivos y navegadores físicos pendiente del Product Owner. |
 | CA-005-03 | BLOCKED | Escaneo físico de los seis payloads pendiente. |
 | CA-005-04 | BLOCKED | Unicode/ECI requiere validación física y decisión del Product Owner. |
-| CA-005-05 | FAIL | Evidencia automatizada de la corrida global incompleta por el fallo E2E. |
+| CA-005-05 | FAIL | La evidencia de la corrida global quedó marcada incompleta pese a que la prueba E2E de guardas pasó. |
 | CA-005-06 | BLOCKED | Medición de memoria física iOS/Android pendiente. |
 | CA-005-07 | BLOCKED | Estrés en dispositivos físicos pendiente. |
-| CA-005-08 | FAIL | El estrés pasó en los tres motores, pero el contrato de corrida falló por E2E y audit stale. |
-| CA-005-09 | FAIL | Audit online con 0 hallazgos, pero la evidencia superó 30 min y quedó BLOCKED al validarse. |
+| CA-005-08 | FAIL | El estrés pasó en los tres motores; identidad Docker post QA no pudo verificarse por colisión de ruta de log. |
+| CA-005-09 | FAIL | Audit online fresco y 0 hallazgos, pero el contrato de imágenes hizo fallar la aceptación automatizada global. |
 | CA-005-10 | BLOCKED | Zoom real y lector de pantalla manual pendientes. |
-| CA-005-11 | FAIL | La matriz de la corrida falla por la evidencia E2E incompleta; el contrato de aislamiento pasó sus regresiones. |
-| CA-005-12 | FAIL | La matriz de aceptación de la corrida es incompleta; el runner propagó exit 1 correctamente. |
+| CA-005-11 | FAIL | La corrida Docker no finalizó con contrato completo; hashes del dist y archivos de evidencia sí coincidieron. |
+| CA-005-12 | FAIL | La matriz derivada de la corrida quedó incompleta y propagó exit 1 correctamente. |
 
-Resumen generado: 0 PASS, 6 FAIL, 6 BLOCKED, 0 waivers. Este resumen describe aceptación de la corrida y no borra los resultados parciales de sus suites. Ver [detalle QR-005-11–15](sprint-005-qa-harness-hardening.md). Los seis gates físicos se mantienen BLOCKED.
+Resumen generado: 0 PASS, 6 FAIL, 6 BLOCKED, 0 waivers. Este snapshot refleja el reporte real antes de la corrección de rutas; la corrección se documenta en [resultados Feature Freeze](sprint-005-feature-freeze-results-2026-11-30.md) y requiere corrida completa futura para reevaluar. Los seis gates físicos se mantienen BLOCKED.
 
 ## Snapshot anterior de gates — commit e90c86f
 

@@ -1,8 +1,12 @@
 # Sprint 005 — QA Harness Hardening
 
-**Estado:** NEEDS REVIEW. Las regresiones negativas y la integridad del reporte pasan; la ejecución Docker completa cerró en FAIL y QR-005-14 queda BLOCKED. No hay waivers ni aceptación de release.
+**Estado vigente: NEEDS REVIEW.** La corrida completa más reciente ejecutó la auditoría dentro de su ventana, terminó E2E y estrés en los tres motores, y generó un reporte portable. Cerró en FAIL por una colisión `EEXIST` entre los logs de inspección pre auditoría y post QA. La colisión se corrigió y pasó la regresión de harness; no se repitió la corrida completa por el límite autorizado. Ver [resultados Feature Freeze](sprint-005-feature-freeze-results-2026-11-30.md). Gates físicos `BLOCKED`, sin waiver ni aceptación de release.
 
-## Identidad y estado
+## Corrida QR-005-11–15 anterior (histórica)
+
+El siguiente registro conserva la corrida anterior a Feature Freeze. No representa el estado automatizado más reciente.
+
+## Identidad y estado de la corrida histórica
 
 - Repositorio: SalvadorAndrade/qr-studio; rama autorizada: sprint/005-quality-engineering; PR activo: [#5](https://github.com/SalvadorAndrade/qr-studio/pull/5).
 - Base aprobada: 5a927ae3e96654a3cce8e3090681a1fcf400909f.
@@ -16,7 +20,7 @@
 
 El intento previo qa-20261130t003632037z-d0b6f35667e0435da767cfdf6e52db1f no se aceptó como corrida final: aunque el paso QA terminó con exit 0, el JSON de ejecución no persistía la verificación de hashes que el modelo del reporte requería y el reporte resultante quedó BLOCKED. El cambio de persistencia quedó en bd9ed78; este run nuevo registra evidenceHashVerification como PASS y no reutilizó ningún PASS del intento previo.
 
-## QR-005-11 a QR-005-15
+## QR-005-11–15 — intento previo a Feature Freeze (histórico)
 
 | Hallazgo | Estado | Evidencia y limitación |
 |---|---|---|
@@ -26,7 +30,7 @@ El intento previo qa-20261130t003632037z-d0b6f35667e0435da767cfdf6e52db1f no se 
 | QR-005-14 — auditoría fail closed | BLOCKED | La consulta online a registry.npmjs.org terminó correctamente con 0 hallazgos en 295 dependencias; registró metadatos de licencias y el hash del lockfile. Terminó a las 01:00:25 UTC. La imagen Playwright fría tardó 47 min 24 s y la corrida total 66 min 37 s; al validar el runner, la evidencia superaba la ventana aprobada de frescura de 30 min. El runner marcó online-dependency-audit BLOCKED y devolvió no-cero. No se interpreta como cero auditoría ni como PASS vigente. |
 | QR-005-15 — integridad de evidencia | PASS para integridad; la corrida global queda FAIL | Manifiesto, commit, Run ID, imágenes, lockfile, revisión servida, hashes del dist y diez archivos principales coincidieron. La verificación de hash quedó persistida en docker-execution.json. HTML, JSON y Markdown se generaron desde el mismo modelo fallido. La copia portable coincide en identidad, estados y métricas, se saneó y abrió offline sin requests externos. |
 
-## Ejecución automatizada real
+## Ejecución automatizada real del intento histórico
 
 Docker Engine 28.3.2, Compose 2.38.2-desktop.1, LinuxKit arm64, Debian 12, cgroup v2, Node 24.22.3, npm 11.19.1 y Playwright 1.65.1. Navegadores: Chromium 159.0.8154.6, Firefox 159.0 y WebKit 27.2. WebKit de Playwright no representa Safari iOS.
 
@@ -49,7 +53,7 @@ El único fallo E2E fue tests/e2e/export.spec.ts, en WebKit: la comprobación de
 
 La auditoría npm se consultó online a las 01:00:25 UTC: exit 0, 0 vulnerabilidades en todas las severidades y 295 dependencias con metadata. No se ejecutó audit fix. La evidencia quedó stale para el runner después de la compilación fría; por tanto el criterio QR-005-14 sigue bloqueado hasta obtener una corrida cuya auditoría esté vigente cuando se valide.
 
-### Bundle y archivos servidos
+### Bundle y archivos servidos del intento histórico
 
 | Medición | Observado | Límite | Estado |
 |---|---:|---:|---|
@@ -57,7 +61,7 @@ La auditoría npm se consultó online a las 01:00:25 UTC: exit 0, 0 vulnerabilid
 | Worker y decoder diferidos, zlib nivel 9 | 48,574 B | 75,000 B | PASS |
 | Dist servido por app y dist QA | SHA-256 idéntico: a1512765a9a63a44b5ead8a413af2a859dbde5edb2488973af6e303ee52ec90b | igualdad exacta | PASS |
 
-### Estrés y memoria observada
+### Estrés y memoria observada del intento histórico
 
 Cada motor completó diez exportaciones reales de 4096 px, cinco cancelaciones con reintento, cinco cambios en vuelo y exportaciones adicionales 512/1024/2048 px. Todas las salidas verificadas decodificaron exactamente. Los tiempos corresponden a esta corrida containerizada y no son SLA.
 
@@ -69,7 +73,7 @@ Cada motor completó diez exportaciones reales de 4096 px, cinco cancelaciones c
 
 Los p50/p95 usan nearest-rank sobre 23 exportaciones por motor (10 repetidas 4096, tres resoluciones, cinco retries y cinco cambios en vuelo). El muestreo solicitado fue 100 ms; la mediana observada fue 104 ms. Se tomaron 1,079 muestras de Chromium, 1,079 de Firefox y 2,158 de WebKit. cgroup v2 no permitió reiniciar memory.peak (EROFS), por lo que máximo muestreado y pico acumulado de vida se presentan por separado. La medición cubre el cgroup QA, no el servicio app, la memoria total de Docker Desktop, GPU o un dispositivo físico; una muestra puede perder picos breves. Estos datos no satisfacen CA-005-06/07 físicos.
 
-## Reporte portable para revisión privada
+## Reporte portable del intento histórico para revisión privada
 
 Los originales completos permanecen en el directorio ignorado de artefactos; no se subieron a GitHub ni a Internet. Copia portátil sintética y saneada:
 
@@ -81,10 +85,10 @@ Los originales completos permanecen en el directorio ignorado de artefactos; no 
 
 Verificación ejecutada: el HTML se abrió como file:// en Chromium con red deshabilitada, cero requests externos y cero errores de página; ocho secciones y dos capturas sintéticas embebidas. Un control adicional confirmó que Run ID, estado, bundle y matriz de gates coinciden con el modelo fuente; no se hallaron rutas locales absolutas, IP, correo, token, CDN ni assets externos. El ZIP contiene únicamente HTML, JSON, Markdown y SHA256SUMS. El Product Owner debe transferir el ZIP privadamente al arquitecto; GitHub no contiene el artefacto local.
 
-## Matriz vigente y pendientes
+## Matriz y pendientes del intento histórico
 
 El reporte derivado de esta corrida marca 0 PASS, 6 FAIL, 6 BLOCKED y 0 waivers. Los FAIL automatizados son CA-005-01/05/08/09/11/12 por evidencia global fallida o incompleta; consultar HTML/JSON portable para el detalle por criterio. CA-005-02/03/04/06/07/10 permanecen BLOCKED hasta evidencia manual/física del Product Owner. La matriz versionada y el checkpoint registran por separado la corrida anterior histórica exitosa y esta nueva corrida fallida.
 
-Siguientes pasos para revisión: investigar el timeout real WebKit; obtener una nueva auditoría online que aún cumpla la ventana de 30 minutos cuando el runner la valide; ejecutar una nueva batería completa solo después de corregir esas condiciones. No se cambió umbral, se descartó historia ni se otorgó waiver.
+La actualización vigente, su auditoría fresca, corrección de rutas de log y resultado WebKit están en [resultados Feature Freeze 2026-11-30](sprint-005-feature-freeze-results-2026-11-30.md). La matriz histórica no sustituye el reporte fail closed de la única corrida completa autorizada.
 
 No se ejecutó CI remoto, despliegue, merge, release ni Sprint 006. Los reportes no alteran el código funcional de QR Studio.

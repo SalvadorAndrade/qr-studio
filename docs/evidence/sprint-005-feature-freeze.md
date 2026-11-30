@@ -1,6 +1,6 @@
 # Sprint 005 — Feature Freeze / corrección final
 
-Autorización PO: 2026-11-30. PR #5 abierto, rama sprint/005-quality-engineering, HEAD revisado c281cd7c5b02ea54de98b78a31f87d4fab58d15e; main 5a927ae3e96654a3cce8e3090681a1fcf400909f. Presupuesto USD 0.
+Autorización PO: 2026-11-30. PR #5 abierto, rama `sprint/005-quality-engineering`, HEAD autorizado al inicio `04e4f7c899ccb28bea571912a71ecb859a913e5b`; base `main` 5a927ae3e96654a3cce8e3090681a1fcf400909f. Presupuesto USD 0.
 
 ## Baseline
 Corrida qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b, código bd9ed783fa0c0a391e31556d887aff0207a23900: exit 1, 17/17 negativos PASS, E2E 96 pass/2 skips autorizados/1 timeout WebKit, estrés tres motores PASS, teardown PASS según Codex. Audit online cero hallazgos reportados pero stale: build frío QA 47 min 24 s, ventana 30 min. Matriz 0 PASS/6 FAIL/6 BLOCKED. Evidencia histórica no sustituye nueva corrida. Arquitecto verificó historial y documentación, no reprodujo pruebas ni inspeccionó ZIP.
@@ -15,3 +15,7 @@ Corrida qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b, código bd9ed78
 
 ## Entrega
 Actualizar evidencia hardening, matriz, checkpoint y PR #5; registrar duración, resultados dirigidos, exit code, Run ID, reporte portable y hashes si se generó, bloqueos y diff check final. No afirmar PASS si no se ejecutó. Gates físicos CA-005-02/03/04/06/07/10 permanecen BLOCKED sin waiver. Sin dependencias nuevas, cambios de arquitectura, CI remoto, merge, despliegue, release, S006 o publicación pública. Mantener USD 0.
+
+## Resultado de la autorización
+
+La ejecución se documenta en [resultados Feature Freeze 2026-11-30](sprint-005-feature-freeze-results-2026-11-30.md). Se ejecutó una sola corrida completa, que cerró FAIL por una colisión `EEXIST` al reutilizar logs exclusivos durante la inspección post QA. La causa se corrigió y pasó la regresión dirigida, sin iniciar una segunda corrida. El documento de resultados incluye la auditoría fresca, el caso WebKit, hashes, reporte portable, límites y tiempos de fase.
