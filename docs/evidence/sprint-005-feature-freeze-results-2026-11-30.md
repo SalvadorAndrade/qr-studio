@@ -81,5 +81,5 @@ Inicio del timebox: 2026-11-30 11:14:32 UTC. Duraciones observadas por fase:
 | Corrección de orden audit/images, 18 regresiones, lint y commit | 11:15:07–11:24:01 | 8 min 54 s |
 | Build de imágenes verificadas y replay WebKit dirigido | 11:24:01–11:29:04 | 5 min 03 s |
 | Única corrida Docker completa | 11:29:04–11:49:18 | 20 min 14 s |
-| Diagnóstico EEXIST, corrección, regresiones dirigidas, documentación, PR y publicación/verificación remota | 11:49:18–12:05 aprox. | ≈16 min |
-| **Total** | **11:14:32–12:05 aprox.** | **≈51 min; dentro del límite de 60 min** |
+| Diagnóstico EEXIST, corrección, regresiones dirigidas, documentación, PR y publicación/verificación remota | 11:49:18–12:07 aprox. | ≈18 min |
+| **Total** | **11:14:32–12:07 aprox.** | **≈53 min; dentro del límite de 60 min** |
