@@ -34,7 +34,7 @@ services:
 
   qa:
     image: qr-studio-s005-qa:${QA_RUN_ID:?QA_RUN_ID is required}
-    pull_policy: build
+    pull_policy: never
     build:
       context: .
       dockerfile: Dockerfile.qa

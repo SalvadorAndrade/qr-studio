@@ -19,6 +19,12 @@ const MAIN_EVIDENCE = [
   'stress/chromium.json', 'stress/firefox.json', 'stress/webkit.json',
   'screenshots/sprint-005-production-desktop.png', 'screenshots/sprint-005-production-mobile.png',
 ]
+export const QA_RUN_ARGS = Object.freeze(['run', '--rm', 'qa'])
+
+function dirtyStateFromWorkspace(workspace) {
+  if (workspace?.statusReadable !== true) return 'unknown'
+  return workspace.clean === true ? false : true
+}
 
 function safeSummary(value) {
   return String(value ?? '').replace(PATH_SENSITIVE, ' [redacted-local-path]').split('\n').filter(Boolean).slice(-6).join(' ').slice(0, 800)
@@ -83,7 +89,7 @@ function emptyRun(manifest, audit, fatalError = null) {
     commit: manifest.commit,
     fatalError,
     packageLockSha256: manifest.packageLockSha256,
-    environment: { runId: manifest.runId, commit: manifest.commit, workingTreeDirtyAtStart: manifest.workspace.clean, appRevisionHeader: null, appRunId: null, servedDistSha256: null, qaDistSha256: null, composeMode: true, baseUrl: 'http://qr-studio.test:4173', limits: {} },
+    environment: { runId: manifest.runId, commit: manifest.commit, workingTreeDirtyAtStart: dirtyStateFromWorkspace(manifest.workspace), appRevisionHeader: null, appRunId: null, servedDistSha256: null, qaDistSha256: null, composeMode: true, baseUrl: 'http://qr-studio.test:4173', limits: {} },
     browsers: {}, bundle: null,
     dependencyAudit: audit ?? { audit: { status: 'blocked', error: 'Online audit evidence is absent.' } },
     steps: [], memorySessions: [], paths: {},
@@ -177,7 +183,7 @@ export async function executeDockerQa({
       if (appBuild.status === 'passed') {
         const qaImageBuild = await executeStep('qaImageBuild', composeArgs(projectName, ['build', 'qa']), TIMEOUT.qaImageBuild)
         if (qaImageBuild.status === 'passed') {
-          await executeStep('qaRun', composeArgs(projectName, ['run', '--no-build', '--rm', 'qa']), TIMEOUT.qa)
+          await executeStep('qaRun', composeArgs(projectName, QA_RUN_ARGS), TIMEOUT.qa)
         } else {
           execution.blocker = 'QA image build failed or exceeded its cold-build timeout.'
         }
@@ -258,7 +264,7 @@ export async function executeDockerQa({
   run.startedAt = startedAt
   run.endedAt = execution.finishedAt
   run.packageLockSha256 = manifest.packageLockSha256
-  run.environment = { ...run.environment, runId, commit: manifest.commit, workingTreeDirtyAtStart: manifest.workspace.clean, appRevisionHeader: manifest.appRevision, appRunId: manifest.appRunId, servedDistSha256: manifest.dist?.appSha256 ?? null, qaDistSha256: manifest.dist?.qaSha256 ?? null }
+  run.environment = { ...run.environment, runId, commit: manifest.commit, workingTreeDirtyAtStart: dirtyStateFromWorkspace(manifest.workspace), appRevisionHeader: manifest.appRevision, appRunId: manifest.appRunId, servedDistSha256: manifest.dist?.appSha256 ?? null, qaDistSha256: manifest.dist?.qaSha256 ?? null }
   run.dependencyAudit = auditEvidence ?? { audit: { status: 'blocked', error: 'Audit evidence is absent.' } }
   run.hostSteps = Object.entries(execution.steps).map(([id, value]) => ({ id, ...value })).filter((item) => !['composeDown', 'resourcesAfterTeardown', 'remove-app-image', 'remove-qa-image'].includes(item.id))
   run.docker = execution
