@@ -2,7 +2,7 @@
 
 ## Estado
 
-- **Estado:** NEEDS REVIEW — QA HARNESS HARDENING. El run qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b en bd9ed783fa0c0a391e31556d887aff0207a23900 cerró FAIL con exit 1, 96 E2E pass, 2 skips y 1 timeout WebKit. El runner marcó el audit stale como BLOCKED tras 66 min de corrida. QR-005-11/12/13/15 tienen evidencia PASS; QR-005-14 queda BLOCKED. Los gates físicos/manuales siguen BLOCKED, sin waivers ni aceptación de release.
+- **Estado:** FEATURE FREEZE — corrección final autorizada; última corrida FAIL. El run qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b en bd9ed783fa0c0a391e31556d887aff0207a23900 cerró FAIL con exit 1, 96 E2E pass, 2 skips y 1 timeout WebKit. El runner marcó el audit stale como BLOCKED tras 66 min de corrida. QR-005-11/12/13/15 tienen evidencia PASS; QR-005-14 queda BLOCKED. Los gates físicos/manuales siguen BLOCKED, sin waivers ni aceptación de release.
 - **Repositorio:** `SalvadorAndrade/qr-studio`.
 - **Rama:** `sprint/005-quality-engineering`.
 - **PR activo:** [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), hacia `main`.
@@ -57,4 +57,4 @@ No se inició un servidor LAN y no se asumió disponibilidad de dispositivos. No
 
 ## Revisión arquitectónica y handoff
 
-HEAD revisado antes de autorización: ac51325d97ef8034ab51b32335db73f831452690. Las remediaciones QR-005-11–15, sus pruebas negativas y la corrida Docker nueva quedan documentadas en [QA Harness Hardening](../evidence/sprint-005-qa-harness-hardening.md). Las regresiones negativas pasan 17/17; la corrida completa permanece FAIL por un timeout WebKit y el audit stale. El reporte portable permanece local e ignorado para transferencia privada del Product Owner. El arquitecto debe revisar independientemente la evidencia versionada; el Product Owner conserva decisión de aceptación. Sin waivers, CI remoto, merge, deploy, release ni Sprint 006.
+HEAD previo a esta autorización: c281cd7c5b02ea54de98b78a31f87d4fab58d15e. PO autoriza el 2026-11-30 exclusivamente audit stale y timeout WebKit, con timebox total 60 minutos, regresiones dirigidas y máximo una corrida completa final. [Contrato Feature Freeze](../evidence/sprint-005-feature-freeze.md). Preservar evidencia histórica, usar imágenes/capas verificadas, mantener gates físicos BLOCKED. Al vencer timebox detener ejecución de forma segura, conservar reporte parcial y no iniciar otra corrida. No merge, CI remoto, deploy, release, S006 ni waivers. No se ha reproducido la corrida ni inspeccionado el ZIP por el arquitecto.

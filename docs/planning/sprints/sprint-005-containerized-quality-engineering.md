@@ -50,3 +50,7 @@ Descargas gratuitas de imágenes oficiales y binarios de navegador, instalación
 ## Remediación del QA harness autorizada — 2026-11-29
 
 PO autoriza QR-005-11 a QR-005-15, pruebas negativas del runner, nueva corrida Docker y copia portable saneada del HTML para revisión privada. Ver [especificación de remediación](../../evidence/sprint-005-qa-harness-review.md). Mantener presupuesto USD 0, PR #5 abierto, sin waivers, CI remoto, merge, despliegue, release ni S006. Resultados QR-005-01–10 reportados no constituyen aceptación independiente; seguridad, reporte y trazabilidad sujetos a remediación.
+
+## Feature Freeze — autorización PO 2026-11-30
+
+Exclusivamente corrección de audit stale (QR-005-14) y timeout WebKit SVG gradiente. Ver [contrato de cierre](../../evidence/sprint-005-feature-freeze.md). Timebox total 60 minutos, pruebas dirigidas primero y máximo una corrida completa final; no ampliar alcance ni reintentar automáticamente. Presupuesto USD 0, gates físicos obligatorios, PR #5 abierto; sin merge, CI remoto, deploy, release ni S006.
