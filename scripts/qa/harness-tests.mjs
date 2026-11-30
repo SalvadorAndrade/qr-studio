@@ -156,6 +156,7 @@ test('online audit runs after current app and QA images are built and identity-v
   const { root } = await makeTestRoot(t)
   const id = 'qa-20261130t112300000z-123456abcdef'
   const events = []
+  const imageInspectionLogs = []
   const docker = dockerStub({ runId: id, commit: 'unknown' })
   const result = await executeDockerQa({
     root,
@@ -163,7 +164,10 @@ test('online audit runs after current app and QA images are built and identity-v
     execute: async (command, args, options) => {
       if (command === 'docker' && args[0] === 'compose' && args.includes('up')) events.push('app-image-built')
       if (command === 'docker' && args[0] === 'compose' && args.includes('build')) events.push('qa-image-built')
-      if (command === 'docker' && args[0] === 'image' && args[1] === 'inspect') events.push(args.at(-1).includes('-app:') ? 'app-image-verified' : 'qa-image-verified')
+      if (command === 'docker' && args[0] === 'image' && args[1] === 'inspect') {
+        events.push(args.at(-1).includes('-app:') ? 'app-image-verified' : 'qa-image-verified')
+        imageInspectionLogs.push(options.logPath)
+      }
       if (command === 'docker' && args[0] === 'compose' && args.includes('run')) events.push('qa-runner')
       return docker(command, args, options)
     },
@@ -179,6 +183,13 @@ test('online audit runs after current app and QA images are built and identity-v
   assert.ok(events.indexOf('app-image-verified') < events.indexOf('online-audit'))
   assert.ok(events.indexOf('qa-image-verified') < events.indexOf('online-audit'))
   assert.ok(events.indexOf('online-audit') < events.indexOf('qa-runner'))
+  assert.equal(imageInspectionLogs.length, 4)
+  assert.equal(new Set(imageInspectionLogs).size, imageInspectionLogs.length, 'pre-audit and post-QA Docker inspections must use exclusive log paths')
+  assert.ok(imageInspectionLogs.some((path) => path.endsWith('inspect-app-image-before-audit.log')))
+  assert.ok(imageInspectionLogs.some((path) => path.endsWith('inspect-app-image-after-qa.log')))
+  assert.equal(result.docker.steps['inspect-app-image-after-qa'].status, 'passed')
+  assert.equal(result.docker.steps['inspect-qa-image-after-qa'].status, 'passed')
+  assert.equal(result.docker.steps.imageInspect.status, 'passed')
   assert.equal(result.docker.steps.onlineAudit.status, 'blocked')
   assert.equal(result.exitCode, 1)
 })

@@ -215,6 +215,10 @@ test('Export Studio supports keyboard selection, verification, and download with
 })
 
 test('exports the exact canonical gradient SVG for all six payload forms and loads the verifier only on request', async ({ page }) => {
+  // This single SVG/gradient decode can approach the export worker's approved
+  // 60 s ceiling in WebKit under load. Keep the assertion below that ceiling;
+  // do not let Playwright's unrelated 30 s default mask the worker result.
+  test.setTimeout(65_000)
   const externalRequests: string[] = []
   const workerRequests: string[] = []
   const appOrigin = expectedAppOrigin()
@@ -233,7 +237,7 @@ test('exports the exact canonical gradient SVG for all six payload forms and loa
     const canonicalSvg = await previewSvg(page)
     await page.getByTestId('export-format-svg').click()
     await page.getByTestId('export-verify').click()
-    await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 30_000 })
+    await expect(page.getByTestId('export-status').locator('strong')).toHaveText('Verified on this device', { timeout: 55_000 })
     if (fixture.kind === 'url') {
       expect(workerRequests.length).toBeGreaterThan(0)
       await page.screenshot({ path: qaScreenshotPath('sprint-004-svg-gradient-verified.png'), fullPage: true, animations: 'disabled' })

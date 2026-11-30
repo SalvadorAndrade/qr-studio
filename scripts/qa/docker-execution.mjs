@@ -151,11 +151,11 @@ export async function executeDockerQa({
     return result
   }
 
-  const inspectBuiltImages = async () => {
+  const inspectBuiltImages = async (stage) => {
     let valid = true
     for (const kind of ['app', 'qa']) {
       const tag = 'qr-studio-s005-' + kind + ':' + runId
-      const stepId = 'inspect-' + kind + '-image'
+      const stepId = 'inspect-' + kind + '-image-' + stage
       const inspected = await executeStep(stepId, ['image', 'inspect', '--format', '{{.Id}}|{{json .Config.Labels}}', tag], TIMEOUT.docker)
       if (inspected.status !== 'passed') {
         execution.images[kind] = { id: null, tag, labels: {} }
@@ -194,23 +194,23 @@ export async function executeDockerQa({
       if (appBuild.status === 'passed') {
         const qaImageBuild = await executeStep('qaImageBuild', composeArgs(projectName, ['build', 'qa']), TIMEOUT.qaImageBuild)
         if (qaImageBuild.status === 'passed') {
-          if (await inspectBuiltImages()) {
-    try {
-      const auditResult = await audit({ root: repositoryRoot, outputPath: join(runDirectory, 'audit.json'), runId, commit: manifest.commit, timeoutMs: TIMEOUT.audit })
-      auditEvidence = auditResult.evidence ?? JSON.parse(await readFile(join(runDirectory, 'audit.json'), 'utf8'))
-      execution.steps.onlineAudit = { status: auditResult.status === 'passed' ? 'passed' : auditResult.status === 'findings' ? 'failed' : 'blocked', exitCode: auditResult.exitCode, summary: `npm audit ${auditResult.status}; findings=${auditEvidence.audit?.totals?.total ?? 'unknown'}`, command: ['npm', 'audit', '--json', '--registry', 'https://registry.npmjs.org/'], log: null }
-    } catch (error) {
-      auditEvidence = await import('./audit-contract.mjs').then(({ REGISTRY }) => ({ schemaVersion: 2, executed: false, runId, commit: manifest.commit, startedAt, completedAt: now().toISOString(), node: process.version, npmVersion: null, registry: REGISTRY, lockfileSha256: manifest.packageLockSha256, audit: { status: 'blocked', processExitCode: null, totals: null, dependencyCounts: null, vulnerabilities: [], error: error instanceof Error ? `Audit orchestration failed (${error.name}).` : 'Audit orchestration failed.' }, licenses: { packagesScanned: 0, packagesWithUndeclaredLicense: 0, entries: [], byLicense: [], byScope: { runtimeOrOptional: 0, development: 0 } } }))
-      await writeJsonAtomic(join(runDirectory, 'audit.json'), auditEvidence)
-      execution.steps.onlineAudit = { status: 'blocked', exitCode: null, summary: auditEvidence.audit.error, command: ['npm', 'audit', '--json', '--registry', 'https://registry.npmjs.org/'], log: null }
-    }
-    // Keep a host-owned digest of the exact audit evidence before the QA container
-    // receives the run directory. The runner may read it, but must not replace it.
-    await writeJsonAtomic(join(runDirectory, 'audit.json'), auditEvidence)
-    manifest.auditSha256 = await sha256File(join(runDirectory, 'audit.json'))
-    runnerManifestReference = structuredClone(manifest)
-    await writeJsonAtomic(manifestPath, manifest)
-    run = emptyRun(manifest, auditEvidence)
+          if (await inspectBuiltImages('before-audit')) {
+            try {
+              const auditResult = await audit({ root: repositoryRoot, outputPath: join(runDirectory, 'audit.json'), runId, commit: manifest.commit, timeoutMs: TIMEOUT.audit })
+              auditEvidence = auditResult.evidence ?? JSON.parse(await readFile(join(runDirectory, 'audit.json'), 'utf8'))
+              execution.steps.onlineAudit = { status: auditResult.status === 'passed' ? 'passed' : auditResult.status === 'findings' ? 'failed' : 'blocked', exitCode: auditResult.exitCode, summary: `npm audit ${auditResult.status}; findings=${auditEvidence.audit?.totals?.total ?? 'unknown'}`, command: ['npm', 'audit', '--json', '--registry', 'https://registry.npmjs.org/'], log: null }
+            } catch (error) {
+              auditEvidence = await import('./audit-contract.mjs').then(({ REGISTRY }) => ({ schemaVersion: 2, executed: false, runId, commit: manifest.commit, startedAt, completedAt: now().toISOString(), node: process.version, npmVersion: null, registry: REGISTRY, lockfileSha256: manifest.packageLockSha256, audit: { status: 'blocked', processExitCode: null, totals: null, dependencyCounts: null, vulnerabilities: [], error: error instanceof Error ? `Audit orchestration failed (${error.name}).` : 'Audit orchestration failed.' }, licenses: { packagesScanned: 0, packagesWithUndeclaredLicense: 0, entries: [], byLicense: [], byScope: { runtimeOrOptional: 0, development: 0 } } }))
+              await writeJsonAtomic(join(runDirectory, 'audit.json'), auditEvidence)
+              execution.steps.onlineAudit = { status: 'blocked', exitCode: null, summary: auditEvidence.audit.error, command: ['npm', 'audit', '--json', '--registry', 'https://registry.npmjs.org/'], log: null }
+            }
+            // Keep a host-owned digest of the exact audit evidence before the QA container
+            // receives the run directory. The runner may read it, but must not replace it.
+            await writeJsonAtomic(join(runDirectory, 'audit.json'), auditEvidence)
+            manifest.auditSha256 = await sha256File(join(runDirectory, 'audit.json'))
+            runnerManifestReference = structuredClone(manifest)
+            await writeJsonAtomic(manifestPath, manifest)
+            run = emptyRun(manifest, auditEvidence)
 
             await executeStep('qaRun', composeArgs(projectName, QA_RUN_ARGS), TIMEOUT.qa)
           }
@@ -240,13 +240,14 @@ export async function executeDockerQa({
   const imageTag = (kind) => `qr-studio-s005-${kind}:${runId}`
   for (const kind of ['app', 'qa']) {
     const tag = imageTag(kind)
-    const inspected = await executeStep(`inspect-${kind}-image`, ['image', 'inspect', '--format', '{{.Id}}|{{json .Config.Labels}}', tag], TIMEOUT.docker)
+    const stepId = `inspect-${kind}-image-after-qa`
+    const inspected = await executeStep(stepId, ['image', 'inspect', '--format', '{{.Id}}|{{json .Config.Labels}}', tag], TIMEOUT.docker)
     if (inspected.status === 'passed') {
       const [id, labelText = '{}'] = inspected.output.trim().split('|')
       let labels = {}
       try { labels = JSON.parse(labelText) } catch { /* manifest check will fail closed */ }
       execution.images[kind] = { id, tag, labels }
-      if (labels['com.qrstudio.qa.run-id'] !== runId || labels['org.opencontainers.image.revision'] !== manifest.commit || id !== manifest[kind + 'ImageId']) execution.steps[`inspect-${kind}-image`].status = 'failed'
+      if (labels['com.qrstudio.qa.run-id'] !== runId || labels['org.opencontainers.image.revision'] !== manifest.commit || id !== manifest[kind + 'ImageId']) execution.steps[stepId].status = 'failed'
       if (kind === 'app') manifest.appImageId = id
       if (kind === 'qa') manifest.qaImageId = id
     } else {
@@ -264,7 +265,7 @@ export async function executeDockerQa({
   execution.steps.appBuild = execution.steps.appBuild ?? { status: 'blocked', exitCode: null }
   execution.steps.qaImageBuild = execution.steps.qaImageBuild ?? { status: 'blocked', exitCode: null }
   execution.steps.qaRun = execution.steps.qaRun ?? { status: 'blocked', exitCode: null }
-  execution.steps.imageInspect = ['app', 'qa'].every((kind) => execution.images[kind]?.id && execution.steps[`inspect-${kind}-image`]?.status === 'passed') ? { status: 'passed', exitCode: 0 } : { status: 'failed', exitCode: 1 }
+  execution.steps.imageInspect = ['app', 'qa'].every((kind) => execution.images[kind]?.id && execution.steps[`inspect-${kind}-image-after-qa`]?.status === 'passed') ? { status: 'passed', exitCode: 0 } : { status: 'failed', exitCode: 1 }
   execution.steps.configuration = execution.steps.configuration ?? { status: 'blocked', exitCode: null }
   execution.steps.composeVersion = execution.steps.composeVersion ?? { status: 'blocked', exitCode: null }
   execution.steps.resources = execution.steps.resources ?? { status: 'blocked', exitCode: null }
