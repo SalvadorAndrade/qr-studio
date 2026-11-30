@@ -151,11 +151,50 @@ export async function executeDockerQa({
     return result
   }
 
+  const inspectBuiltImages = async () => {
+    let valid = true
+    for (const kind of ['app', 'qa']) {
+      const tag = 'qr-studio-s005-' + kind + ':' + runId
+      const stepId = 'inspect-' + kind + '-image'
+      const inspected = await executeStep(stepId, ['image', 'inspect', '--format', '{{.Id}}|{{json .Config.Labels}}', tag], TIMEOUT.docker)
+      if (inspected.status !== 'passed') {
+        execution.images[kind] = { id: null, tag, labels: {} }
+        valid = false
+        continue
+      }
+      const [id, labelText = '{}'] = inspected.output.trim().split('|')
+      let labels = {}
+      try { labels = JSON.parse(labelText) } catch { /* manifest validation will fail closed */ }
+      const identityMatches = labels['com.qrstudio.qa.run-id'] === runId && labels['org.opencontainers.image.revision'] === manifest.commit
+      execution.images[kind] = { id, tag, labels }
+      if (!identityMatches) {
+        execution.steps[stepId].status = 'failed'
+        valid = false
+      }
+      manifest[kind + 'ImageId'] = id
+    }
+    if (!valid) execution.blocker = 'Built Docker image identity does not match the current Run ID and commit.'
+    return valid
+  }
+
   try {
     const hostHarnessLogPath = join(logDirectory, HOST_HARNESS_PREFLIGHT_LOG)
     const harness = await execute(process.execPath, ['--test', 'scripts/qa/harness-tests.mjs'], { cwd: repositoryRoot, env: { ...process.env, QA_RUN_ID: runId }, timeoutMs: TIMEOUT.harness, logPath: hostHarnessLogPath })
     execution.steps.negativeHarnessTests = { status: harness.status, exitCode: harness.exitCode, timedOut: harness.timedOut, summary: safeSummary(harness.output), command: [process.execPath, '--test', 'scripts/qa/harness-tests.mjs'], log: `logs/${HOST_HARNESS_PREFLIGHT_LOG}` }
 
+    const preflight = await executeStep('preflight', ['version', '--format', '{{.Server.Version}}'], TIMEOUT.docker)
+    if (preflight.status === 'passed') await executeStep('resources', ['info', '--format', '{{.OSType}}/{{.Architecture}}; CPUs={{.NCPU}}; memory={{.MemTotal}}; cgroup={{.CgroupVersion}}'], TIMEOUT.docker)
+    if (preflight.status === 'passed') await executeStep('composeVersion', ['compose', 'version', '--short'], TIMEOUT.docker)
+    const composeStatus = preflight.status === 'passed' ? await executeStep('configuration', composeArgs(projectName, ['config', '--quiet']), TIMEOUT.config) : null
+    if (preflight.status !== 'passed' || composeStatus?.status !== 'passed') {
+      execution.blocker = preflight.status !== 'passed' ? 'Docker daemon preflight did not pass.' : 'Compose configuration did not pass.'
+    } else {
+      shouldComposeDown = true
+      const appBuild = await executeStep('appBuild', composeArgs(projectName, ['up', '-d', '--build', 'app']), TIMEOUT.appBuild)
+      if (appBuild.status === 'passed') {
+        const qaImageBuild = await executeStep('qaImageBuild', composeArgs(projectName, ['build', 'qa']), TIMEOUT.qaImageBuild)
+        if (qaImageBuild.status === 'passed') {
+          if (await inspectBuiltImages()) {
     try {
       const auditResult = await audit({ root: repositoryRoot, outputPath: join(runDirectory, 'audit.json'), runId, commit: manifest.commit, timeoutMs: TIMEOUT.audit })
       auditEvidence = auditResult.evidence ?? JSON.parse(await readFile(join(runDirectory, 'audit.json'), 'utf8'))
@@ -173,19 +212,8 @@ export async function executeDockerQa({
     await writeJsonAtomic(manifestPath, manifest)
     run = emptyRun(manifest, auditEvidence)
 
-    const preflight = await executeStep('preflight', ['version', '--format', '{{.Server.Version}}'], TIMEOUT.docker)
-    if (preflight.status === 'passed') await executeStep('resources', ['info', '--format', '{{.OSType}}/{{.Architecture}}; CPUs={{.NCPU}}; memory={{.MemTotal}}; cgroup={{.CgroupVersion}}'], TIMEOUT.docker)
-    if (preflight.status === 'passed') await executeStep('composeVersion', ['compose', 'version', '--short'], TIMEOUT.docker)
-    const composeStatus = preflight.status === 'passed' ? await executeStep('configuration', composeArgs(projectName, ['config', '--quiet']), TIMEOUT.config) : null
-    if (preflight.status !== 'passed' || composeStatus?.status !== 'passed') {
-      execution.blocker = preflight.status !== 'passed' ? 'Docker daemon preflight did not pass.' : 'Compose configuration did not pass.'
-    } else {
-      shouldComposeDown = true
-      const appBuild = await executeStep('appBuild', composeArgs(projectName, ['up', '-d', '--build', 'app']), TIMEOUT.appBuild)
-      if (appBuild.status === 'passed') {
-        const qaImageBuild = await executeStep('qaImageBuild', composeArgs(projectName, ['build', 'qa']), TIMEOUT.qaImageBuild)
-        if (qaImageBuild.status === 'passed') {
-          await executeStep('qaRun', composeArgs(projectName, QA_RUN_ARGS), TIMEOUT.qa)
+            await executeStep('qaRun', composeArgs(projectName, QA_RUN_ARGS), TIMEOUT.qa)
+          }
         } else {
           execution.blocker = 'QA image build failed or exceeded its cold-build timeout.'
         }
@@ -218,7 +246,7 @@ export async function executeDockerQa({
       let labels = {}
       try { labels = JSON.parse(labelText) } catch { /* manifest check will fail closed */ }
       execution.images[kind] = { id, tag, labels }
-      if (labels['com.qrstudio.qa.run-id'] !== runId || labels['org.opencontainers.image.revision'] !== manifest.commit) execution.steps[`inspect-${kind}-image`].status = 'failed'
+      if (labels['com.qrstudio.qa.run-id'] !== runId || labels['org.opencontainers.image.revision'] !== manifest.commit || id !== manifest[kind + 'ImageId']) execution.steps[`inspect-${kind}-image`].status = 'failed'
       if (kind === 'app') manifest.appImageId = id
       if (kind === 'qa') manifest.qaImageId = id
     } else {

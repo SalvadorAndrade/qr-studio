@@ -152,6 +152,37 @@ test('Compose QA uses the prebuilt local image with supported run options', asyn
   assert.match(compose, /^\s{4}pull_policy:\s*never\s*$/mu)
 })
 
+test('online audit runs after current app and QA images are built and identity-verified, before the QA runner', async (t) => {
+  const { root } = await makeTestRoot(t)
+  const id = 'qa-20261130t112300000z-123456abcdef'
+  const events = []
+  const docker = dockerStub({ runId: id, commit: 'unknown' })
+  const result = await executeDockerQa({
+    root,
+    runId: id,
+    execute: async (command, args, options) => {
+      if (command === 'docker' && args[0] === 'compose' && args.includes('up')) events.push('app-image-built')
+      if (command === 'docker' && args[0] === 'compose' && args.includes('build')) events.push('qa-image-built')
+      if (command === 'docker' && args[0] === 'image' && args[1] === 'inspect') events.push(args.at(-1).includes('-app:') ? 'app-image-verified' : 'qa-image-verified')
+      if (command === 'docker' && args[0] === 'compose' && args.includes('run')) events.push('qa-runner')
+      return docker(command, args, options)
+    },
+    audit: async (options) => {
+      events.push('online-audit')
+      const currentManifest = JSON.parse(await readFile(join(root, '.qa-artifacts', 'runs', id, 'run-manifest.json'), 'utf8'))
+      assert.ok(currentManifest.appImageId)
+      assert.ok(currentManifest.qaImageId)
+      return blockedAuditStub()(options)
+    },
+  })
+  assert.deepEqual(events.slice(0, 6), ['app-image-built', 'qa-image-built', 'app-image-verified', 'qa-image-verified', 'online-audit', 'qa-runner'])
+  assert.ok(events.indexOf('app-image-verified') < events.indexOf('online-audit'))
+  assert.ok(events.indexOf('qa-image-verified') < events.indexOf('online-audit'))
+  assert.ok(events.indexOf('online-audit') < events.indexOf('qa-runner'))
+  assert.equal(result.docker.steps.onlineAudit.status, 'blocked')
+  assert.equal(result.exitCode, 1)
+})
+
 test('host preflight and container harness reserve separate log files', async (t) => {
   const root = await mkdtemp(join(tmpdir(), 'qrqa-harness-logs-'))
   t.after(() => rm(root, { recursive: true, force: true }))
@@ -415,7 +446,7 @@ test('host audit digest and immutable runner manifest reject container mutation'
       runId: id,
       execute: async (command, args, options) => {
         if (command === process.execPath) return { status: 'passed', exitCode: 0, output: 'negative tests passed', logPath: null }
-        if (args[0] === 'version') {
+        if (args[0] === 'compose' && args.includes('run')) {
           if (tamper === 'audit') await writeFile(join(root, '.qa-artifacts', 'runs', id, 'audit.json'), '{"runId":"tampered"}\\n')
           if (tamper === 'manifest') {
             const manifestPath = join(root, '.qa-artifacts', 'runs', id, 'run-manifest.json')
