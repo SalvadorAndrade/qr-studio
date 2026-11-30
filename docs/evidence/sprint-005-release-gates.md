@@ -52,4 +52,4 @@ La interpretación siguiente pertenece al snapshot histórico e90c86f, no a la �
 
 ## Verificación final
 
-`git diff --check origin/main...HEAD` se ejecutará después de versionar toda la evidencia y antes de publicar. El resultado limpio se informará junto con el HEAD remoto en la entrega; la matriz no usa una inspección de archivos sin commit como sustituto.
+`git diff --check origin/main...HEAD` pasó limpio tras versionar la evidencia (commit `5164f1d`). Se repetirá después de cerrar los tiempos/documentos finales y antes de publicar el último HEAD; la matriz no usa una inspección sin commit como sustituto.
