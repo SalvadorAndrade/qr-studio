@@ -11,6 +11,7 @@ import { runProcess } from './process-runner.mjs'
 import { runOnlineAudit } from './dependency-audit.mjs'
 import { verifyEvidenceHashes, executeDockerQa, HOST_HARNESS_PREFLIGHT_LOG, QA_RUN_ARGS } from './docker-execution.mjs'
 import { generatePortableReview, inspectPortableHtml, sanitizePortableValue } from './portable-report.mjs'
+import { createModel } from './report.mjs'
 
 const runId = 'qa-20261129t220000000z-012345abcdef'
 const commit = 'a'.repeat(40)
@@ -305,6 +306,32 @@ test('complete synthetic contract succeeds while physical gates remain BLOCKED',
   assert.equal(result.gateSummary.waiverApproved, 0)
 })
 
+test('report model requires persisted evidence-hash verification and reflects its result', () => {
+  const fixture = validContractFixture()
+  fixture.docker.gitDiffCheck = fixture.diffCheck
+  const build = () => createModel({
+    run: fixture.run,
+    docker: fixture.docker,
+    audit: fixture.audit,
+    manifest: fixture.manifest,
+    playwright: fixture.playwright,
+    stress: fixture.stressByEngine,
+    privacy: fixture.privacy,
+    artifactFiles: [],
+  })
+
+  assert.equal(build().contract.status, 'passed')
+  delete fixture.docker.steps.evidenceHashVerification
+  const missing = build()
+  assert.equal(missing.contract.status, 'blocked')
+  assert.ok(missing.contract.reasons.some((reason) => reason.reason.includes('evidenceHashVerification')))
+
+  fixture.docker.steps.evidenceHashVerification = { status: 'failed', exitCode: 1 }
+  const failed = build()
+  assert.equal(failed.contract.status, 'failed')
+  assert.ok(failed.contract.reasons.some((reason) => reason.reason.includes('evidenceHashVerification')))
+})
+
 test('blocked second orchestration preserves historical PASS and still writes a partial report', async (t) => {
   const { root } = await makeTestRoot(t)
   await mkdir(join(root, '.qa-artifacts', 'runs', 'qa-20261129t215959000z-abcdef012345'), { recursive: true })
@@ -336,6 +363,9 @@ test('blocked second orchestration preserves historical PASS and still writes a 
   assert.equal(partial.run.environment.workingTreeDirtyAtStart, 'unknown')
   assert.equal(result.docker.steps.negativeHarnessTests.log, `logs/${HOST_HARNESS_PREFLIGHT_LOG}`)
   assert.notEqual(result.docker.steps.negativeHarnessTests.log, 'logs/negative-harness-tests.log')
+  const persistedDocker = JSON.parse(await readFile(join(result.runDirectory, 'docker-execution.json'), 'utf8'))
+  assert.deepEqual(persistedDocker.steps.evidenceHashVerification, result.docker.steps.evidenceHashVerification)
+  assert.equal(partial.commands.find((item) => item.id === 'evidenceHashVerification')?.status, persistedDocker.steps.evidenceHashVerification.status)
   assert.ok(await readFile(join(result.runDirectory, 'portable-review', 'index.html'), 'utf8'))
 })
 

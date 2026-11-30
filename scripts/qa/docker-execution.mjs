@@ -291,6 +291,7 @@ export async function executeDockerQa({
   manifest.evidence = await evidenceHashes(runDirectory)
   manifest.evidenceVerification = await verifyEvidenceHashes(runDirectory, manifest.evidence)
   if (MAIN_EVIDENCE.some((path) => !manifest.evidence.some((item) => item.path === path))) manifest.evidenceVerification = { ...manifest.evidenceVerification, passed: false, status: 'blocked', reasons: [...manifest.evidenceVerification.reasons, 'One or more required main evidence files are absent.'] }
+  execution.steps.evidenceHashVerification = { status: manifest.evidenceVerification.status, exitCode: manifest.evidenceVerification.passed ? 0 : 1, summary: manifest.evidenceVerification.passed ? `Verified ${manifest.evidence.length} evidence file hashes.` : 'Evidence file hash verification is incomplete or failed.' }
   await writeJsonAtomic(manifestPath, manifest)
 
   const auditEvidenceForContract = auditEvidence
@@ -314,7 +315,7 @@ export async function executeDockerQa({
       auditEvidenceIntegrity: execution.steps.auditEvidenceIntegrity,
       resources: execution.steps.resources,
       composeVersion: execution.steps.composeVersion,
-      evidenceHashVerification: { status: manifest.evidenceVerification.status, exitCode: manifest.evidenceVerification.passed ? 0 : 1 },
+      evidenceHashVerification: execution.steps.evidenceHashVerification,
     },
   }
   const validation = evaluateRunContract({ run, docker: dockerContract, audit: auditEvidenceForContract, playwright: playwrightResults, stressByEngine, privacy, manifest, diffCheck: diffResult })
@@ -375,7 +376,7 @@ export async function executeDockerQa({
   await writeJsonAtomic(join(runDirectory, 'run.json'), run)
 
   const reportFiles = await Promise.all(['index.html', 'report.json', 'summary.md'].map(async (name) => outputResult(name, join(runDirectory, 'reports', name))))
-  const finalDockerContract = { ...dockerContract, steps: { ...dockerContract.steps, qaImageBuild: execution.steps.qaImageBuild, teardown: execution.steps.teardown, negativeHarnessTests: execution.steps.negativeHarnessTests, runnerManifestIntegrity: execution.steps.runnerManifestIntegrity, auditEvidenceIntegrity: execution.steps.auditEvidenceIntegrity, resources: execution.steps.resources, composeVersion: execution.steps.composeVersion, evidenceHashVerification: { status: manifest.evidenceVerification.status, exitCode: manifest.evidenceVerification.passed ? 0 : 1 } } }
+  const finalDockerContract = { ...dockerContract, steps: { ...dockerContract.steps, qaImageBuild: execution.steps.qaImageBuild, teardown: execution.steps.teardown, negativeHarnessTests: execution.steps.negativeHarnessTests, runnerManifestIntegrity: execution.steps.runnerManifestIntegrity, auditEvidenceIntegrity: execution.steps.auditEvidenceIntegrity, resources: execution.steps.resources, composeVersion: execution.steps.composeVersion, evidenceHashVerification: execution.steps.evidenceHashVerification } }
   const finalValidation = evaluateRunContract({ run, docker: finalDockerContract, audit: auditEvidenceForContract, playwright: playwrightResults, stressByEngine, privacy, manifest, diffCheck: diffResult, reportOutputs: reportFiles })
   const manifestHashesValid = await verifyEvidenceHashes(runDirectory, manifest.evidence)
   const outputsComplete = reportFiles.every((file) => file.status === 'present')

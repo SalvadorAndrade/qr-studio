@@ -230,7 +230,7 @@ function buildGates({ passed, reasons, bundle, run, docker }) {
       environment: `${run?.environment?.containerOsRelease ?? 'container OS unavailable'}; Node ${run?.environment?.node ?? 'unknown'}; Playwright ${run?.environment?.playwright ?? 'unknown'}; Docker ${docker?.steps?.preflight?.summary ?? 'unavailable'}`,
       date: run?.endedAt ?? null,
       referenceCommit: run?.commit ?? null,
-      limitations: criterion === 'CA-005-08' ? `Initial Vite gzip ${bundle?.budgets?.initial?.graphViteGzipKB ?? 'unavailable'} kB; lazy gzip9 ${bundle?.budgets?.deferred?.gzipLevel9Bytes ?? 'unavailable'} B. Browser/OS container evidence only.` : isPhysical ? 'No sustituir con Linux, Playwright o jsQR.' : status === 'PASS' ? 'Revisión arquitectónica independiente y gates físicos siguen pendientes.' : 'Evidencia de ejecución incompleta o fallida.',
+      limitations: criterion === 'CA-005-08' ? `Initial Vite gzip ${bundle?.budgets?.initial?.graphViteGzipKB ?? 'unavailable'} kB; lazy gzip9 ${bundle?.budgets?.deferred?.gzipBytes ?? 'unavailable'} B. Browser/OS container evidence only.` : isPhysical ? 'No sustituir con Linux, Playwright o jsQR.' : status === 'PASS' ? 'Revisión arquitectónica independiente y gates físicos siguen pendientes.' : 'Evidencia de ejecución incompleta o fallida.',
       pending: isPhysical ? 'Evidencia física/manual requerida; no hay waiver.' : status === 'PASS' ? null : 'Resolver el bloqueo o fallo de automatización antes de aceptar.',
     }
   })
