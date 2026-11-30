@@ -20,6 +20,7 @@ const MAIN_EVIDENCE = [
   'screenshots/sprint-005-production-desktop.png', 'screenshots/sprint-005-production-mobile.png',
 ]
 export const QA_RUN_ARGS = Object.freeze(['run', '--rm', 'qa'])
+export const HOST_HARNESS_PREFLIGHT_LOG = 'negative-harness-preflight.log'
 
 function dirtyStateFromWorkspace(workspace) {
   if (workspace?.statusReadable !== true) return 'unknown'
@@ -151,8 +152,9 @@ export async function executeDockerQa({
   }
 
   try {
-    const harness = await execute(process.execPath, ['--test', 'scripts/qa/harness-tests.mjs'], { cwd: repositoryRoot, env: { ...process.env, QA_RUN_ID: runId }, timeoutMs: TIMEOUT.harness, logPath: join(logDirectory, 'negative-harness-tests.log') })
-    execution.steps.negativeHarnessTests = { status: harness.status, exitCode: harness.exitCode, timedOut: harness.timedOut, summary: safeSummary(harness.output), command: [process.execPath, '--test', 'scripts/qa/harness-tests.mjs'], log: 'logs/negative-harness-tests.log' }
+    const hostHarnessLogPath = join(logDirectory, HOST_HARNESS_PREFLIGHT_LOG)
+    const harness = await execute(process.execPath, ['--test', 'scripts/qa/harness-tests.mjs'], { cwd: repositoryRoot, env: { ...process.env, QA_RUN_ID: runId }, timeoutMs: TIMEOUT.harness, logPath: hostHarnessLogPath })
+    execution.steps.negativeHarnessTests = { status: harness.status, exitCode: harness.exitCode, timedOut: harness.timedOut, summary: safeSummary(harness.output), command: [process.execPath, '--test', 'scripts/qa/harness-tests.mjs'], log: `logs/${HOST_HARNESS_PREFLIGHT_LOG}` }
 
     try {
       const auditResult = await audit({ root: repositoryRoot, outputPath: join(runDirectory, 'audit.json'), runId, commit: manifest.commit, timeoutMs: TIMEOUT.audit })

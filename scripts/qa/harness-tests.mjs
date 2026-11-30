@@ -9,7 +9,7 @@ import { evaluateRunContract, REQUIRED_STEPS, validatePlaywrightEvidence, valida
 import { composeProjectForRun, createRunDirectory, createRunId, sha256File } from './run-identity.mjs'
 import { runProcess } from './process-runner.mjs'
 import { runOnlineAudit } from './dependency-audit.mjs'
-import { verifyEvidenceHashes, executeDockerQa, QA_RUN_ARGS } from './docker-execution.mjs'
+import { verifyEvidenceHashes, executeDockerQa, HOST_HARNESS_PREFLIGHT_LOG, QA_RUN_ARGS } from './docker-execution.mjs'
 import { generatePortableReview, inspectPortableHtml, sanitizePortableValue } from './portable-report.mjs'
 
 const runId = 'qa-20261129t220000000z-012345abcdef'
@@ -149,6 +149,20 @@ test('Compose QA uses the prebuilt local image with supported run options', asyn
   assert.equal(QA_RUN_ARGS.includes('--no-build'), false)
   const compose = await readFile(new URL('../../compose.yaml', import.meta.url), 'utf8')
   assert.match(compose, /^\s{4}pull_policy:\s*never\s*$/mu)
+})
+
+test('host preflight and container harness reserve separate log files', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'qrqa-harness-logs-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const hostPath = join(root, HOST_HARNESS_PREFLIGHT_LOG)
+  const runnerPath = join(root, 'negative-harness-tests.log')
+  const host = await runProcess(process.execPath, ['-e', "process.stdout.write('host preflight')"], { logPath: hostPath })
+  const runner = await runProcess(process.execPath, ['-e', "process.stdout.write('container runner')"], { logPath: runnerPath })
+  assert.equal(host.status, 'passed')
+  assert.equal(runner.status, 'passed')
+  assert.notEqual(hostPath, runnerPath)
+  assert.equal(await readFile(hostPath, 'utf8'), 'host preflight')
+  assert.equal(await readFile(runnerPath, 'utf8'), 'container runner')
 })
 
 test('npm audit accepts coherent zero/findings and blocks invalid, stale, missing and mismatched evidence', () => {
@@ -320,6 +334,8 @@ test('blocked second orchestration preserves historical PASS and still writes a 
   assert.notDeepEqual(partial.run.steps, JSON.parse(history).steps)
   assert.ok(partial.manifest.evidence.every((item) => !item.path.includes(oldRunId)))
   assert.equal(partial.run.environment.workingTreeDirtyAtStart, 'unknown')
+  assert.equal(result.docker.steps.negativeHarnessTests.log, `logs/${HOST_HARNESS_PREFLIGHT_LOG}`)
+  assert.notEqual(result.docker.steps.negativeHarnessTests.log, 'logs/negative-harness-tests.log')
   assert.ok(await readFile(join(result.runDirectory, 'portable-review', 'index.html'), 'utf8'))
 })
 
