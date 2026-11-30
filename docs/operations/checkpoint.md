@@ -2,12 +2,12 @@
 
 ## Estado
 
-- **Estado:** NEEDS REMEDIATION — QA HARNESS. La automatización containerizada se ejecutó en Linux arm64 y terminó correctamente en el commit de código `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`. Los gates físicos/manuales siguen `BLOCKED`; no hay waivers ni aceptación de release.
+- **Estado:** NEEDS REVIEW — QA HARNESS HARDENING. El run qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b en bd9ed783fa0c0a391e31556d887aff0207a23900 cerró FAIL con exit 1, 96 E2E pass, 2 skips y 1 timeout WebKit. El runner marcó el audit stale como BLOCKED tras 66 min de corrida. QR-005-11/12/13/15 tienen evidencia PASS; QR-005-14 queda BLOCKED. Los gates físicos/manuales siguen BLOCKED, sin waivers ni aceptación de release.
 - **Repositorio:** `SalvadorAndrade/qr-studio`.
 - **Rama:** `sprint/005-quality-engineering`.
 - **PR activo:** [#5 — Sprint 005 — Quality Engineering](https://github.com/SalvadorAndrade/qr-studio/pull/5), hacia `main`.
 - **Base autorizada:** `5a927ae3e96654a3cce8e3090681a1fcf400909f`.
-- **Commit de contexto previo:** `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5` (código exacto probado en el run Docker final); esta actualización versiona la evidencia del run y la matriz vigente.
+- **Commit de implementación probado en hardening:** bd9ed783fa0c0a391e31556d887aff0207a23900; esta actualización versiona los resultados y el checkpoint.
 - **Autorización:** QR-005-01 a QR-005-15; remediación QR-005-11–15, pruebas negativas, nueva corrida Docker y reporte portable saneado autorizados el 2026-11-29; DC-029 a DC-036 y CA-005-01 a CA-005-12 se mantienen. Presupuesto adicional USD 0. Sin dependencias npm nuevas ni cambios al lockfile.
 
 ## Evidencia histórica ejecutada según Codex
@@ -57,4 +57,4 @@ No se inició un servidor LAN y no se asumió disponibilidad de dispositivos. No
 
 ## Revisión arquitectónica y handoff
 
-HEAD revisado antes de autorización: ac51325d97ef8034ab51b32335db73f831452690. Arquitecto inspeccionó Dockerfiles, Compose, runner, auditoría, reporte y estrés; no reprodujo Docker ni inspeccionó HTML/JSON locales. Dictamen NEEDS REMEDIATION — QA HARNESS. [QR-005-11–15 y regresiones](../evidence/sprint-005-qa-harness-review.md). Codex sincroniza rama existente, implementa solo remediaciones autorizadas, ejecuta pruebas negativas y nueva corrida Docker, entrega reporte portable saneado y evidencia por ID, actualiza checkpoint y PR #5. Mantener gates físicos BLOCKED, presupuesto USD 0, sin waivers, CI remoto, merge, deploy, release ni S006. Arquitecto revisará independientemente; PO conserva decisión de aceptación.
+HEAD revisado antes de autorización: ac51325d97ef8034ab51b32335db73f831452690. Las remediaciones QR-005-11–15, sus pruebas negativas y la corrida Docker nueva quedan documentadas en [QA Harness Hardening](../evidence/sprint-005-qa-harness-hardening.md). Las regresiones negativas pasan 17/17; la corrida completa permanece FAIL por un timeout WebKit y el audit stale. El reporte portable permanece local e ignorado para transferencia privada del Product Owner. El arquitecto debe revisar independientemente la evidencia versionada; el Product Owner conserva decisión de aceptación. Sin waivers, CI remoto, merge, deploy, release ni Sprint 006.

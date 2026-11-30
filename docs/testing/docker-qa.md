@@ -63,6 +63,12 @@ node scripts/qa/report.mjs .qa-artifacts/docker-run-<run-id>/run.json
 
 The command emits `reports/index.html`, `reports/report.json` and `reports/summary.md`. The report is offline and derives status from run artifacts; it does not synthesize successful results. Open `index.html` locally. All generated logs, downloaded artifacts, Playwright reports, screenshots and traces remain in ignored `.qa-artifacts/`; do not commit large traces, recordings, browser binaries or payloads. Retain selected synthetic screenshots only when required as versioned evidence.
 
+## Audit freshness and cold browser-image builds
+
+The runner binds audit JSON to the Run ID, lockfile SHA-256, registry result and a 30-minute freshness window. The recorded hardening run queried npm successfully and observed zero findings across 295 dependencies, but the cold Playwright image build took 47 minutes 24 seconds; the complete orchestration took 66 minutes 37 seconds. The runner therefore marked the online audit BLOCKED and exited nonzero. This is the expected fail-closed outcome; do not edit the saved audit JSON or report to change the result.
+
+When a pinned browser image must be downloaded, allow the authorized cold build to finish, then use a new run with a fresh audit and isolated Run ID. If the audit expires before runner validation again, retain BLOCKED and investigate the orchestration order in an authorized change. The previous run and its evidence must remain untouched.
+
 ## Memory and resource interpretation
 
 The QA container is limited by default to 5 GiB, 4 CPUs and 512 MiB shared memory. The app container has a separate 512 MiB / 1 CPU limit. cgroup v2 records the QA process-tree baseline, sampled `memory.current`, `memory.peak` where resettable, events, swap and CPU; the requested sample period is 100 ms and observed intervals are reported. The process tree includes the browser processes in the QA container. It does not include the separate app service, Docker Desktop VM total, GPU allocations, host memory pressure or a physical phone.

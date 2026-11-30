@@ -1,6 +1,8 @@
 # Sprint 005 — Containerized Quality Engineering Results
 
-**Estado:** NEEDS REVIEW. La ejecución automatizada en Docker está completada; seis gates físicos/manuales permanecen BLOCKED. No hay waivers ni aceptación de release.
+**Estado de esta evidencia histórica:** NEEDS REVIEW. La corrida anterior del commit e90c86f fue exitosa; la corrida vigente de QR-005-11–15 terminó FAIL y QR-005-14 permanece BLOCKED. No hay waivers ni aceptación de release.
+
+La evidencia vigente del endurecimiento está en [QR-005-11–15](sprint-005-qa-harness-hardening.md), Run ID qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b, commit bd9ed783fa0c0a391e31556d887aff0207a23900. El run anterior aquí documentado se conserva como histórico y no se reutiliza para aprobar la corrida nueva.
 
 ## Identidad y alcance
 
@@ -10,7 +12,9 @@
 - Presupuesto adicional: USD 0. No se instalaron dependencias npm nuevas ni se modificó el lockfile.
 - No se ejecutaron CI remoto, pruebas físicas, despliegue, merge ni release.
 
-## QR-005-01 a QR-005-10
+## Estado de la corrida anterior QR-005-01 a QR-005-10
+
+La siguiente tabla conserva la evidencia ejecutada antes de QR-005-11–15; no representa el resultado de la última corrida Docker.
 
 | Hallazgo | Estado | Evidencia ejecutada y límite |
 |---|---|---|

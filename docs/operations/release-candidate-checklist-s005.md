@@ -2,7 +2,17 @@
 
 **Estado actual:** los gates automatizados y los gates físicos se separan en la [matriz de gates](../evidence/sprint-005-release-gates.md). Esta lista prepara la decisión de release; no la autoriza.
 
-## Antes de aceptar el release candidate
+## Corrida vigente QR-005-11–15
+
+- **Ejecución Docker:** FAIL, Run ID qa-20261130t010019125z-1fa30de9cb0343a68f569a17d0ab3b1b. El runner devolvió exit 1.
+- **E2E:** 96 passed, 2 skips autorizados y 1 timeout WebKit en el test del SVG gradiente.
+- **Audit:** npm audit consultó online y registró 0 hallazgos, pero la evidencia excedió la frescura máxima de 30 minutos durante el build frío; el gate de la corrida quedó BLOCKED.
+- **Pruebas negativas:** 17/17 pasaron. Los presupuestos Vite/deferred, estrés por motor, integridad de archivos, reportes y teardown pasaron.
+- **Decisión actual:** no marcar el Sprint como satisfecho ni aprobar release. Investigar el timeout WebKit y repetir una corrida completa con audit vigente.
+
+El detalle está en [QA Harness Hardening](../evidence/sprint-005-qa-harness-hardening.md). Los checkboxes de la sección siguiente corresponden a evidencia histórica del commit e90c86f y no cambian el estado de esta corrida vigente.
+
+## Evidencia histórica del commit e90c86f
 
 - [x] Sprint 005 documenta la base aprobada, el build local y el presupuesto de USD 0.
 - [x] Suite local de Chromium, Firefox y WebKit en `vite preview`, con versiones registradas.

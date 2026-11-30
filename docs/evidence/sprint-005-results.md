@@ -2,6 +2,8 @@
 
 **Estado:** NEEDS REVIEW. Este documento conserva la corrida host macOS previa. La evidencia autoritativa de Containerized Quality Engineering y su estado final está en [resultados Docker](sprint-005-containerized-results.md). Los gates físicos/manuales permanecen separados y no hay aceptación de release.
 
+La corrida posterior QR-005-11–15 está en [QA Harness Hardening](sprint-005-qa-harness-hardening.md). No sustituye estos resultados host: registró un fallo E2E WebKit y la evidencia de audit npm quedó stale al terminar la construcción fría de la imagen Docker. El reporte generado conserva ambos estados sin reutilizar resultados históricos.
+
 ## Regresión host posterior a la remediación visual
 
 En el commit `e90c86f40b1013a0d09bfeeb3a9347bfb50fe6e5`, la batería host `npm run test:e2e` se volvió a ejecutar sobre el build de producción en macOS arm64: **100 passed, 2 skipped intencionalmente, 0 failed; 102 casos enumerados**. Los skips son capturas de revisión redundantes en Firefox y WebKit. La regresión dirigida de contraste también pasó. Esta ejecución host complementa, pero no sustituye, la corrida containerizada documentada arriba ni las pruebas físicas pendientes.
