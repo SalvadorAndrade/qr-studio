@@ -1,44 +1,181 @@
-# QR Studio
+<p align="center"><a href="README.md">English</a> · <a href="README.es.md">Español</a></p>
 
-A client-first QR code design studio by Maginova Lab. Create, customize, preview, and export static QR codes in the browser without accounts or a QR-generation backend.
+<p align="center"><img src="docs/portfolio/assets/hero-en.svg" alt="QR Studio by Maginova Lab — create, design, verify, and share static QR codes in your browser" width="100%"></p>
 
-> Project status: Sprint 001 is merged. Sprint 002 adds the six MVP content builders on `sprint/002-content-engine`; review evidence is tracked in [the Sprint 002 report](docs/evidence/sprint-002-results.md).
+<p align="center">
+  <img alt="React 19.3.1" src="https://img.shields.io/badge/React-19.3.1-20232A?logo=react">
+  <img alt="TypeScript 5.9.3" src="https://img.shields.io/badge/TypeScript-5.9.3-3178C6?logo=typescript&logoColor=white">
+  <img alt="Vite 8.4.0" src="https://img.shields.io/badge/Vite-8.4.0-646CFF?logo=vite&logoColor=white">
+  <img alt="Tailwind CSS 4.3.5" src="https://img.shields.io/badge/Tailwind_CSS-4.3.5-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="QR encoder qrcode 1.5.4" src="https://img.shields.io/badge/QR_encoder-qrcode_1.5.4-5147D8">
+</p>
 
-See [README.es.md](README.es.md) for the Spanish project overview and [AGENTS.md](AGENTS.md) for the engineering rules that apply to coding agents.
+<p align="center">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-Unit_tests-729B1B?logo=vitest&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-QA-2496ED?logo=docker&logoColor=white">
+  <img alt="Web Workers" src="https://img.shields.io/badge/Web_Workers-Local_processing-5147D8">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-Manual_QA-2088FF?logo=githubactions&logoColor=white">
+</p>
 
-## Product direction
+<p align="center"><a href="#overview">Overview</a> · <a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#architecture">Architecture</a> · <a href="#engineering-evidence">Engineering</a> · <a href="#getting-started">Run locally</a> · <a href="#about-the-author">Author</a></p>
 
-- Static QR codes generated locally in the browser.
-- No account, backend, database, tracking, or server-side storage in the MVP.
-- Typed payload builders separated from the QR engine, visual renderer, and exporters.
-- SVG as the canonical output; PNG export with explicit dimensions.
-- Design controls must preserve contrast and scan reliability; visual styling never overrides correctness.
-- QRcdr 5.3.0 is a functional reference only. Its PHP/jQuery implementation is not a migration base.
+## Overview
 
-## Documentation
+**QR Studio** is a browser-based studio for creating, styling, previewing, and exporting static QR codes. It brings six content formats and a visual editor into one local workflow. It addresses the gap between turning content into a polished QR file and having confidence that the exported file still decodes to the exact intended payload.
 
-- Product: `docs/product/`
-- Architecture and decisions: `docs/architecture/`, `docs/decisions/`
-- Design and UX: `docs/design/`
-- Legacy research: `docs/research/`
-- Security and testing: `docs/security/`, `docs/testing/`
-- Planning: `docs/planning/`
+It is an independent portfolio project by **Salvador Martínez Andrade**, presented under **Maginova Lab**. The application does not require an account or a QR-generation backend. A QR code is static: its encoded content is fixed when it is created.
 
-## Development status
+> **Public demo:** pending separate deployment authorization. No public demo URL is available yet.
 
-The browser-only editor supports URL, plain text, email, phone, Wi-Fi, and vCard payloads. Payload builders are separated from form state and the approved QR engine. SVG preview and technical PNG rasterization are checked locally; there are no download controls, advanced design controls, persistence, or backend in this sprint.
+<p align="center"><a href="docs/portfolio/assets/screenshots/01-editor-desktop.png"><img src="docs/portfolio/assets/screenshots/01-editor-desktop.png" alt="Actual QR Studio editor screenshot" width="100%"></a></p>
 
-## Local development
+## Features
 
-Use Node.js 24.22.3 and npm 11.x:
+- Build QR payloads for website URLs, plain text, email, phone, Wi-Fi, and vCard.
+- Customize solid colors, gradients, module and finder shapes, error correction, and a locally processed raster logo.
+- Start from six original design presets and keep the four-module quiet zone.
+- Preview the generated design and export SVG or PNG at a selected resolution.
+- Verify the final export locally against the exact entered payload before the download is enabled.
 
-~~~sh
+The verification gate improves confidence in the produced file; it does not guarantee that every physical camera or reader will scan every design.
+
+## Screenshots
+
+These are captures of the running application with synthetic content. The preset gallery contains six QR previews generated by the application from its fixed sample string.
+
+| Desktop editor | Mobile editor |
+|---|---|
+| <img src="docs/portfolio/assets/screenshots/01-editor-desktop.png" alt="QR Studio desktop editor with content form, generated QR preview, six presets, and export controls" width="100%"> | <img src="docs/portfolio/assets/screenshots/02-editor-mobile.png" alt="QR Studio responsive mobile editor showing the content selector and generated QR preview" width="100%"> |
+
+| Preset gallery | Gradient customization |
+|---|---|
+| <img src="docs/portfolio/assets/screenshots/03-preset-gallery.png" alt="Six real QR design previews from the Classic, Indigo, Ocean, Forest, Sunset, and Monochrome Rounded presets" width="100%"> | <img src="docs/portfolio/assets/screenshots/04-gradient-editor.png" alt="QR Studio with a real QR preview and editable foreground gradient controls" width="100%"> |
+
+| Local logo preview | Verified export |
+|---|---|
+| <img src="docs/portfolio/assets/screenshots/05-logo-applied.png" alt="QR Studio preview with a synthetic raster logo, high error correction, and an on-screen scanability caution" width="100%"> | <img src="docs/portfolio/assets/screenshots/06-export-verified.png" alt="Export Studio after local PNG verification with an exact payload match" width="100%"> |
+
+## Product walkthrough
+
+The animated walkthrough shows content entry, a preset and gradient change, then local PNG verification and download initiation. It was assembled from real screenshots of the running application; the static desktop screenshot above is the fallback.
+
+<p align="center"><img src="docs/portfolio/assets/qr-studio-demo.gif" alt="Animated sequence of creating a text QR, applying a design, verifying the PNG locally, and initiating its download" width="88%"></p>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser["Browser — local processing"]
+    UI["React editor<br/>six content forms"] --> Builders["Typed payload builders<br/>validation and serialization"]
+    Builders --> Encoder["qrcode adapter<br/>QR matrix"]
+    Encoder --> Renderer["Controlled SVG renderer<br/>design and quiet zone"]
+    Renderer --> Preview["SVG preview"]
+    Renderer --> Artifact["Canonical SVG artifact"]
+    Artifact --> Format{"SVG or PNG"}
+    Format -->|SVG| Verify["On-demand Worker<br/>local rasterization and jsQR check"]
+    Format -->|PNG| Raster["On-demand Worker<br/>PNG rasterization"]
+    Raster --> Verify
+    Verify -->|exact payload match| Download["Verified file download"]
+  end
+```
+
+Payload construction, QR encoding, SVG rendering, and export verification are separate responsibilities. The encoder is `qrcode`; `jsqr` is an independent decoder loaded with the export worker when a file is prepared. There is no application backend, database, account system, or telemetry.
+
+## Technology stack
+
+Native browser APIs (SVG, Canvas, OffscreenCanvas, Web Workers and Blob) support local rendering and verification. Docker Compose provides optional QA, and GitHub Actions defines a manual workflow that has not been run remotely.
+
+Versions below are pinned in `package.json` / `package-lock.json` in this repository.
+
+| Technology | Version | Use in QR Studio |
+|---|---:|---|
+| React / React DOM | 19.3.1 / 19.3.1 | Component-based editor, preview, and export interface. |
+| TypeScript | 5.9.3 | Strictly typed content, QR design, and export contracts. |
+| Vite / `@vitejs/plugin-react` | 8.4.0 / 6.3.0 | Development server, production build, and React integration. |
+| Tailwind CSS / `@tailwindcss/vite` | 4.3.5 / 4.3.5 | Utility styling through the Vite plugin, alongside the product's own CSS. |
+| `qrcode` | 1.5.4 | The single QR encoder, accessed through the internal matrix adapter. |
+| `jsqr` | 1.4.0 | Independent local decoder for final-file export verification. |
+| Motion / Lucide React | 14.14.0 / 1.83.0 | Interface transitions and icons. |
+| Vitest / jsdom | 5.1.2 / 29.0.0 | Unit tests and browser-like test environment. |
+| `@testing-library/react` / `@testing-library/jest-dom` | 16.3.3 / 6.9.1 | React component and accessible DOM assertions. |
+| `@playwright/test` / `@axe-core/playwright` | 1.65.1 / 4.14.1 | Chromium, Firefox, and WebKit E2E, download, responsive, and accessibility checks. |
+| ESLint / typescript-eslint | 10.16.0 / 8.74.0 | Static linting for JavaScript and TypeScript. |
+| `@eslint/js` / `globals` | 10.0.1 / 17.14.0 | ESLint core rules and runtime global definitions. |
+| `pngjs` | 7.0.0 | PNG decoding and pixel inspection in browser test tooling. |
+| TypeScript type packages | `@types/node` 24.10.1; `@types/qrcode` 1.5.6; `@types/react` 19.3.0; `@types/react-dom` 19.3.0 | Type declarations for the toolchain and application libraries. |
+| Node.js / npm | `>=24.22.3 <25` / `>=11.0.0` | Supported local development toolchain, as declared in `package.json`. |
+
+All direct runtime and development dependencies are listed above; transitive packages are locked in `package-lock.json`. `npm run test:qa-harness` runs the separate QA runner contract checks. Docker Compose is optional for the isolated QA harness and is not required to build or use the product.
+
+## Engineering evidence
+
+The latest recorded automated QA run is **2026-11-30**, Run ID `qa-20261130t154122090z-059cc926d2b34108a7b65d78911a88d5`, against commit `813610c87f53dc0219ada813de503c7260e5f7d0`. The application source at that tested commit matches the current `main` source; later changes were documentation-only.
+
+| Evidence | Recorded result |
+|---|---|
+| Unit tests | 129 passed across 10 files. |
+| QA harness negative tests | 18 passed. |
+| Production E2E | 97 passed, 2 authorized skips, 0 failed across Chromium, Firefox, and WebKit. |
+| Dependency audit | 0 reported vulnerabilities across 295 packages at the audit time. |
+| Initial JavaScript | 150.75 kB gzip as reported by Vite; approved budget 154.85 kB. |
+| Deferred worker and decoder | 48,574 B gzip level 9; approved objective 75,000 B. |
+| Complete Docker run | **Exit 1.** WebKit stress did not verify the 1,600-byte, version-40 fixture at 2048 px (`2048:Error`) and reached the 180-second test timeout. The root cause was not isolated. |
+
+The Product Owner excluded that extreme WebKit stress case from showcase acceptance. The evidence remains a failure; it has not been changed to PASS. The six physical/manual gates were not executed and remain blocked. These results are engineering evidence, not a production certification or a claim of universal scan compatibility. See the [release gate matrix](docs/evidence/sprint-005-release-gates.md) and [portfolio acceptance decision](docs/evidence/sprint-005-portfolio-acceptance.md).
+
+## Getting started
+
+Requirements: Node.js 24.22.3 and npm 11.x.
+
+```sh
+git clone https://github.com/SalvadorAndrade/qr-studio.git
+cd qr-studio
 npm ci
 npm run dev
-~~~
+```
 
-Quality commands: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, and `npm run test:e2e`. See the [Sprint 002 evidence report](docs/evidence/sprint-002-results.md) for payload rules, verification results, and interoperability limitations.
+Build and preview the production bundle:
 
-## Brand
+```sh
+npm run build
+npm run preview
+```
 
-QR Studio is a product of **Maginova Lab**.
+Quality commands:
+
+```sh
+npm run lint
+npm run typecheck
+npm test
+npm run test:qa-harness
+npx playwright install chromium firefox webkit  # first E2E run only
+npm run test:e2e
+```
+
+The Docker QA harness is optional and requires Docker Compose plus local resources for the browser images. Its dependency audit contacts the public npm registry for package metadata. It is not required to build or use QR Studio. See [Docker QA instructions](docs/testing/docker-qa.md).
+
+## Method and architecture decisions
+
+The project uses short, documented sprint increments and Architecture Decision Records. The main decisions are client-first static QR generation, separated payload/engine/renderer/export boundaries, one external encoder, a controlled SVG renderer, and fail-closed local verification of the final export. The QR algorithm itself is not reimplemented.
+
+- [ADR-0001 — Static, client-first product](docs/decisions/ADR-0001-static-client-first.md)
+- [ADR-0002 — Architecture boundaries](docs/decisions/ADR-0002-architecture-boundaries.md)
+- [ADR-0003 — Stack baseline](docs/decisions/ADR-0003-stack-baseline.md)
+- [ADR-0004 — QR engine](docs/decisions/ADR-0004-qr-engine.md)
+- [ADR-0005 — Controlled SVG renderer](docs/decisions/ADR-0005-controlled-svg-renderer.md)
+- [ADR-0006 — Runtime export verification gate](docs/decisions/ADR-0006-runtime-export-verification-gate.md)
+
+For the concise project case study, see [docs/portfolio/case-study.md](docs/portfolio/case-study.md). The [portfolio asset notes](docs/portfolio/assets/README.md) record screenshot provenance and optimization. [Static-site preparation](docs/portfolio/render-static-site.md) and [proposed repository metadata](docs/portfolio/github-metadata-proposal.md) are planning notes only; neither represents a deployed demo or a repository setting change.
+
+## About the author
+
+**Salvador Martínez Andrade** — Technical Project Manager · Software Architecture · AI-Assisted Engineering. Creator of **Maginova Lab**.
+
+- [LinkedIn](https://www.linkedin.com/in/salvador-martinez-andrade-473836145/)
+- [GitHub](https://github.com/SalvadorAndrade)
+- Public demo: **pending separate deployment authorization**.
+
+## License
+
+No open-source license is declared in this repository. The project is presented as portfolio work; do not assume a license to reuse or redistribute its code or assets.
