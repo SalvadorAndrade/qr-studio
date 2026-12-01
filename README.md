@@ -10,6 +10,14 @@
   <img alt="QR encoder qrcode 1.5.4" src="https://img.shields.io/badge/QR_encoder-qrcode_1.5.4-5147D8">
 </p>
 
+<p align="center">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-Unit_tests-729B1B?logo=vitest&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-QA-2496ED?logo=docker&logoColor=white">
+  <img alt="Web Workers" src="https://img.shields.io/badge/Web_Workers-Local_processing-5147D8">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-Manual_QA-2088FF?logo=githubactions&logoColor=white">
+</p>
+
 <p align="center"><a href="#overview">Overview</a> · <a href="#features">Features</a> · <a href="#screenshots">Screenshots</a> · <a href="#architecture">Architecture</a> · <a href="#engineering-evidence">Engineering</a> · <a href="#getting-started">Run locally</a> · <a href="#about-the-author">Author</a></p>
 
 ## Overview
@@ -19,6 +27,8 @@
 It is an independent portfolio project by **Salvador Martínez Andrade**, presented under **Maginova Lab**. The application does not require an account or a QR-generation backend. A QR code is static: its encoded content is fixed when it is created.
 
 > **Public demo:** pending separate deployment authorization. No public demo URL is available yet.
+
+<p align="center"><a href="docs/portfolio/assets/screenshots/01-editor-desktop.png"><img src="docs/portfolio/assets/screenshots/01-editor-desktop.png" alt="Actual QR Studio editor screenshot" width="100%"></a></p>
 
 ## Features
 
@@ -74,6 +84,8 @@ Payload construction, QR encoding, SVG rendering, and export verification are se
 
 ## Technology stack
 
+Native browser APIs (SVG, Canvas, OffscreenCanvas, Web Workers and Blob) support local rendering and verification. Docker Compose provides optional QA, and GitHub Actions defines a manual workflow that has not been run remotely.
+
 Versions below are pinned in `package.json` / `package-lock.json` in this repository.
 
 | Technology | Version | Use in QR Studio |
@@ -117,6 +129,8 @@ The Product Owner excluded that extreme WebKit stress case from showcase accepta
 Requirements: Node.js 24.22.3 and npm 11.x.
 
 ```sh
+git clone https://github.com/SalvadorAndrade/qr-studio.git
+cd qr-studio
 npm ci
 npm run dev
 ```
@@ -156,7 +170,7 @@ For the concise project case study, see [docs/portfolio/case-study.md](docs/port
 
 ## About the author
 
-**Salvador Martínez Andrade** — independent frontend engineer and creator of **Maginova Lab**.
+**Salvador Martínez Andrade** — Technical Project Manager · Software Architecture · AI-Assisted Engineering. Creator of **Maginova Lab**.
 
 - [LinkedIn](https://www.linkedin.com/in/salvador-martinez-andrade-473836145/)
 - [GitHub](https://github.com/SalvadorAndrade)

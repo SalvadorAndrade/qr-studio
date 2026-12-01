@@ -10,6 +10,14 @@
   <img alt="Encoder QR qrcode 1.5.4" src="https://img.shields.io/badge/QR_encoder-qrcode_1.5.4-5147D8">
 </p>
 
+<p align="center">
+  <img alt="Playwright" src="https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright">
+  <img alt="Vitest" src="https://img.shields.io/badge/Vitest-Unit_tests-729B1B?logo=vitest&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-QA-2496ED?logo=docker&logoColor=white">
+  <img alt="Web Workers" src="https://img.shields.io/badge/Web_Workers-Local_processing-5147D8">
+  <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-Manual_QA-2088FF?logo=githubactions&logoColor=white">
+</p>
+
 <p align="center"><a href="#resumen">Resumen</a> · <a href="#funcionalidades">Funciones</a> · <a href="#capturas">Capturas</a> · <a href="#arquitectura">Arquitectura</a> · <a href="#evidencia-de-ingeniería">Ingeniería</a> · <a href="#iniciar-en-local">Ejecutar</a> · <a href="#sobre-el-autor">Autor</a></p>
 
 ## Resumen
@@ -19,6 +27,8 @@
 Es un proyecto independiente de portafolio de **Salvador Martínez Andrade**, presentado bajo la marca **Maginova Lab**. La aplicación no requiere cuenta ni backend para generar QR. Un código QR es estático: su contenido queda fijado al crearlo.
 
 > **Demo pública:** pendiente de una autorización independiente de despliegue. Aún no hay una URL pública de demo.
+
+<p align="center"><a href="docs/portfolio/assets/screenshots/01-editor-desktop.png"><img src="docs/portfolio/assets/screenshots/01-editor-desktop.png" alt="Vista real del editor de QR Studio" width="100%"></a></p>
 
 ## Funcionalidades
 
@@ -74,6 +84,8 @@ La construcción de payloads, codificación QR, renderizado SVG y verificación 
 
 ## Stack tecnológico
 
+Las API nativas del navegador (SVG, Canvas, OffscreenCanvas, Web Workers y Blob) permiten renderizar y verificar archivos localmente. Docker Compose proporciona QA opcional y GitHub Actions ofrece un workflow manual no ejecutado remotamente.
+
 Las versiones siguientes están fijadas en `package.json` / `package-lock.json` del repositorio.
 
 | Tecnología | Versión | Uso en QR Studio |
@@ -117,6 +129,8 @@ El Product Owner excluyó ese caso extremo de estrés WebKit de la aceptación d
 Requisitos: Node.js 24.22.3 y npm 11.x.
 
 ```sh
+git clone https://github.com/SalvadorAndrade/qr-studio.git
+cd qr-studio
 npm ci
 npm run dev
 ```
@@ -156,7 +170,7 @@ El [caso de estudio del proyecto](docs/portfolio/case-study.md) resume el proble
 
 ## Sobre el autor
 
-**Salvador Martínez Andrade** — ingeniero frontend independiente y creador de **Maginova Lab**.
+**Salvador Martínez Andrade** — Technical Project Manager · Arquitectura de software · Ingeniería asistida por IA. Creador de **Maginova Lab**.
 
 - [LinkedIn](https://www.linkedin.com/in/salvador-martinez-andrade-473836145/)
 - [GitHub](https://github.com/SalvadorAndrade)

@@ -1,6 +1,6 @@
 # Suggested GitHub repository metadata
 
-Proposal only. Repository settings were not changed.
+PO authorized description and topics on 2026-11-30. The GitHub connector does not expose repository metadata mutation; settings remain pending manual application.
 
 **Description**
 

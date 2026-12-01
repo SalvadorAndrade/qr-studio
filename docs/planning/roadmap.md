@@ -70,3 +70,6 @@ Sprint 005: cierre de portafolio con limitaciones aprobado por PO el 2026-11-30;
 ## Control
 
 Cada fase requiere sprint, criterios de aceptación, pruebas y autorización. La prioridad puede cambiar por evidencia técnica o feedback de usuarios.
+
+
+Portfolio presentation accepted by PO for squash merge of PR #7 on 2026-11-30. Deployment remains separately gated.
