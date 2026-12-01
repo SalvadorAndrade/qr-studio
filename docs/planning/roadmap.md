@@ -58,7 +58,7 @@ Sprint 005: cierre de portafolio con limitaciones aprobado por PO el 2026-11-30;
 ## Fase 6 — Portfolio Showcase
 
 - Render Static Site y demo pública de portafolio únicamente tras autorización separada del PO.
-- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación e implementación autorizadas (90 min, USD 0, Feature Freeze); rama sprint/006-portfolio-showcase. Despliegue y merge pendientes de autorización separada.
+- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), implementación editorial lista para revisión en la rama `sprint/006-portfolio-showcase`; ver [resultados y limitaciones](../evidence/sprint-006-results.md). README bilingüe, capturas reales, GIF, diagrama y caso de estudio preparados. Build y smoke local verificados; no se ejecutó una nueva batería de pruebas. PR pendiente de publicación/revisión. Despliegue, demo pública y merge requieren autorización separada.
 
 ## Fases posteriores
 
