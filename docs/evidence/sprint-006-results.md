@@ -1,6 +1,6 @@
 # Sprint 006 — Portfolio Showcase results
 
-**Status:** READY FOR REVIEW; static reference and diff checks passed; PR publication pending.
+**Status:** READY FOR REVIEW; static reference and diff checks passed; [PR #7 is open](https://github.com/SalvadorAndrade/qr-studio/pull/7).
 **Branch:** `sprint/006-portfolio-showcase`
 **Base:** `main` at `7d29a24a5758a710262160510eb36cbab8cfa462`
 **Scope:** README, portfolio documentation, and original portfolio assets only. Product source, dependencies, lockfile, tests, harness, and workflows were not changed.
@@ -56,7 +56,7 @@ The existing Docker quality run exited 1: WebKit stress did not verify a 1,600-b
 - `git diff --check`: passed after the documentation edits.
 - Local links and image references from the README and portfolio documents: passed static existence check.
 - Exactly six screenshots retained; no intermediate GIF frames retained.
-- Remote branch HEAD verification and PR publication: pending.
+- PR #7 opened against `main`; remote branch HEAD matched the pushed commit during publication. The final HEAD is confirmed in the delivery report.
 
 ## Supporting documents
 
