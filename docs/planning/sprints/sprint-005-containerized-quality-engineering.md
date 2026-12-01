@@ -54,3 +54,8 @@ PO autoriza QR-005-11 a QR-005-15, pruebas negativas del runner, nueva corrida D
 ## Feature Freeze — autorización PO 2026-11-30
 
 Exclusivamente corrección de audit stale (QR-005-14) y timeout WebKit SVG gradiente. Ver [contrato de cierre](../../evidence/sprint-005-feature-freeze.md). Timebox total 60 minutos, pruebas dirigidas primero y máximo una corrida completa final; no ampliar alcance ni reintentar automáticamente. Presupuesto USD 0, gates físicos obligatorios, PR #5 abierto; sin merge, CI remoto, deploy, release ni S006.
+
+
+## Cierre de alcance de portafolio
+
+PO aprobó el cierre con limitaciones y squash merge PR #5 el 2026-11-30; ver [decisión de aceptación](../../evidence/sprint-005-portfolio-acceptance.md). No cambia resultados de pruebas ni habilita release de producción.

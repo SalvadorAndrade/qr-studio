@@ -1,3 +1,9 @@
+# Checkpoint — Sprint 005 portfolio acceptance
+
+PO aprobó cierre con limitaciones y squash merge PR #5 el 2026-11-30. Ver [decisión](../evidence/sprint-005-portfolio-acceptance.md). Sprint 006 autorizado para presentación únicamente; despliegue separado. Los resultados originales no cambian.
+
+## Registro histórico anterior al cierre
+
 # Checkpoint — Sprint 005 Containerized Quality Engineering
 
 ## Estado
