@@ -55,10 +55,10 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 Sprint 005: cierre de portafolio con limitaciones aprobado por PO el 2026-11-30; squash merge PR #5 autorizado. Ver [decisión](../evidence/sprint-005-portfolio-acceptance.md). Los resultados históricos FAIL/BLOCKED se conservan; los gates físicos y estrés extremo no bloquean el showcase, sí permanecen pendientes para cualquier afirmación de calidad de producción.
 
-## Fase 6 — Public Release
+## Fase 6 — Portfolio Showcase
 
 - Render Static Site y demo pública de portafolio únicamente tras autorización separada del PO.
-- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación e implementación de presentación autorizadas; despliegue no autorizado.
+- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación e implementación autorizadas (90 min, USD 0, Feature Freeze); rama sprint/006-portfolio-showcase. Despliegue y merge pendientes de autorización separada.
 
 ## Fases posteriores
 
