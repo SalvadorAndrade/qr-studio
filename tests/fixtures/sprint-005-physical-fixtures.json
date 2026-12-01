@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "notice": "Every value is synthetic. Do not replace with a real password, contact, phone number, account, or Wi-Fi network.",
+  "mvpPayloads": [
+    {
+      "id": "url-ascii",
+      "type": "url",
+      "fields": { "url": "https://qr.example.test/menu?table=7&campaign=autumn" },
+      "expectedPayload": "https://qr.example.test/menu?table=7&campaign=autumn"
+    },
+    {
+      "id": "text-ascii",
+      "type": "text",
+      "fields": { "text": "QR Studio synthetic physical check" },
+      "expectedPayload": "QR Studio synthetic physical check"
+    },
+    {
+      "id": "email-unicode",
+      "type": "email",
+      "fields": {
+        "recipient": "studio+demo@example.test",
+        "subject": "Café & tea",
+        "body": "Hello, 東京\nLine 2 🌱"
+      },
+      "expectedPayload": "mailto:studio%2Bdemo@example.test?subject=Caf%C3%A9%20%26%20tea&body=Hello%2C%20%E6%9D%B1%E4%BA%AC%0D%0ALine%202%20%F0%9F%8C%B1"
+    },
+    {
+      "id": "phone-reserved-example",
+      "type": "phone",
+      "fields": { "phone": "+14155550123" },
+      "expectedPayload": "tel:+14155550123"
+    },
+    {
+      "id": "wifi-delimiters-unicode",
+      "type": "wifi",
+      "fields": {
+        "ssid": "Studio, 東京;Lab",
+        "security": "WPA",
+        "password": "synthetic;test:2048,🔐",
+        "hidden": true
+      },
+      "expectedPayload": "WIFI:T:WPA;S:Studio\\, 東京\\;Lab;P:synthetic\\;test\\:2048\\,🔐;H:true;;"
+    },
+    {
+      "id": "vcard-unicode",
+      "type": "vcard",
+      "fields": {
+        "fullName": "山田 花子",
+        "firstName": "花子",
+        "lastName": "山田",
+        "organization": "Synthetic Lab",
+        "phone": "+14155550123",
+        "email": "person@example.test",
+        "url": "https://qr.example.test/contact"
+      },
+      "expectedPayload": "BEGIN:VCARD\r\nVERSION:3.0\r\nFN:山田 花子\r\nN:山田;花子;;;\r\nORG:Synthetic Lab\r\nTEL;TYPE=CELL:+14155550123\r\nEMAIL;TYPE=INTERNET:person@example.test\r\nURL:https://qr.example.test/contact\r\nEND:VCARD\r\n"
+    }
+  ],
+  "unicodeTextCases": [
+    { "id": "ascii", "text": "QR Studio scanner check 0123456789" },
+    { "id": "accented-latin", "text": "Señal café — crème brûlée" },
+    { "id": "cjk", "text": "東京・京都 QR 読取試験" },
+    { "id": "emoji", "text": "QR 📡 🌱 😀 🔐" }
+  ],
+  "capacityRecipes": [
+    {
+      "id": "near-capacity-numeric",
+      "type": "text",
+      "pattern": "7",
+      "repeat": 3200,
+      "errorCorrection": "L",
+      "expectedVersion": 26,
+      "expectedUtf8Bytes": 3200
+    },
+    {
+      "id": "dense-byte-mode",
+      "type": "text",
+      "pattern": "qr-studio-density-",
+      "repeat": 90,
+      "errorCorrection": "Q",
+      "expectedVersion": 40,
+      "expectedUtf8Bytes": 1620
+    }
+  ],
+  "designCases": [
+    { "id": "gradient", "preset": "ocean", "background": "solid-white" },
+    { "id": "logo-small", "preset": "classic", "logo": "synthetic-logo.webp", "errorCorrection": "H", "logoWidthPercent": 8 },
+    { "id": "transparent", "preset": "classic", "background": "transparent-previewed-on-white" },
+    { "id": "high-density", "fixture": "dense-byte-mode", "preset": "classic", "errorCorrection": "Q" }
+  ],
+  "exportPixelSizes": [512, 1024, 2048, 4096],
+  "stressRecipe": {
+    "consecutive4096ExportsPerDevice": 10,
+    "cancellationsThenRetriesPerDevice": 5,
+    "inFlightFormatOrDesignChangesPerDevice": 5,
+    "payload": "https://qr.example.test/stress?run=synthetic"
+  }
+}

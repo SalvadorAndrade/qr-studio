@@ -53,15 +53,12 @@ Sprint 001 cerrado y fusionado el 2026-11-28 mediante PR #1. Ver [plan y criteri
 
 ## Fase 5 — Quality Engineering
 
-[Sprint 005 — Quality Engineering](sprints/sprint-005-quality-engineering.md): diseño y DC-029 a DC-036 aprobados; implementación y pruebas locales automatizadas autorizadas el 2026-11-29, presupuesto USD 0; pruebas físicas coordinadas con PO, ejecución pendiente.
-
-- Gate previo al lanzamiento: Unicode y formatos con lectores físicos iOS/Android, decidir ECI, rendimiento en dispositivos modestos, límites preventivos de payload; validar regresiones y seguridad.
-- Gate obligatorio adicional ratificado por PO el 2026-11-28: medir pico total de memoria de exportación en hardware físico con metodología y límites de observabilidad explícitos, validar estabilidad de exportaciones repetidas y cancelación/reintento, especialmente 4096 px y QR densos. Si no es medible un componente, documentar y solicitar decisión PO antes de release; no sustituir pico total por buffer RGBA. Este gate no autoriza release ni excepciones adicionales.
+Sprint 005: cierre de portafolio con limitaciones aprobado por PO el 2026-11-30; squash merge PR #5 autorizado. Ver [decisión](../evidence/sprint-005-portfolio-acceptance.md). Los resultados históricos FAIL/BLOCKED se conservan; los gates físicos y estrés extremo no bloquean el showcase, sí permanecen pendientes para cualquier afirmación de calidad de producción.
 
 ## Fase 6 — Public Release
 
-- Render Static Site y demo pública únicamente tras aprobación del PO y gate de calidad.
-- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación autorizada; implementación y despliegue no autorizados.
+- Render Static Site y demo pública de portafolio únicamente tras autorización separada del PO.
+- Portfolio Showcase: [plan de presentación profesional](sprints/sprint-006-portfolio-showcase.md), planificación e implementación de presentación autorizadas; despliegue no autorizado.
 
 ## Fases posteriores
 

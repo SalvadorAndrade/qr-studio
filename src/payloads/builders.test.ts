@@ -20,6 +20,28 @@ describe('typed payload registry', () => {
     expect(buildPayload('url', fields)).toEqual({ valid: true, payload: fields.url.url })
     expect(buildPayload('text', fields)).toEqual({ valid: true, payload: fields.text.text })
   })
+
+  it('rejects oversized paste and UTF-8 payloads before QR encoding without truncating fields', () => {
+    const fields = createInitialPayloadFields()
+    fields.text.text = 'x'.repeat(10_000)
+    expect(buildPayload('text', fields)).toMatchObject({ valid: false, errors: { text: expect.stringContaining('largest QR payload limit') } })
+    expect(fields.text.text).toHaveLength(10_000)
+
+    fields.text.text = '界'.repeat(2_364)
+    expect(new TextEncoder().encode(fields.text.text)).toHaveLength(7_092)
+    expect(buildPayload('text', fields)).toMatchObject({ valid: false, errors: { text: expect.stringContaining('largest QR payload limit') } })
+    expect(fields.text.text).toHaveLength(2_364)
+  })
+
+  it('bounds expanded serializers while preserving the largest measured numeric input', () => {
+    const fields = createInitialPayloadFields()
+    fields.text.text = '1'.repeat(7_089)
+    expect(buildPayload('text', fields)).toEqual({ valid: true, payload: fields.text.text })
+
+    fields.email.recipient = 'person@example.test'
+    fields.email.subject = '%'.repeat(2_400)
+    expect(buildPayload('email', fields)).toMatchObject({ valid: false, errors: { subject: expect.stringContaining('largest QR payload limit') } })
+  })
 })
 
 describe('email payload (RFC 6068)', () => {

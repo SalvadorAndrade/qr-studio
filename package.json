@@ -15,7 +15,9 @@
     "typecheck": "tsc -b --pretty",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "test:qa-harness": "node --test scripts/qa/harness-tests.mjs",
+    "qa:docker": "node scripts/qa/docker-execution.mjs"
   },
   "dependencies": {
     "jsqr": "1.4.0",

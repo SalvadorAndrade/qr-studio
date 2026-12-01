@@ -1,0 +1,28 @@
+FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
+
+ARG GIT_COMMIT=unknown
+ARG QA_RUN_ID=unassigned
+ENV NODE_ENV=test \
+    GIT_COMMIT=${GIT_COMMIT} \
+    QA_RUN_ID=${QA_RUN_ID} \
+    QR_QA_NPM_CI=completed \
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    HOME=/tmp \
+    DEBIAN_FRONTEND=noninteractive
+
+WORKDIR /workspace
+COPY package.json package-lock.json ./
+RUN npm ci \
+    && mkdir -p /ms-playwright \
+    && npx playwright install-deps chromium firefox webkit \
+    && chown -R node:node /ms-playwright /workspace
+
+USER node
+RUN npx playwright install chromium firefox webkit
+
+COPY --chown=node:node . .
+LABEL org.opencontainers.image.source="https://github.com/SalvadorAndrade/qr-studio" \
+      org.opencontainers.image.revision="${GIT_COMMIT}" \
+      com.qrstudio.qa.run-id="${QA_RUN_ID}" \
+      com.qrstudio.qa.playwright="1.65.1"
+CMD ["node", "scripts/qa/run.mjs"]
